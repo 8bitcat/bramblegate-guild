@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.bramblegate",
   "appName": "Bramblegate Guild",
   "webDir": "www",
-  "backgroundColor": "#183a4a",
+  "backgroundColor": "#2a1d2e",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#183a4a"
+    "backgroundColor": "#2a1d2e"
   },
   "plugins": {
     "CapacitorUpdater": {
@@ -29,7 +29,7 @@
       ]
     },
     "LocalNotifications": {
-      "iconColor": "#e8836f"
+      "iconColor": "#d9532b"
     }
   }
 }

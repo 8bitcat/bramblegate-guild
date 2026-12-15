@@ -10,3 +10,15 @@
 - 2026-12-15 Stående läge, iPhone och iPad. 15 språk redan i 1.0 (en sv de fr es it pt nl da nb fi pl tr id ms), samma urval som Sudsbury House.
 - 2026-12-15 Köpen enligt konceptet, priser i USD med USA som basland (G3: ≤ $0.99 och ≥ $19.99): Snabba hästar $0.99 (CONSUMABLE), Startgille $1.99 (G2-startpaket), Tredje bordet $4.99 (Populärast), Askbergens karta $9.99, Gillets guldnyckel $19.99 (Bäst värde).
 - 2026-12-15 Hemkomströsterna: korta ljud per klass (Stable Audio) i stället för Orpheus-tal på 15 språk; texten i loggen bär berättelsen.
+- 2026-12-15 Första uppdraget lyckas alltid storartat och tar 2 minuter, så att hela slingan (lapp → grupp → kista → berättelse) syns direkt. Tavlan första dagen har bara lätta lappar utan klasskrav.
+- 2026-12-15 Fem flikar i stället för konceptets fyra: GUILD, HEROES, MAP, SHOP, FRIENDS. Hjältarna behöver en egen flik för utrustning och nivåer (grundregel 2: korta vägar). Butikstexten och granskningsnoterna är rättade efter det.
+- 2026-12-15 Längsta resan är 6 timmar (inte 8 som i konceptet): sju timmar borta utan något att göra är för långt för ett mysspel. Butikstexten rättad.
+- 2026-12-15 Snabba hästar används direkt om grupper är ute (annars sparas hästen och hästknappen syns vid gruppen). Köpet tar hem alla grupper, inte bara en: ett köp för $0.99 ska kännas generöst.
+- 2026-12-15 Startgillet (G2) visas från session 3 efter första svåra lyckade uppdraget, i 72 timmar, en gång. Tredje bordet erbjuds när man försöker skicka ut en grupp utan ledigt bord.
+- 2026-12-15 Låna ut en hjälte: kompisen kan ta med den som fjärde man en gång per dag, och långivaren får 10 % av guldet som tack via servern (/tack). Inga namn eller meddelanden kan skrivas, bara de slumpade smeknamnen.
+- 2026-12-15 Notiser: «gruppen är hemma» vid varje hemkomst (räknas inte mot taket två per dag), nya lappar nästa dag, sviten på kvällen, 3 och 7 dagar borta. Aldrig 21–08.
+- 2026-12-15 Lapparnas område visas som en färgad flik i kanten i stället för namnet (namnet krockade med guldet på smala skärmar); namnet står i lappen och på kartan.
+- 2026-12-15 Ljudet: AI-jobbet gpu:45 (ACE-Step 5 låtar + Stable Audio 23 ljud) står i grafikkortskön bakom ~10 jobb. 1.0 skickas med spelets egna syntljud (ritade i kod, inget köpt) och tyst musik; AI-ljudet läggs i som självuppdatering (1.0.1) så fort jobbet är klart, som Sudsbury och syskonspelen. Inget väntar på kön.
+- 2026-12-15 @capacitor/share 8.0.3 tillagd (som Jarling och Frostline), så att «Bjud in» öppnar iOS delningsruta med App Store-länken och gilleskoden.
+- 2026-12-15 Statistiken får `kop_<produkt>` utöver `kop` (stats8.h tar bara ett namn), så att intäkten kan delas per köp (G1).
+- 2026-12-15 Appikonen: riddaren i den för stora hjälmen framför uppdragstavlan med en vanlig och en gyllene lapp, 32×32 bildpunkter × 32. Startbilden: häxan, riddaren och tjuven över namnet.
