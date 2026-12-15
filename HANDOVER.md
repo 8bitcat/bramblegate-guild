@@ -8,6 +8,12 @@
   - Game Center: 16 prestationer och 3 topplistor på 15 språk med bilder. `koppla` görs när version 1.1 finns.
   - Servern: notisen «Ny värld öppen!» (går först när App Store visar 1.1) och `GET /handelse`. Deployad, 96 OK.
 - **Apple tillåter ingen ny version medan 1.0 granskas.** Därför skapas version 1.1 först när 1.0 är godkänd.
+  - Kör `node asc/asc-ny-version.mjs 1.1`. Den svarar VANTAR tills 1.0 är godkänd.
+  - En timvakt (cron, bara i sessionen) gör TestFlight och inskicket.
+  - Inskicket ska ha AFTER_APPROVAL och de två köpen i samma reviewSubmission (`asc-app.mjs skicka` tar med dem).
+  - Kontrollera TestFlight-inbjudan: Carl ska stå som ACCEPTED eller INSTALLED.
+- **Framhävda köp (APPLE-FEL.md avsnitt C):** inga finns, och inga ska läggas till. Spelet har ingen hantering av PurchaseIntent.
+- **gpu:45 (AI-ljudet) körs fristående** som job-000119 och är QUEUED. Det startades av sessionen bramblegate-guild-94 och hänger inte på den här sessionen.
 
 ## Nästa steg
 1. **När 1.0 är godkänd:**
