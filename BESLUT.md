@@ -22,3 +22,6 @@
 - 2026-12-15 @capacitor/share 8.0.3 tillagd (som Jarling och Frostline), så att «Bjud in» öppnar iOS delningsruta med App Store-länken och gilleskoden.
 - 2026-12-15 Statistiken får `kop_<produkt>` utöver `kop` (stats8.h tar bara ett namn), så att intäkten kan delas per köp (G1).
 - 2026-12-15 Appikonen: riddaren i den för stora hjälmen framför uppdragstavlan med en vanlig och en gyllene lapp, 32×32 bildpunkter × 32. Startbilden: häxan, riddaren och tjuven över namnet.
+- 2026-12-15 Bygge 1.0 (1) hemma med xtool: inskickskoll 0 fel (varningen om iPad-bilder åtgärdad: 5 iPad 13"-bilder på alla 15 språk). VALID 07:44, IN_BETA_TESTING i gruppen Intern; Carl stod som INVITED, inbjudan skickad igen.
+- 2026-12-15 Inskickad till App Review (inskick ca4f2873) med alla fem köp, AFTER_APPROVAL. Inga öppna frågor; rekommenderade val tagna enligt raderna ovan.
+- 2026-12-15 Kvar efter inskick: AI-ljudet (gpu:45) läggs in som självuppdatering 1.0.1 (audio/music/*.m4a, audio/sfx/*.m4a) när jobbet är klart.
