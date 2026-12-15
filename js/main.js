@@ -10,6 +10,7 @@ import {
 } from './state.js';
 import { CLASSES, BARKS } from './data.js';
 import { drawScreen, productName } from './screens.js';
+import * as ST from './state.js';
 import { drawModal, drawTips, tipStep } from './modals.js';
 import { unlock, music, play } from './sound.js';
 import { startShop } from './shop.js';
@@ -157,4 +158,4 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__sh = { G, S, V, persist, skip, now, refreshBoard, get ready() { return ready; } };
+window.__sh = { G, S, V, ST, persist, skip, now, refreshBoard, get ready() { return ready; } };

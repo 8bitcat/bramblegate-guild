@@ -206,7 +206,7 @@ function drawNote(c, q, x, y, w, first) {
   A.icon(c, 'note', x + 3, y + 5);
   const tx = x + 22;
   const title = q.chain ? L(['Week quest {0}/3', 'Veckouppdrag {0}/3'], q.chain.p + 1) + ': ' + qTitle(q) : qTitle(q);
-  text(c, fit(title, w - 26 - 38), tx, y + 4, { color: PAL.ink });
+  text(c, fit(title, w - 26 - 46), tx, y + 4, { color: PAL.ink });
   stars(c, tx, y + 17, q.d);
   A.icon(c, 'clock', tx + 32, y + 12);
   text(c, fmtMin(travelMin(q)), tx + 49, y + 15, { color: PAL.ink2 });
@@ -214,7 +214,9 @@ function drawNote(c, q, x, y, w, first) {
   q.need.forEach((cl) => { A.icon(c, A.CLS_ICON[cl], nx, y + 11); nx += 15; });
   A.icon(c, 'coin', x + w - 40, y + 5);
   text(c, fmtN(q.gold * (goldKey() ? 2 : 1)), x + w - 4, y + 8, { align: 'r', color: PAL.tra3 });
-  if (q.r > 0) text(c, regName(q.r), x + w - 4, y + 17, { align: 'r', color: PAL.kri3 });
+  // området som en färgad flik i kanten (namnet står i lappen och på kartan)
+  const rc = [PAL.gras2, PAL.kri2, PAL.vat2, PAL.glod2][q.r] || PAL.gras2;
+  rect(c, x + 1, y + 3, 2, 21, rc);
   hit(x, y, w, 27, () => openQuest(q));
   if (first) R('note0', x, y, w, 27);
 }

@@ -1,9 +1,9 @@
 // Skärmbilder till App Store ur riktigt spel (aldrig startbilden, APPLE-FEL B 2.3.3), stående, utan rubriker.
 //   node tools/storebilder.mjs [en|sv|de,fr,…] [iphone69|iphone65|ipad]   (utan språk: alla 15)
-//   → app/store/skarmbilder/<en|sv>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
+//   → app/store/skarmbilder/<språk>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
 //   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
-// Bilderna: 1 plocka (en sak dras till korgen), 2 skrubba (halva rummet rent), 3 inred (ny tapet och matta),
-// 4 huset med fem glänsande rum, 5 biblioteket klart med tre stjärnor.
+// Bilderna: 1 gillesalen med två grupper ute, 2 lappen med en vald grupp och chansen, 3 kistan och berättelsen,
+// 4 kartan med grupper på väg, 5 hjältarna med utrustning.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,23 +25,36 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr });
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
   await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+  await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
   await pg.route('**/bramblegate.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
-  // en spelare en bit in: fem rum klara och inredda, biblioteket öppet, dagens gåva tagen, sex dagar i rad
-  await pg.addInitScript((DAG) => {
-    if (localStorage.getItem('bramblegate.save')) return;
-    const r = (open, done, decor) => ({ open, done, stars: done ? 3 : 0, decor, mess: false, cleans: done ? 2 : 0 });
-    const rooms = {
-      hall: r(true, true, { wall: 'stripe', rug: 'runner', lamp: 'lantern' }), kitchen: r(true, true, { wall: 'cream', rug: 'rag', lamp: 'shade' }),
-      bath: r(true, true, { wall: 'rose', rug: 'patch', lamp: 'tulip' }), guest: r(true, true, { wall: 'damask', rug: 'shell', lamp: 'chandelier' }),
-      living: r(true, true, { wall: 'rose', rug: 'rag', lamp: 'lantern' }), library: r(true, false, null), attic: r(false, false, null), garden: r(false, false, null),
-    };
-    localStorage.setItem('bramblegate.save', JSON.stringify({ v: 1, coins: 640, soap: 3, rooms, jobs: {}, cur: '', styles: { wall: ['rose'], rug: ['patch'], lamp: ['tulip'] }, cleans: 9, quick: 3, rent: DAG, gift: { i: 3, last: DAG }, streak: { n: 6, last: DAG, best: 6, freeze: '' }, days: [DAG], sessions: 7, lastSeen: Date.now(), nick: 'Sudsy Otter', seen: { guide: 99, firstScrub: 1 }, offer: 1, messDay: DAG }));
-  }, DAG);
   await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=${DAG}${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
   await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 20000 });
-  await pg.waitForTimeout(600);
   const ev = (f, a) => pg.evaluate(f, a);
-  const toPage = (lx, ly) => ev(([x, y]) => { const v = window.__sh.V, r = document.getElementById('game').getBoundingClientRect(); return [r.left + x * r.width / v.W, r.top + y * r.height / v.H]; }, [lx, ly]);
+  // en spelare en bit in: sex hjältar med utrustning, Dimskogen och Saltkusten öppna, sex dagar i rad, gåvan tagen
+  await ev((DAG) => {
+    const { S, ST, G } = window.__sh;
+    S.heroes = []; S.nextId = 1; S.parties = []; S.log = [];
+    const mk = (cls, lvl, name, skin, hair, gear) => { const h = ST.addHero(cls, lvl, name, { skin, hair }); h.seenLvl = lvl; h.xp = Math.floor(ST.xpNeed(lvl) * 0.6); Object.assign(h.gear, gear); h.done = lvl * 3; return h; };
+    mk('knight', 6, 'Sir Bramwell', 0, 1, { w: 'w1a', a: 'a1b', t: 't0b' });
+    mk('witch', 5, 'Mopsy', 1, 5, { w: 'w1b', a: 'a0a', t: 't1a' });
+    mk('thief', 5, 'Nettle', 2, 2, { w: 'w0c', a: 'a1a', t: 't0c' });
+    mk('archer', 4, 'Wren', 3, 0, { w: 'w1c', a: 'a0c', t: '' });
+    mk('priest', 3, 'Orla', 4, 4, { w: '', a: 'a2a', t: 't2a' });
+    mk('knight', 2, 'Tobin', 2, 3, { w: 'w0b', a: '', t: '' });
+    Object.assign(S, { gold: 1240, rep: 74, potions: 3, horses: 0, inv: ['t1b', 'w2a'], trophies: ['beast', 'ghost', 'sneak', 'sea', 'fetch'], up: { board: 1, stable: 1, yard: 1, infirmary: 0, barracks: 0 } });
+    Object.assign(S, { gift: { i: 5, last: DAG }, streak: { n: 6, last: DAG, best: 6, freeze: '' }, days: [DAG], sessions: 9, seen: { guide: 99 }, offer: 1, hardWin: true, nick: 'Merry Badger' });
+    S.stats = { quests: 23, great: 9, fails: 2, today: { d: DAG, n: 2 } };
+    S.board = { day: '', notes: [], refill: [] }; S.qn = 3;
+    ST.refreshBoard();
+    // två grupper ute: Dimskogen och Saltkusten
+    const qs = S.board.notes.slice().sort((a, b) => b.r - a.r);
+    const q1 = qs.find((q) => q.r === 2) || qs[0], q2 = qs.find((q) => q.r === 1 && q !== q1) || qs[1];
+    ST.send(q1, [4, 5, 6]);
+    S.parties[0].t1 = ST.now() + 47 * 60e3; S.parties[0].t0 = ST.now() - 30 * 60e3; void q2;
+    S.board.refill = []; ST.refreshBoard();
+    ST.persist(); G.go('guild');
+  }, DAG);
+  await pg.waitForTimeout(900);
   const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
   fs.mkdirSync(mapp, { recursive: true });
   if (IAP) {
@@ -51,37 +64,20 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   }
   let n = 0;
   const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
-  const geo = await ev(() => { const V = window.__sh.V; return { ox: V.cx + Math.floor((V.cw - 216) / 2), oy: V.top + 26 + 17 }; });
-
-  // 1. biblioteket: en bok på väg till hyllan
-  await ev(() => { const t = window.__sh; t.G.modal = null; t.G.startClean('library', false); });
-  await pg.waitForTimeout(500);
-  const it = await ev(() => window.__sh.curJob().items.find((i) => !i.done));
-  const korg = await ev(() => window.__sh.tipRect('tidy'));
-  const a = await toPage(geo.ox + it.x, geo.oy + it.y), b = await toPage(korg.x + korg.w / 2, korg.y - 10);
-  await pg.mouse.move(a[0], a[1]); await pg.mouse.down();
-  for (let i = 1; i <= 10; i++) { await pg.mouse.move(a[0] + (b[0] - a[0]) * i / 10, a[1] + (b[1] - a[1]) * i / 10); await pg.waitForTimeout(16); }
-  await bild(300);
-  await pg.mouse.up(); await pg.mouse.move(1, 1);
-  // 2. skrubba: övre halvan av rummet blank
-  await ev(() => window.__sh.tidyAll());
-  await pg.waitForTimeout(400);
-  for (let y = 4; y < 100; y += 7) { const p = await toPage(geo.ox + 2, geo.oy + y), q = await toPage(geo.ox + 214, geo.oy + y + 4); await pg.mouse.move(p[0], p[1]); await pg.mouse.down(); for (let i = 1; i <= 16; i++) { await pg.mouse.move(p[0] + (q[0] - p[0]) * i / 16, p[1] + (q[1] - p[1]) * i / 16); await pg.waitForTimeout(12); } await pg.mouse.up(); }
-  await pg.mouse.move(1, 1);
-  await bild(300);
-  // 3. inred: rosa tapet och lapptäcket, lampan väljs
-  await ev(() => { const t = window.__sh; t.cleanAll(); });
-  await pg.waitForTimeout(1200);
-  await ev(() => { const t = window.__sh; t.fixAll(); });
-  await pg.waitForTimeout(1400);
-  await ev(() => { const t = window.__sh, j = t.curJob(); t.S.rooms.library.decor = { wall: 'rose', rug: 'patch' }; t.W.slot = 'lamp'; t.persist(); void j; });
-  await bild(500);
-  // 4. huset
-  await ev(() => { const t = window.__sh; t.G.go('house'); t.G.data = null; });
-  await bild(900);
-  // 5. biblioteket klart
-  await ev(() => { const t = window.__sh; t.G.startClean('library', false); t.decorAll({ wall: 'rose', rug: 'patch', lamp: 'tulip' }); });
+  // 1. gillesalen
   await bild(1500);
+  // 2. lappen: riddaren, häxan och tjuven valda mot ett svårare uppdrag
+  await ev(() => { const { S, G } = window.__sh; const q = S.board.notes.filter((x) => !x.chain).sort((a, b) => b.d * 10 + b.r - a.d * 10 - a.r)[0]; G.show('quest', { q, ids: [1, 2, 3], guest: null }); });
+  await bild(600);
+  // 3. kistan och berättelsen
+  await ev(() => { const { S, ST, G } = window.__sh; G.close(); const q = S.board.notes.find((x) => x.r === 1) || S.board.notes[0]; const p = { id: 'x1', q, heroes: [1, 2, 3], guest: null, t0: ST.now() - 6e5, t1: ST.now() - 1, res: 'great', seed: 4242 }; S.parties.push(p); G.openHome(p); });
+  await bild(3800);
+  // 4. kartan
+  await ev(() => { const { G, S } = window.__sh; G.modal = null; G.queue.length = 0; G.bark = null; G.go('map'); });
+  await bild(1200);
+  // 5. hjältarna
+  await ev(() => { const { G } = window.__sh; G.go('heroes'); });
+  await bild(700);
   console.log(`✓ ${lang} ${enh}: ${n} bilder`);
   await pg.close();
 }
