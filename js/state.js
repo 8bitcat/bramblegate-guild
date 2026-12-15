@@ -152,8 +152,10 @@ function randomQuest(seed) {
   const rr = rng(seed), open = openRegions(), top = Math.max(...open);
   const r = open.length === 1 ? 0 : rr() < 0.5 ? top : pick(rr, open);
   const d = Math.min(5, 1 + Math.floor(rr() * rr() * 5.2));
-  const list = QUESTS.map((q, i) => [q, i]).filter(([q]) => q[3] === r);
-  const [, qi] = pick(rr, list);
+  // samma uppdrag står inte två gånger på tavlan (eller ute samtidigt)
+  const taken = new Set([...(S.board.notes || []), ...S.parties.map((p) => p.q)].map((q) => q.qi));
+  const all = QUESTS.map((q, i) => [q, i]).filter(([q]) => q[3] === r), free = all.filter(([, i]) => !taken.has(i));
+  const [, qi] = pick(rr, free.length ? free : all);
   return makeQuest(seed ^ 0x5bd1, r, d, qi);
 }
 export const boardSize = () => 6 + S.up.board;
@@ -166,7 +168,7 @@ export function refreshBoard() {
     if (!S.stats.quests && !S.parties.length) {   // första tavlan: korta, lätta uppdrag först
       b.notes = [makeQuest(base + 1, 0, 1, 0, { min: 2 }), makeQuest(base + 2, 0, 1, 4, { min: 3 }), makeQuest(base + 3, 0, 2, 2, { min: 6 }), makeQuest(base + 4, 0, 1, 1, { min: 4 }), makeQuest(base + 5, 0, 2, 3, { min: 10 }), makeQuest(base + 6, 0, 3, 5, { min: 20 })];
       b.notes.forEach((n) => { n.need = []; });
-    } else b.notes = Array.from({ length: boardSize() }, (_, i) => randomQuest(base + i * 37));
+    } else { b.notes = []; for (let i = 0; i < boardSize(); i++) b.notes.push(randomQuest(base + i * 37)); }
     persist();
   }
   // påfyllning
