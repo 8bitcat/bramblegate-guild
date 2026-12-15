@@ -150,6 +150,8 @@ try {
   const tx = await Promise.all(SPRAKEN.map((s) => post('/test/texter', { nyckel, sprak: s })));
   check(tx.every((r, i) => r.sprak === SPRAKEN[i] && r.van.length === 3 && r.tack.length === 6 && r.tillbaka && Object.keys(r.klass).length === 6 && !/undefined/.test(JSON.stringify(r))), 'pushtexter och klassnamn finns på alla 15 språk');
   check(new Set(tx.map((r) => r.tillbaka)).size === 15, 'kom tillbaka-texten är översatt på alla 15 språk');
+  check(new Set(tx.map((r) => r.nyvarld)).size === 15 && tx.every((r) => r.nyvarld && r.nyvarld.length <= 178), 'Frostfjällen-texten är översatt på alla 15 språk (och kort)');
+  for (const r of tx) console.log(`     ${r.sprak}: ${r.nyvarld}`);
   check((await post('/test/texter', { nyckel, sprak: 'ja' })).sprak === 'en' && (await post('/test/texter', { nyckel, sprak: 'nn-NO' })).sprak === 'nb', 'okänt språk → en, nn/no → nb');
   const fr = await post('/test/texter', { nyckel, sprak: 'fr' });
   check(fr.tack[0].startsWith("La guilde d'Ella a emprunté"), `franska: «d'Ella» («${fr.tack[0]}»)`);
@@ -188,6 +190,22 @@ try {
   await post('/reg', { id: F.id });
   const pN = await plan(kl1730(3));
   check(pN.length === 1 && pN[0].kod === F.kod && pN[0].steg === 1, 'ett besök nollställer räknaren (3-dagarspushen kan gå igen)');
+
+  // ---- «Frostfjällen har öppnat» (1.1): en gång till den som inte spelat på 3 dagar ----
+  const nyv = async (vid) => (await post('/test/nyvarld', { nyckel, nu: vid, koder })).plan || [];
+  check((await nyv(nu + H)).length === 0, 'Frostfjällen: nyss sedd får ingen push');
+  check((await nyv(kl1730(4) + 5 * H)).length === 0, 'Frostfjällen: efter 3 dagar men 22:30 hos mottagaren: ingen push');
+  const n3 = await nyv(kl1730(4));
+  check(n3.length === 1 && n3[0].kod === F.kod && n3[0].text === 'En ny värld är öppen! Frostfjällen väntar bortom norra passet, och Frostlyktefesten har börjat.', `Frostfjällen: efter 3 dagar en push till F på svenska («${n3[0]?.text}»)`);
+  check((await nyv(kl1730(5))).length === 0, 'Frostfjällen: bara en gång');
+  await post('/reg', { id: F.id });
+  check((await nyv(kl1730(4))).length === 0, 'Frostfjällen: inte heller efter ett nytt besök');
+  check((await post('/test/nyvarld', { nyckel: 'fel', nu, koder })).status === 403, 'Frostfjällen: fel testnyckel nekas');
+
+  // ---- händelsen (Frostlyktefesten) ----
+  const hr = await fetch(URL_ + '/handelse', { headers: { origin: 'capacitor://localhost' } }), hj = await hr.json().catch(() => ({}));
+  check(hr.status === 200 && hj.id === 'lyktfest-2026' && /^\d{4}-\d{2}-\d{2}$/.test(hj.start) && /^\d{4}-\d{2}-\d{2}$/.test(hj.end) && hj.start <= hj.end, `GET /handelse: ${JSON.stringify(hj)}`);
+  check(hr.headers.get('access-control-allow-origin') === 'capacitor://localhost', 'GET /handelse: CORS för appen');
 
   // ---- APNs på riktigt (påhittad pushkod) ----
   const a = (await post('/test/skicka', { nyckel, token: tok() })).apple || {};

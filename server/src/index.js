@@ -11,8 +11,11 @@
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
 //   POST /bort       {id}                                                     → {ok}   (tar bort allt om installationen)
 //   GET  /v/<kod>    landningssida för en delad kompislänk          GET /   → en rad text
-//   POST /test/skicka {nyckel, token} · /test/tillbaka {nyckel, nu, koder:[]} · /test/texter {nyckel, sprak} · /test/larm {nyckel}  (bara med TEST_NYCKEL)
-// Kom tillbaka-pushen körs av hubbens larm (alarm) varje timme – kontots fem gratis cron-triggers är slut.
+//   GET  /handelse   → {id, start, end}  (spelets händelse; HANDELSE_ID/HANDELSE_START/HANDELSE_END byter datumen)
+//   POST /test/skicka {nyckel, token} · /test/tillbaka {nyckel, nu, koder:[]} · /test/nyvarld {nyckel, nu, koder:[]}
+//        · /test/texter {nyckel, sprak} · /test/larm {nyckel}  (bara med TEST_NYCKEL)
+// Kom tillbaka-pushen körs av hubbens larm (alarm) varje timme – kontots fem gratis cron-triggers är slut. I samma varv
+// går «Frostfjällen har öppnat» (nyvarld) en gång till den som inte spelat på 3 dagar, först när App Store visar 1.1.
 // Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat, utlånad hjälte, tackguld och
 // när appen senast hördes av. Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
@@ -138,8 +141,51 @@ const TEXT = {
     id: () => 'Ada catatan baru di papan misi, dan ksatriamu tertidur di aula. Ayo kembali!',
     ms: () => 'Ada nota baharu di papan misi, dan kesatria anda tertidur di dewan. Kembalilah!',
   },
+  // utbyggnaden 1.1 (Frostfjällen + Frostlyktefesten): en gång till spelare som slutat, när 1.1 ligger i App Store.
+  // Ortnamnen som i asc/asc-gamecenter.mjs.
+  nyvarld: {
+    en: () => 'A new world is open! Frostfell waits beyond the northern pass, and the Frost Lantern Festival has begun.',
+    sv: () => 'En ny värld är öppen! Frostfjällen väntar bortom norra passet, och Frostlyktefesten har börjat.',
+    de: () => 'Eine neue Welt ist offen! Die Frostberge warten hinter dem Nordpass, und das Frostlaternenfest hat begonnen.',
+    fr: () => 'Un nouveau monde est ouvert ! Les Monts Givrés t\'attendent au-delà du col du nord, et la Fête des lanternes de givre a commencé.',
+    es: () => '¡Un nuevo mundo está abierto! Los Montes Helados te esperan más allá del paso del norte, y ha empezado el Festival de los Faroles de Escarcha.',
+    it: () => 'Un nuovo mondo è aperto! Montebrina ti aspetta oltre il passo del nord, ed è iniziata la Festa delle Lanterne di Brina.',
+    pt: () => 'Um novo mundo está aberto! Os Montes Gelados esperam por você além do passo do norte, e o Festival das Lanternas de Gelo começou.',
+    nl: () => 'Een nieuwe wereld is open! De Vorstbergen wachten achter de noordelijke pas, en het Vorstlantaarnfeest is begonnen.',
+    da: () => 'En ny verden er åben! Frostfjeldene venter bag det nordlige pas, og Frostlygtefesten er begyndt.',
+    nb: () => 'En ny verden er åpen! Frostfjellene venter bortenfor nordpasset, og Frostlyktefesten har begynt.',
+    fi: () => 'Uusi maailma on auki! Hallatunturit odottavat pohjoisen solan takana, ja Hallalyhtyjuhla on alkanut.',
+    pl: () => 'Nowy świat jest otwarty! Mroźne Szczyty czekają za północną przełęczą, a Festiwal Mroźnych Latarni już się zaczął.',
+    tr: () => 'Yeni bir dünya açıldı! Ayaz Dağları kuzey geçidinin ötesinde seni bekliyor ve Ayaz Fenerleri Şenliği başladı.',
+    id: () => 'Dunia baru telah terbuka! Pegunungan Beku menanti di balik celah utara, dan Festival Lentera Beku telah dimulai.',
+    ms: () => 'Dunia baharu telah dibuka! Banjaran Beku menanti di sebalik laluan utara, dan Pesta Tanglung Beku telah bermula.',
+  },
 };
-const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
+// «Ny värld öppen»-pushen går ut först när App Store visar version NY_VARLD eller senare (kollas högst var 6:e timme)
+const NY_VARLD = '1.1';
+let butik = { t: 0, ute: false };
+const verNr = (v) => String(v || '0').split('.').map((x) => +x || 0);
+const minst = (v, m) => { const a = verNr(v), b = verNr(m); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return true; };
+async function nyVarldUte(nu, env) {
+  if (env?.NY_VARLD_NU === '1') return true;   // bara för proven (wrangler dev)
+  if (butik.ute || nu - butik.t < 6 * H) return butik.ute;
+  butik.t = nu;
+  try { const j = await (await fetch(`https://itunes.apple.com/lookup?id=${APP_ID}&country=us`)).json(); butik.ute = minst(j?.results?.[0]?.version, NY_VARLD); } catch { /* försök igen senare */ }
+  return butik.ute;
+}
+// spelets händelse (Frostlyktefesten): datumen kan bytas utan appbygge med HANDELSE_ID/HANDELSE_START/HANDELSE_END
+const HANDELSE = { id: 'lyktfest-2026', start: '2026-12-20', end: '2027-01-10' };
+const datumOk = (s) => DAG_RE.test(s) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+function handelse(env) {
+  const id = String(env?.HANDELSE_ID || ''), start = String(env?.HANDELSE_START || ''), end = String(env?.HANDELSE_END || '');
+  const h = {
+    id: /^[0-9A-Za-z-]{1,40}$/.test(id) ? id : HANDELSE.id,
+    start: datumOk(start) ? start : HANDELSE.start,
+    end: datumOk(end) ? end : HANDELSE.end,
+  };
+  return h.start <= h.end ? h : { ...HANDELSE };
+}
+const text =(typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
 
 // ---------- tvätt av indata ----------
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0)));
@@ -196,7 +242,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' };
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack', nyvarld: 'dagens' }; // appen öppnar gillet för allt utom tack/vanner
 async function skickaPush(env, token, body, typ) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
@@ -234,6 +280,14 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('tillbaka', p.sprak), 'tillbaka')));
   await hub.tbKlart(lista.filter((p, i) => res[i].status === 200).map((p) => ({ kod: p.kod, steg: p.steg })), nu);
   const bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token);
+  // Frostfjällen har öppnat (1.1): en push till dem som inte spelat på 3 dagar (högst en gång per spelare, inom gratisnivåns anrop)
+  const plats = PER_VARV - lista.length - 1;
+  if (plats > 0 && await nyVarldUte(nu, env)) {
+    const ny = (await hub.planNy(nu)).filter((p) => !lista.some((q) => q.kod === p.kod)).slice(0, plats);
+    const r2 = await Promise.all(ny.map((p) => skickaPush(env, p.token, text('nyvarld', p.sprak), 'nyvarld')));
+    await hub.nvKlart(ny.filter((p, i) => r2[i].status === 200 || borta(r2[i])).map((p) => p.kod));
+    bort.push(...ny.filter((p, i) => borta(r2[i])).map((p) => p.token));
+  }
   if (bort.length) await hub.glomToken(bort);
 }
 
@@ -266,6 +320,7 @@ export default {
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
         return new Response(landning(kod), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
       }
+      if (sok === '/handelse') return svar(handelse(env));
       if (sok === '/vanner') {
         const id = url.searchParams.get('id') || '', dag = url.searchParams.get('dag') || '';
         if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', kod: null, vanner: [] }, 400);
@@ -294,12 +349,19 @@ export default {
         await hub.tbKlart(lista.map((p) => ({ kod: p.kod, steg: p.steg })), vid);
         return svar({ ok: true, plan: lista.map((p) => ({ kod: p.kod, steg: p.steg, text: text('tillbaka', p.sprak) })) });
       }
+      // torrkörning av «Frostfjällen har öppnat» för testkoderna (skickar inget, men bokför)
+      if (sok === '/test/nyvarld') {
+        const koder = (Array.isArray(d.koder) ? d.koder : []).map(String).filter((k) => KOD_RE.test(k));
+        const vid = +d.nu || nu, lista = koder.length ? await hub.planNy(vid, koder) : [];
+        await hub.nvKlart(lista.map((p) => p.kod));
+        return svar({ ok: true, plan: lista.map((p) => ({ kod: p.kod, text: text('nyvarld', p.sprak) })) });
+      }
       // när hubbens larm (kom tillbaka-rundan) går nästa gång (ms, eller null)
       if (sok === '/test/larm') return svar({ ok: true, larm: await hub.larm() });
       // alla pushtexter och klassnamn på ett språk (för att granska översättningarna)
       if (sok === '/test/texter') {
         const s = sprakRen(d.sprak);
-        return svar({ ok: true, sprak: s, van: [1, 2, 5].map((k) => text('van', s, 'Ella', k)), tack: KLASSER.map((k) => text('tack', s, 'Ella', k, 120)), tillbaka: text('tillbaka', s), klass: KLASS[s] });
+        return svar({ ok: true, sprak: s, van: [1, 2, 5].map((k) => text('van', s, 'Ella', k)), tack: KLASSER.map((k) => text('tack', s, 'Ella', k, 120)), tillbaka: text('tillbaka', s), nyvarld: text('nyvarld', s), klass: KLASS[s] });
       }
       return svar({ ok: false, fel: 'okänd adress' }, 404);
     }
@@ -384,6 +446,8 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS tack (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
         klass TEXT NOT NULL, hjalte TEXT, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0);
       CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);`);
+    // nv = 1 när «Frostfjällen har öppnat» skickats (1.1)
+    try { this.sql.exec('ALTER TABLE spelare ADD COLUMN nv INTEGER NOT NULL DEFAULT 0'); } catch { /* finns redan */ }
   }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
@@ -545,5 +609,13 @@ export class Hub extends DurableObject {
       .filter((r) => { const h = lokal(nu, r.tz).h; return h >= 17 && h < 20; })
       .slice(0, PER_VARV);
   }
+  // «Frostfjällen har öppnat»: spelare som inte varit inne på 3 dagar (men inom 60), en gång, 17–20 i egen tid
+  planNy(nu, bara) {
+    return this.rader('SELECT kod, token, sprak, tz FROM spelare WHERE token IS NOT NULL AND nv = 0 AND sedd < ? AND sedd > ? ORDER BY sedd DESC LIMIT 2000', nu - TB[0], nu - 60 * DAG)
+      .filter((r) => !bara || bara.includes(r.kod))
+      .filter((r) => { const h = lokal(nu, r.tz).h; return h >= 17 && h < 20; })
+      .slice(0, PER_VARV);
+  }
+  nvKlart(koder) { for (const k of koder) this.sql.exec('UPDATE spelare SET nv = 1 WHERE kod = ?', k); }
   tbKlart(lista, nu) { for (const p of lista) this.sql.exec('UPDATE spelare SET tb = ?, tb_t = ? WHERE kod = ?', p.steg, nu, p.kod); }
 }

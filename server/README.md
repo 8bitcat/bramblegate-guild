@@ -25,6 +25,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://bramblegate.8
 | `POST /tack/hamta` | `{ id }` | `{ guld, fran:[{ namn, klass, guld, hjalte, t }] }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
 | `GET /v/<kod>` | | landningssida med «Open Bramblegate Guild» → `bramblegate://v/<kod>` + App Store-länk (id 6847475240) |
+| `GET /handelse` | | `{ id, start, end }` – spelets händelse (Frostlyktefesten), t.ex. `{ "id":"lyktfest-2026", "start":"2026-12-20", "end":"2027-01-10" }` |
 | `GET /` | | 200, en rad text |
 
 - **`id`** är installationens slumpade uuid (16–64 tecken, `0-9A-Za-z-`). Den som har id:t är spelaren, så det
@@ -62,11 +63,15 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://bramblegate.8
 - **`/tack/hamta`** – långivaren hämtar och nollar sitt väntande tackguld: `guld` = summan, `fran` = varje tack
   (äldst först) med `namn` = **låntagarens smeknamn**, `klass` och `hjalte` = den utlånade hjälten, `guld`, `t` (ms).
   Inget väntande → `{ guld:0, fran:[] }`. Spelet lägger guldet i kassan och kan visa raderna i loggen.
+- **`/handelse`** – ingen nyckel, inget id. Datumen (`YYYY-MM-DD`) och id:t kan bytas utan appbygge med
+  Worker-variablerna `HANDELSE_ID`, `HANDELSE_START` och `HANDELSE_END` (t.ex. i `[vars]` i `wrangler.toml` och
+  `bash tools/server-deploy.sh`). Ogiltiga värden ignoreras; blir `start` senare än `end` gäller standardvärdena
+  `lyktfest-2026`, `2026-12-20`, `2027-01-10`.
 
 ## Push
 
 Titel «Bramblegate Guild», texten på mottagarens språk (15 språk, se `TEXT` i koden). Pushens data:
-`{ djup: 'dagens' | 'tack', typ: 'van' | 'tack' | 'tillbaka' }`.
+`{ djup: 'dagens' | 'tack', typ: 'van' | 'tack' | 'tillbaka' | 'nyvarld' }`.
 
 - **Kompispush** (vid `/dag`, typ `van`): till kompisar som har pushkod och inte fått hem någon grupp i dag.
   «{namn}'s guild brought {n} parties home today. Your quest board is waiting!» / «{namn}s gille fick hem {n} grupper
@@ -79,6 +84,12 @@ Titel «Bramblegate Guild», texten på mottagarens språk (15 språk, se `TEXT`
   quest board, and your knight is asleep in the hall. Come back!» / «Nya lappar sitter på uppdragstavlan, och din
   riddare har somnat i salen. Kom tillbaka!». Körs av `Hub.alarm()` varje timme (larmet sätts av `/reg` och sätts om
   så länge det finns spelare), eftersom kontots fem gratis cron-triggers är slut.
+- **Ny värld** (typ `nyvarld`, djup `dagens`, 1.1): «A new world is open! Frostfell waits beyond the northern pass, and
+  the Frost Lantern Festival has begun.» / «En ny värld är öppen! Frostfjällen väntar bortom norra passet, och
+  Frostlyktefesten har börjat.» En gång per spelare (kolumnen `nv`) till den som inte varit inne på 3 dagar (men inom
+  60), 17–20 i mottagarens tid, i samma timvarv som kom tillbaka och inom samma 40 anrop. Går först när App Store
+  (itunes lookup, id 6847475240, kollas högst var 6:e timme) visar version 1.1 eller senare. `NY_VARLD_NU=1` slår på
+  den direkt (bara för prov med `wrangler dev`). `POST /test/nyvarld { nyckel, nu, koder:[…] }` torrkör den.
 - Svarar Apple 410, `BadDeviceToken` eller `Unregistered` tas pushkoden bort.
 
 ## Vad som lagras
@@ -113,7 +124,7 @@ Appen behöver också push på App ID:t, `aps-environment = production` i `App.e
 ```bash
 node server/test.mjs                                    # mot https://bramblegate.8bitcat.io
 QM_SERVER=https://bramblegate.pixelcity-kbk-push.workers.dev node server/test.mjs   # om DNS-cachen inte hittar domänen
-QM_SERVER=http://127.0.0.1:8787 QM_TEST_NYCKEL=… node server/test.mjs   # mot `npx wrangler dev` (TEST_NYCKEL i .dev.vars)
+QM_SERVER=http://127.0.0.1:8787 QM_TEST_NYCKEL=… node server/test.mjs   # mot `npx wrangler dev --var NY_VARLD_NU:1 --var TEST_NYCKEL:…` (eller .dev.vars)
 ```
 
 Testet skapar låtsasinstallationer, provar alla vägar och städar bort dem med `/bort`. Med testnyckeln
