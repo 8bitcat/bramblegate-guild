@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Driftsätter Bramblegate Guild server (server/) på Cloudflare: Worker + Durable Object (Hub) + cron
+# Driftsätter Bramblegate Guild server (server/) på Cloudflare: Worker + Durable Object (Hub, larm varje timme)
 # + egen domän bramblegate.8bitcat.io. Kör i Git Bash. (Samma upplägg som School Tycoons skript.)
 #   bash tools/server-deploy.sh            # ny kod
 #   bash tools/server-deploy.sh --secrets  # första gången: APNS_KEY (Apples .p8) och TEST_NYCKEL (för server/test.mjs)

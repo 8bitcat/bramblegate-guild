@@ -14,7 +14,7 @@ const get = async (p) => { const r = await fetch(URL_ + p); return { status: r.s
 let fel = 0;
 const check = (ok, what) => { console.log((ok ? 'OK   ' : 'FEL  ') + what); if (!ok) fel++; };
 
-const H = 3600e3, DAG = 24 * H;
+const MIN = 60e3, H = 3600e3, DAG = 24 * H;
 const nu = Date.now(), utcH = new Date(nu).getUTCHours(), idag = new Date(nu).toISOString().slice(0, 10);
 const TZ_DAG = (utcH - 12) * 60;                       // klockan är 12 hos mottagaren
 const TZ_NATT = (utcH - (utcH >= 11 ? 23 : 2)) * 60;    // klockan är 23 eller 02 hos mottagaren
@@ -64,32 +64,98 @@ try {
   const ok0 = await get(`/vanner?id=${crypto.randomUUID()}`);
   check(ok0.kod === null && Array.isArray(ok0.vanner) && ok0.vanner.length === 0, 'GET /vanner med okänt id: tom lista');
 
-  // ---- dagens fall + kompispush (torrkörd) ----
+  // ---- dagens hemkomna grupper + kompispush (torrkörd) ----
   check((await post('/dag', { id: A.id, dag: '2020-01-01', stjarnor: 3, tips: 0, ledtradar: 4 })).fel === 'dag', "/dag med fel datum → fel:'dag'");
   const d1 = await post('/dag', { id: A.id, dag: idag, stjarnor: 3, tips: 2, ledtradar: 7, streak: 5, rang: 2, nyckel, torr: true });
   const till = (d1.push || []).map((x) => x.kod);
-  check(d1.ok && till.includes(B.kod), 'A löser dagens fall: B (vaken, har pushkod, olöst) får push');
+  check(d1.ok && till.includes(B.kod), 'A får hem grupper i dag: B (vaken, har pushkod, ingen grupp hemma än) får push');
   check(!till.includes(C.kod), 'C får ingen push (tysta timmar 22–08 hos C)');
   check(!till.includes(D.kod), 'D får ingen push (ingen pushkod)');
   const tB = (d1.push || []).find((x) => x.kod === B.kod)?.text;
-  check(tB === 'Foggy Owl made 3 rooms sparkle at their seaside guesthouse today. Your guests are waiting too!', `engelsk text till B: «${tB}»`);
+  check(tB === "Foggy Owl's guild brought 3 parties home today. Your quest board is waiting!", `engelsk text till B: «${tB}»`);
   const bl2 = await get(`/vanner?id=${B.id}&dag=${idag}`);
   const a2 = bl2.vanner.find((x) => x.kod === A.kod);
-  check(a2 && a2.idag && a2.idag.stjarnor === 3 && a2.idag.tips === 2 && a2.idag.ledtradar === 7 && a2.idag.t > 0 && a2.streak === 5 && a2.rang === 2, 'B ser A:s resultat i dag (stjärnor, tips, ledtrådar, t) + streak och rang');
-  const d2 = await post('/dag', { id: A.id, dag: idag, stjarnor: 1, tips: 9, ledtradar: 1, nyckel, torr: true });
-  check(d2.ok && d2.push.length === 0, '/dag en gång till samma dag: ingen ny push');
-  check((await get(`/vanner?id=${B.id}&dag=${idag}`)).vanner.find((x) => x.kod === A.kod).idag.tips === 2, '… och första resultatet står kvar');
+  check(a2 && a2.idag && a2.idag.stjarnor === 3 && a2.idag.tips === 2 && a2.idag.ledtradar === 7 && a2.idag.t > 0 && a2.streak === 5 && a2.rang === 2, 'B ser A:s grupper i dag (stjärnor, tips, ledtrådar, t) + streak och rang');
+  const d2 = await post('/dag', { id: A.id, dag: idag, stjarnor: 1, tips: 0, ledtradar: 1, nyckel, torr: true });
+  check(d2.ok && d2.push.length === 0, '/dag igen samma dag med lägre tal: ingen push');
+  check((await get(`/vanner?id=${B.id}&dag=${idag}`)).vanner.find((x) => x.kod === A.kod).idag.stjarnor === 3, '… och talet sänks inte');
+  const d2b = await post('/dag', { id: A.id, dag: idag, stjarnor: 5, tips: 2, ledtradar: 7, nyckel, torr: true });
+  check(d2b.ok && d2b.push.length === 0 && (await get(`/vanner?id=${B.id}&dag=${idag}`)).vanner.find((x) => x.kod === A.kod).idag.stjarnor === 5, 'fler grupper hem samma dag: talet höjs till 5, ingen ny push');
   const d3 = await post('/dag', { id: E.id, dag: idag, stjarnor: 2, tips: 1, ledtradar: 3, nyckel, torr: true });
-  check(d3.ok && d3.push.length === 0, 'E löser också: B får ingen andra kompispush samma dag');
+  check(d3.ok && d3.push.length === 0, 'E får också hem grupper: B får ingen andra kompispush samma dag');
   const d4 = await post('/dag', { id: B.id, dag: idag, stjarnor: 3, tips: 0, ledtradar: 5, nyckel, torr: true });
-  check(d4.ok && d4.push.length === 0, 'B löser: A och E har redan löst → ingen push');
-  // svensk text: F (sv) är kompis med G som löser
+  check(d4.ok && d4.push.length === 0, 'B får hem grupper: A och E har redan grupper hemma i dag → ingen push');
+  // svensk text: F (sv) är kompis med G; G rapporterar först 0 grupper (ingen push), sedan 1
   const F = await ny('Misty Wren', 'sv', TZ_DAG, tok());
   const G = await ny('Copper Hare', 'en', TZ_DAG);
   await post('/van', { id: G.id, kod: F.kod });
-  const d5 = await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2, nyckel, torr: true });
-  check(d5.push?.[0]?.text === 'Copper Hare fick 3 rum att glänsa i sitt pensionat vid havet i dag. Dina gäster väntar också!', `svensk text till F: «${d5.push?.[0]?.text}»`);
+  const d5a = await post('/dag', { id: G.id, dag: idag, stjarnor: 0, tips: 0, ledtradar: 0, nyckel, torr: true });
+  check(d5a.ok && d5a.push.length === 0, '0 grupper hemma: ingen kompispush');
+  const d5 = await post('/dag', { id: G.id, dag: idag, stjarnor: 1, tips: 1, ledtradar: 2, nyckel, torr: true });
+  check(d5.push?.[0]?.text === 'Copper Hares gille fick hem 1 grupp i dag. Din uppdragstavla väntar!', `svensk text till F: «${d5.push?.[0]?.text}»`);
   check((await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2 })).ok, '/dag utan testnyckel svarar { ok }');
+  // tyska via sprak 'de-DE'
+  const X = await ny('Rusty Lark', 'de-DE', TZ_DAG, tok());
+  await post('/van', { id: X.id, kod: G.kod });
+  const Y = await ny('Mossy Toad', 'en', TZ_DAG);
+  await post('/van', { id: Y.id, kod: X.kod });
+  const d6 = await post('/dag', { id: Y.id, dag: idag, stjarnor: 2, tips: 0, ledtradar: 0, nyckel, torr: true });
+  check(d6.push?.[0]?.text === 'Die Gilde von Mossy Toad hat heute 2 Gruppen heimgebracht. Deine Auftragstafel wartet!', `sprak 'de-DE' → tysk text: «${d6.push?.[0]?.text}»`);
+
+  // ---- låna ut en hjälte: /lana + lanad i /vanner ----
+  check((await post('/lana', { id: A.id, hjalte: { namn: 'Sir Bramble', klass: 'knight', niva: 7 } })).ok, '/lana: A lånar ut riddaren Sir Bramble (nivå 7)');
+  const la = (await get(`/vanner?id=${B.id}`)).vanner.find((x) => x.kod === A.kod)?.lanad;
+  check(la && la.namn === 'Sir Bramble' && la.klass === 'knight' && la.niva === 7, `/vanner: B ser A:s utlånade hjälte (${JSON.stringify(la)})`);
+  check((await get(`/vanner?id=${A.id}`)).vanner.find((x) => x.kod === B.kod)?.lanad === null, '/vanner: lanad = null för den som inte lånar ut');
+  check((await post('/lana', { id: A.id, hjalte: { namn: 'Zed', klass: 'wizard', niva: 3 } })).fel === 'hjalte', "/lana med okänd klass → fel:'hjalte'");
+  check((await post('/lana', { id: A.id, hjalte: { namn: 'Zed', klass: 'witch', niva: 51 } })).fel === 'hjalte', "/lana med nivå 51 → fel:'hjalte'");
+  check((await post('/lana', { id: A.id, hjalte: { namn: '', klass: 'witch', niva: 3 } })).fel === 'hjalte', "/lana utan namn → fel:'hjalte'");
+  check((await post('/lana', { id: crypto.randomUUID(), hjalte: null })).fel === 'id', "/lana från okänt id → fel:'id'");
+  await post('/lana', { id: B.id, hjalte: { namn: 'Wilhelmina the Patient', klass: 'priest', niva: 50 } });
+  const lb = (await get(`/vanner?id=${A.id}`)).vanner.find((x) => x.kod === B.kod)?.lanad;
+  check(lb && lb.namn.length <= 16 && lb.namn === 'Wilhelmina the P' && lb.klass === 'priest' && lb.niva === 50, `långt hjältenamn kortas till 16 tecken («${lb?.namn}»)`);
+  check((await post('/lana', { id: B.id, hjalte: null })).ok && (await get(`/vanner?id=${A.id}`)).vanner.find((x) => x.kod === B.kod)?.lanad === null, '/lana med null tar tillbaka hjälten');
+
+  // ---- tackguld: /tack + /tack/hamta ----
+  const t1 = await post('/tack', { id: B.id, kod: A.kod, guld: 120, klass: 'knight', namn: 'Sir Bramble', nyckel, torr: true });
+  check(t1.ok && t1.guld === 120 && t1.push?.kod === A.kod, '/tack: B tackar A, A (vaken, pushkod) får push');
+  check(t1.push?.text === 'Amber Fox gille lånade din riddare, och du fick 120 guld i tack.', `svensk tacktext till A: «${t1.push?.text}»`);
+  check((await post('/tack', { id: B.id, kod: A.kod, guld: 50, klass: 'knight', namn: 'Sir Bramble', nyckel, torr: true })).fel === 'grans', "samma par inom en timme → fel:'grans'");
+  check((await post('/tack', { id: G.id, kod: A.kod, guld: 50, klass: 'knight', nyckel, torr: true })).fel === 'van', "tack från någon som inte är vän → fel:'van'");
+  check((await post('/tack', { id: A.id, kod: A.kod, guld: 50, klass: 'knight', nyckel, torr: true })).fel === 'egen', "tack till sig själv → fel:'egen'");
+  check((await post('/tack', { id: B.id, kod: '000000', guld: 50, klass: 'knight', nyckel, torr: true })).fel === 'kod', "tack till okänd kod → fel:'kod'");
+  check((await post('/tack', { id: B.id, kod: A.kod, guld: 50, klass: 'wizard', nyckel, torr: true })).fel === 'klass', "tack med okänd klass → fel:'klass'");
+  const t2 = await post('/tack', { id: A.id, kod: C.kod, guld: 80, klass: 'thief', namn: 'Nib', nyckel, torr: true });
+  check(t2.ok && t2.push === null, 'tack till C mitt i natten hos C: ingen push, men guldet sparas');
+  const h1 = await post('/tack/hamta', { id: A.id });
+  check(h1.guld === 120 && h1.fran?.length === 1 && h1.fran[0].namn === 'Amber Fox' && h1.fran[0].klass === 'knight' && h1.fran[0].guld === 120 && h1.fran[0].hjalte === 'Sir Bramble', `/tack/hamta: A får 120 guld från Amber Fox (${JSON.stringify(h1.fran)})`);
+  const h2 = await post('/tack/hamta', { id: A.id });
+  check(h2.guld === 0 && h2.fran.length === 0, '/tack/hamta igen: nollat');
+  check((await post('/tack/hamta', { id: C.id })).guld === 80, 'C hämtar sina 80 guld (tackat under natten)');
+  check((await post('/tack/hamta', { id: crypto.randomUUID() })).fel === 'id', "/tack/hamta från okänt id → fel:'id'");
+  // långivaren L (en): kläm till 500, högst 10 tack per dygn
+  const L = await ny('Gentle Stag', 'en', TZ_DAG, tok());
+  const lantagare = await Promise.all(Array.from({ length: 11 }, (_, i) => ny(`Borrower ${i + 1}`, 'en', TZ_DAG)));
+  for (const x of lantagare) await post('/van', { id: x.id, kod: L.kod });
+  const tsvar = [];
+  for (const x of lantagare) tsvar.push(await post('/tack', { id: x.id, kod: L.kod, guld: 999, klass: 'smith', namn: 'Ash', nyckel, torr: true }));
+  check(tsvar[0].guld === 500, `guldet kläms till 500 (fick ${tsvar[0].guld})`);
+  check(tsvar[0].push?.text === "Borrower 1's guild borrowed your Ember Smith, and you got 500 gold as thanks.", `engelsk tacktext: «${tsvar[0].push?.text}»`);
+  check(tsvar.slice(0, 10).every((r) => r.ok) && tsvar[10].fel === 'grans', "tio tack per långivare och dygn, det elfte → fel:'grans'");
+  const hL = await post('/tack/hamta', { id: L.id });
+  check(hL.guld === 5000 && hL.fran.length === 10 && hL.fran[0].namn === 'Borrower 1', `L hämtar 5000 guld från 10 vänner`);
+
+  // ---- alla 15 språk har texter ----
+  const SPRAKEN = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
+  const tx = await Promise.all(SPRAKEN.map((s) => post('/test/texter', { nyckel, sprak: s })));
+  check(tx.every((r, i) => r.sprak === SPRAKEN[i] && r.van.length === 3 && r.tack.length === 6 && r.tillbaka && Object.keys(r.klass).length === 6 && !/undefined/.test(JSON.stringify(r))), 'pushtexter och klassnamn finns på alla 15 språk');
+  check(new Set(tx.map((r) => r.tillbaka)).size === 15, 'kom tillbaka-texten är översatt på alla 15 språk');
+  check((await post('/test/texter', { nyckel, sprak: 'ja' })).sprak === 'en' && (await post('/test/texter', { nyckel, sprak: 'nn-NO' })).sprak === 'nb', 'okänt språk → en, nn/no → nb');
+  const fr = await post('/test/texter', { nyckel, sprak: 'fr' });
+  check(fr.tack[0].startsWith("La guilde d'Ella a emprunté"), `franska: «d'Ella» («${fr.tack[0]}»)`);
+  const larm = (await post('/test/larm', { nyckel })).larm;
+  check(larm > Date.now() - MIN && larm <= Date.now() + H + MIN, `hubbens larm (kom tillbaka-rundan) är satt inom en timme (${larm ? new Date(larm).toISOString() : larm})`);
+  for (const r of tx) console.log(`     ${r.sprak}: ${r.tack[0]}`);
 
   // ---- ta bort en kompis ----
   check((await post('/van/bort', { id: A.id, kod: B.kod })).ok, '/van/bort svarar ok');
@@ -102,19 +168,22 @@ try {
   for (const x of manga) sista = await post('/van', { id: x.id, kod: M.kod });
   check(sista.ok === false && sista.fel === 'full' && (await get(`/vanner?id=${M.id}`)).vanner.length === 30, "den 31:a kompisen nekas (fel:'full'), listan har 30");
 
-  // ---- kom tillbaka-push (torrkörning av cronens plan, bara testkoderna) ----
-  // F (pushkod, klockan 12 hos F nu) hörs inte av. Planen provas vid 17:30 hos F efter 3, 7 och 10 dagar.
+  // ---- kom tillbaka-push (torrkörning av larmets plan, bara testkoderna) ----
+  // F (pushkod, klockan 12 hos F nu) hörs inte av. Planen provas vid 17:30 hos F efter 3, 7 och 14 dagar.
   const kl1730 = (dagar) => { const t = new Date(nu + dagar * DAG); t.setUTCHours(0, 30, 0, 0); return t.getTime() + ((17 + TZ_DAG / 60 + 24) % 24) * H + DAG; };
   const koder = [F.kod, G.kod];
   const plan = async (vid) => (await post('/test/tillbaka', { nyckel, nu: vid, koder })).plan || [];
   check((await plan(nu + H)).length === 0, 'nyss sedd: ingen kom tillbaka-push');
   check((await plan(kl1730(3) + 5 * H)).length === 0, 'efter 3 dagar men 22:30 hos mottagaren: ingen push');
   const p3 = await plan(kl1730(3));
-  check(p3.length === 1 && p3[0].kod === F.kod && p3[0].steg === 1 && p3[0].text.includes('Havsvinden'), `efter 3 dagar, 17:30: en push till F på svenska («${p3[0]?.text}»)`);
+  check(p3.length === 1 && p3[0].kod === F.kod && p3[0].steg === 1 && p3[0].text === 'Nya lappar sitter på uppdragstavlan, och din riddare har somnat i salen. Kom tillbaka!', `efter 3 dagar, 17:30: en push till F på svenska («${p3[0]?.text}»)`);
   check((await plan(kl1730(4))).length === 0, 'dagen efter: ingen ny push');
   const p7 = await plan(kl1730(7));
-  check(p7.length === 1 && p7[0].kod === F.kod && p7[0].steg === 2, 'efter 7 dagar: den andra (sista) pushen');
-  check((await plan(kl1730(11))).length === 0 && (await plan(kl1730(20))).length === 0, 'sedan tyst (dag 11 och dag 20)');
+  check(p7.length === 1 && p7[0].kod === F.kod && p7[0].steg === 2, 'efter 7 dagar: den andra pushen');
+  check((await plan(kl1730(11))).length === 0, 'dag 11: ingen push');
+  const p14 = await plan(kl1730(14));
+  check(p14.length === 1 && p14[0].kod === F.kod && p14[0].steg === 3, 'efter 14 dagar: den tredje (sista) pushen');
+  check((await plan(kl1730(18))).length === 0 && (await plan(kl1730(30))).length === 0, 'sedan tyst (dag 18 och dag 30)');
   check((await post('/test/tillbaka', { nyckel: 'fel', nu, koder })).status === 403, 'fel testnyckel nekas');
   await post('/reg', { id: F.id });
   const pN = await plan(kl1730(3));
