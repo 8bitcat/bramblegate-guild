@@ -36,6 +36,6 @@ Inga. Alla val togs med rekommenderat val och står i BESLUT.md.
 - **Skärmbilder:**
   - stridsvyn: `shots/strid/`, `shots/strid-sv/`, `shots/strid-de/`, `shots/strid-fi/`
   - spelprovet: `shots/spel/`
-  - butiken: `app/skarmbilder/`
+  - butiken: `app/store/skarmbilder/<språk>/`
 - **Minne:** `C:\Users\palss\.claude\projects\d--GamesProjects-bramblegate-guild\memory\project_release_1.0.md`.
 - **Byggtrick:** ett bygge från Git Bash kräver `MSYS_NO_PATHCONV=1` före `jobb.mjs kor … cmd.exe /c …`.
