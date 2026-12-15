@@ -1,5 +1,7 @@
 # Överlämning – Bramblegate Guild (2026-12-15, slutlig för fönstret)
 
+Kontrollerat igen på tornets begäran: d7878c3f WAITING_FOR_REVIEW, gpu:45 QUEUED (fristående, PID 99468), repot rent och pushat. Inga bakgrundsskal körs i sessionen.
+
 ## Läge nu
 - **App Review:** 1.0 (bygge 2) är inskickad som d7878c3f, AFTER_APPROVAL, med alla fem köp. Status WAITING_FOR_REVIEW sedan 08:21.
   - Inskick ca4f2873 (bygge 1) drogs tillbaka av oss. Dess DEVELOPER_REJECTED är det tillbakadragandet och inget avslag från Apple.
