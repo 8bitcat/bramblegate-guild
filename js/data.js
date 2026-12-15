@@ -17,8 +17,8 @@ export const CLS_ORDER = ['knight', 'witch', 'thief', 'archer', 'priest', 'smith
 export const REGIONS = [
   { id: 'vale', name: ['Bramble Vale', 'Björnbärsdalen'], rep: 0, music: 'vale' },
   { id: 'mist', name: ['Mistwood', 'Dimskogen'], rep: 20, music: 'mistwood' },
-  { id: 'salt', name: ['Saltcoast', 'Saltkusten'], rep: 60, music: 'saltcoast' },
-  { id: 'ash', name: ['Ashpeaks', 'Askbergen'], rep: 150, music: 'ashpeaks' },
+  { id: 'salt', name: ['Saltcoast', 'Saltkusten'], rep: 80, music: 'saltcoast' },
+  { id: 'ash', name: ['Ashpeaks', 'Askbergen'], rep: 220, music: 'ashpeaks' },
 ];
 
 // ---------- uppdrag per område: [titel, typ, uppdragsgivare] ----------

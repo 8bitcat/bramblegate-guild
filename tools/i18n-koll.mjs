@@ -5,7 +5,7 @@ import fs from 'fs';
 import { known, textW } from '../js/font.js';
 const EN = JSON.parse(fs.readFileSync('tools/texter.json', 'utf8'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync('js/i18n').filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
-const ph = (s) => (s.match(/\{\d\}/g) || []).sort().join('');
+const ph = (s) => (s.match(/\{[\da-z]\}/g) || []).sort().join('');
 const nl = (s) => (s.match(/\n/g) || []).length;
 let fel = 0;
 for (const id of ids) {
@@ -16,7 +16,7 @@ for (const id of ids) {
     if (typeof t !== 'string' || !t.trim()) { err.push(`saknas: ${JSON.stringify(k)}`); continue; }
     if (ph(t) !== ph(k)) err.push(`platshållare ${ph(k)} ≠ ${ph(t)}: ${JSON.stringify(k)}`);
     if (nl(t) !== nl(k)) err.push(`radbrytningar: ${JSON.stringify(k)}`);
-    const bad = [...new Set([...t.replace(/\{\d\}/g, '')].filter((ch) => ch !== '\n' && !known(ch)))];
+    const bad = [...new Set([...t.replace(/\{[\da-z]\}/g, '')].filter((ch) => ch !== '\n' && !known(ch)))];
     if (bad.length) err.push(`tecken som typsnittet saknar ${bad.join(' ')}: ${JSON.stringify(t)}`);
     // korta etiketter (knappar, flikar): högst 40 % och 14 punkter bredare än engelskan
     const we = textW(k), wt = textW(t);
