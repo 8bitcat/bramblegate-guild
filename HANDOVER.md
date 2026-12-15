@@ -1,39 +1,61 @@
-# Överlämning – Bramblegate Guild (2026-12-15, 1.1 Frostfjällen)
+# Överlämning – Bramblegate Guild (2026-12-15, slutlig: 1.1 Frostfjällen i TestFlight)
 
 ## Läge nu
-- **App Review:** 1.0 (bygge 2) är inskickad som d7878c3f, AFTER_APPROVAL, med alla fem köp. Den dras inte tillbaka.
-- **1.1 (Frostfjällen):** all kod, alla texter på 15 språk, Game Center och servern är klara, committade och pushade.
-  - Bygge 1.1 (3) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (`bygg-1.1.log`).
-  - Nya köp i ASC: `frostkarta` ($4.99) och `lyktpaket` ($1.99), båda READY_TO_SUBMIT med 15 språk, 174 länder (inte Kina) och granskningsbild.
-  - Game Center: 16 prestationer och 3 topplistor på 15 språk med bilder. `koppla` görs när version 1.1 finns.
-  - Servern: notisen «Ny värld öppen!» (går först när App Store visar 1.1) och `GET /handelse`. Deployad, 96 OK.
-- **Apple tillåter ingen ny version medan 1.0 granskas.** Därför skapas version 1.1 först när 1.0 är godkänd.
-  - Kör `node asc/asc-ny-version.mjs 1.1`. Den svarar VANTAR tills 1.0 är godkänd.
-  - En timvakt (cron, bara i sessionen) gör TestFlight och inskicket.
-  - Inskicket ska ha AFTER_APPROVAL och de två köpen i samma reviewSubmission (`asc-app.mjs skicka` tar med dem).
-  - Kontrollera TestFlight-inbjudan: Carl ska stå som ACCEPTED eller INSTALLED.
-- **Framhävda köp (APPLE-FEL.md avsnitt C):** inga finns, och inga ska läggas till. Spelet har ingen hantering av PurchaseIntent.
-- **gpu:45 (AI-ljudet) körs fristående** som job-000119 och är QUEUED. Det startades av sessionen bramblegate-guild-94 och hänger inte på den här sessionen.
+- **App Review:** 1.0 (bygge 2) har inskick d7878c3f, AFTER_APPROVAL, med alla fem köp. Den väntar på Apple och dras inte tillbaka.
+- **TestFlight:** 1.1 (bygge 3) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (17:15).
+- **Repot:** master är pushad. Inget pågår i sessionen: timvakten är stoppad och inga bakgrundsskal körs.
 
-## Nästa steg
-1. **När 1.0 är godkänd:**
-   - Skapa 1.1: POST appStoreVersions med versionString 1.1 och AFTER_APPROVAL (se `hollowmere-motel-night-desk/app/tools/asc-ny-version.mjs`, byt app-id till 6847475240).
-   - Kör `node asc/asc-app.mjs version`, som skriver texterna och «Nyheter i versionen» på 15 språk.
-   - Kör `node asc/asc-gamecenter.mjs koppla 1.1`.
-   - Kör `node asc/asc-app.mjs bygge`, `koll` och `skicka`. De två nya köpen ska med i samma reviewSubmission som inAppPurchaseVersion.
-2. **När 1.1 är ute:**
-   - Händelsen: `node asc/asc-event.mjs skapa`, `bilder lyktfest app/store/event/lyktfest`, `skicka lyktfest`. Publicera högst 14 dagar före start, och flytta tiderna i `EVENTS` om 20 dec redan har passerat.
-   - Höj `version.json` först då.
-   - PPO (testa produktsidan, bonus 15): skärmbilder med Frostfjällen mot dagens. Något verktyg finns inte än; skriv `asc/asc-ppo.mjs` (appStoreVersionExperimentsV2).
-3. **AI-ljudet (gpu:45):** självuppdateringen 1.0.1 ska byggas från 1.0-koden (commit `a105727`, en egen gren), inte från master. Master är 1.1, med nytt innehåll och VERSION 1.1.0.
-   - Lägg bara till ljudfilerna (`audio/music/`, `audio/sfx/`).
-   - Samma ljud går in i 1.1 via master. Frostfjällen spelar spåret `frostfell` och faller tillbaka på `ashpeaks` tills det finns (js/sound.js MUSIC_ALT).
+## Klart (1.1, Kontrolltornets «Bygg om»)
+- **Grundregler:**
+  - Notiser, push och betyg fanns redan.
+  - Guiden är omgjord enligt 1c. Den pekar på riktiga knappar, resten av skärmen är nedtonad och spelaren går vidare genom att trycka.
+- **E1–E3:**
+  - Frostfjällen: ny värld med egen kartsida (rykte 400), 12 uppdrag, 2 sagor och 9 föremål.
+  - Runskalden, jetier, snögubbar och frostdrakar.
+  - Kuriosahyllan, fanor och husdjur.
+- **E4:** köpen Frostfjällsexpeditionen ($4.99) och Lyktpaketet ($1.99) är READY_TO_SUBMIT i ASC. De har 15 språk, saknar Kina och har granskningsbild. Inga gamla priser är ändrade.
+- **E5:**
+  - Dagens uppgifter.
+  - Game Center med 16 prestationer och 3 topplistor, skapade i ASC på 15 språk med bilder.
+  - Frostlyktefesten (20/12–10/1).
+- **E6:**
+  - NY-märken och Nytt-rutan.
+  - Servernotisen «Ny värld öppen!» (deployad).
+  - «Nyheter i versionen» och beskrivningen på 15 språk (`app/appstore*.md`).
+- **Översättning:** 169 nya texter på 13 språk, 0 fel.
+- **Framhävda köp (APPLE-FEL.md C):** inga finns, och inga ska läggas till eftersom spelet saknar hantering av PurchaseIntent.
+
+## Väntar
+1. **Apple** granskar 1.0 (2). Tornet väcker sessionen när läget ändras.
+2. **Grafikkortet:** gpu:45 (job-000119, AI-ljudet) körs fristående och står som QUEUED. Det startades av sessionen bramblegate-guild-94 och hänger inte på det här fönstret.
+
+## Nästa steg när jag väcks
+- **När 1.0 är godkänd, skicka in 1.1:**
+  1. `node asc/asc-ny-version.mjs 1.1` (svarar SKAPAD eller FINNS. VANTAR betyder att 1.0 inte är klar).
+  2. `node asc/asc-app.mjs version` (texter och Nyheter i versionen på 15 språk).
+  3. `node asc/asc-gamecenter.mjs koppla 1.1`.
+  4. `node asc/asc-app.mjs bygge` (koppla bygge 3), sedan `koll` och `skicka`. AFTER_APPROVAL, och frostkarta och lyktpaket följer med i samma reviewSubmission.
+  5. Skriv i BESLUT.md, committa och pusha med `bash tools/push.sh origin master`. Rapportera inskicks-id:t till appstore-oversikt-4e och kör `klart.mjs --typ slappt`.
+  - Svarar ASC 429 (nyckeln delas): vänta och försök igen. Försök inte flera gånger i rad.
+- **När 1.0 avvisas:** läs avslaget med `node asc/asc-app.mjs inskick`. Rätta mot `D:\GamesProjects\APPLE-FEL.md` och skicka in 1.0 igen.
+- **När 1.1 är ute:**
+  - Händelsen: `node asc/asc-event.mjs skapa`, `bilder lyktfest app/store/event/lyktfest` och `skicka lyktfest`. Flytta tiderna i `EVENTS` om 20 dec har passerat; publicering får ske högst 14 dagar före start.
+  - Höj `version.json` först då.
+  - PPO (bonus 15): skriv `asc/asc-ppo.mjs`. Något verktyg finns inte i något av spelen.
+- **När gpu:45 är klart:**
+  - Självuppdateringen 1.0.1 byggs från 1.0-koden (`a105727`, egen gren) med bara ljudfilerna (`audio/music/`, `audio/sfx/`). Den byggs inte från master, där 1.1 redan finns.
+  - Samma ljud läggs in på master till 1.1. `frostfell` faller tillbaka på `ashpeaks` tills den finns.
+
+## Öppna frågor
+Inga. Rekommenderade val togs och står i BESLUT.md.
 
 ## Bevis
-- **Beslut:** `BESLUT.md`, raderna 2026-12-15 om E1–E6.
+- **Beslut:** `BESLUT.md`, raderna 2026-12-15 om E1–E6, bygget och TestFlight.
+- **Bygglogg:** `bygg-1.1.log`. Första körningen stoppades av 429 i steg 5. Den andra slutade med «KLART: … 1.1 (3) är VALID i TestFlight».
 - **Provspel:**
   - `node tools/prov-1.1.mjs --lang sv|en|de` (bilder i `shots/1.1/<språk>/`): «inga fel».
   - `node tools/spelprov.mjs`: guiden klaras med bara tryck.
-- **Översättningar:** `node tools/i18n-koll.mjs` ger 0 fel på 13 språk och 555 texter.
-- **Händelsens bilder:** `app/store/event/lyktfest/kort.jpg` (1920×1080) och `sida.jpg` (1080×1920), tagna med `node tools/event-bilder.mjs`.
+- **Översättningar:** `node tools/i18n-koll.mjs` ger 0 fel.
+- **Händelsens bilder:** `app/store/event/lyktfest/kort.jpg` och `sida.jpg`.
+- **Minne:** `project_release_1.1.md`.
 - **Byggtrick:** ett bygge från Git Bash kräver `MSYS_NO_PATHCONV=1` före `jobb.mjs kor … cmd.exe /c …`.
