@@ -34,20 +34,21 @@ WIRA BERWATAK
 • Pemanah – dengan bulu pada topinya
 • Paderi Ombak – dari Pantai Garam
 • Tukang Bara – dari Puncak Abu
+• Penyair Rune – dari Bukit Beku, menyanyi untuk serigala
 Pakaikan setiap wira senjata, zirah dan azimat, naikkan tahap mereka dan rekrut wira baharu.
 
 PETA YANG SEMAKIN LUAS
-REPUTASI persatuan membuka kawasan baharu: Lembah Duri, Hutan Kabus, Pantai Garam dan Puncak Abu, masing-masing dengan misinya sendiri dan wiranya sendiri untuk ditemui. Trofi daripada misi yang selesai memenuhi rak di dewan persatuan.
+REPUTASI persatuan membuka kawasan baharu: Lembah Duri, Hutan Kabus, Pantai Garam dan Puncak Abu, masing-masing dengan misinya sendiri dan wiranya sendiri untuk ditemui. Di sebalik genting utara terbentang dunia salji yang serba baharu: Bukit Beku, dengan yeti, naga ais dan kampung tanglung Lyktholm. Trofi daripada misi yang selesai memenuhi rak di dewan persatuan.
 
 SESUATU YANG BAHARU SETIAP HARI
-Misi baharu setiap hari, misi mingguan yang diceritakan dalam beberapa bahagian, dan hadiah harian dengan bonus berturut-turut.
+Misi baharu setiap hari, tiga tugas harian, misi mingguan yang diceritakan dalam beberapa bahagian, dan hadiah harian dengan bonus berturut-turut. Kumpul barang pelik untuk Rak Barang Pelik, gantung panji, bela haiwan peliharaan di tepi unggun api, raih 16 pencapaian dan daki papan pendahulu di Game Center.
 
 BANTU KAWAN
 Bertukar kod kawan enam digit, pinjamkan wira kepada persatuan kawan dan dapatkan sebahagian rampasan. Tiada akaun, tiada sembang.
 
 Seni piksel yang mesra, bunyi yang lembut dan notifikasi apabila pasukan sudah pulang.
 
-Percuma untuk dimainkan, tanpa iklan, tanpa cabutan wira rawak dan tanpa penjejakan. Semuanya boleh dibuka dengan bermain; pembelian hanya menjimatkan masa dan menambah slot pasukan. Pembelian pilihan: Kuda Pantas, Persatuan Awal, Meja Ketiga, Peta Puncak Abu dan Kunci Emas Persatuan.
+Percuma untuk dimainkan, tanpa iklan, tanpa cabutan wira rawak dan tanpa penjejakan. Semuanya boleh dibuka dengan bermain; pembelian hanya menjimatkan masa dan menambah slot pasukan. Pembelian pilihan: Kuda Pantas, Persatuan Awal, Meja Ketiga, Peta Puncak Abu, Ekspedisi Bukit Beku, Pek Tanglung dan Kunci Emas Persatuan.
 
 Tersedia dalam 15 bahasa.
 ```
@@ -59,7 +60,13 @@ idle,rpg,pengembaraan,kesatria,sihir,pencuri,pemanah,fantasi,piksel,persatuan,pa
 
 **What's New** (only used from the first update on)
 ```
-Selamat datang ke Bramblegate Guild! Pilih misi, hantar pasukan wira dan baca kisah mereka dalam buku log persatuan.
+DUNIA BAHARU: BUKIT BEKU
+• Dunia salji di sebalik genting utara, dengan 12 misi dan dua kisah mingguan baharu
+• Penyair Rune, yeti, orang salji, naga ais dan kelengkapan ais
+• Rak Barang Pelik: dua harta pelik tersembunyi di setiap kawasan
+• Panji dan haiwan peliharaan untuk dewan persatuan
+• Tiga tugas harian, 16 pencapaian dan papan pendahulu di Game Center
+• Pesta Tanglung Beku, 20 Disember hingga 10 Januari
 ```
 
 **Support URL**

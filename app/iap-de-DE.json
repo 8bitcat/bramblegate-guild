@@ -18,5 +18,13 @@
  "guldnyckel": [
   "Gilden-Goldschlüssel",
   "Alle Gebiete und Klassen, doppeltes Gold"
+ ],
+ "frostkarta": [
+  "Frostfjell-Expedition",
+  "Öffnet sofort Frostfjell und Runenskalde"
+ ],
+ "lyktpaket": [
+  "Laternenpaket",
+  "Sternennacht-Banner, Schneeeule und 300 Gold"
  ]
 }

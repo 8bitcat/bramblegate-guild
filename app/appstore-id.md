@@ -34,20 +34,21 @@ PAHLAWAN BERKARAKTER
 • Pemanah – dengan bulu di topinya
 • Pendeta Ombak – dari Pantai Garam
 • Pandai Bara – dari Puncak Abu
+• Pujangga Rune – dari Bukit Beku, bernyanyi untuk serigala
 Beri setiap pahlawan senjata, zirah, dan jimat, naikkan level mereka, dan rekrut yang baru.
 
 PETA YANG TERUS BERKEMBANG
-REPUTASI serikat membuka wilayah baru: Lembah Duri, Hutan Kabut, Pantai Garam, dan Puncak Abu, masing-masing dengan misinya sendiri dan pahlawannya sendiri untuk ditemui. Trofi dari misi yang selesai mengisi rak di aula serikat.
+REPUTASI serikat membuka wilayah baru: Lembah Duri, Hutan Kabut, Pantai Garam, dan Puncak Abu, masing-masing dengan misinya sendiri dan pahlawannya sendiri untuk ditemui. Di balik celah utara terbentang dunia salju yang benar-benar baru: Bukit Beku, dengan yeti, naga es, dan desa lentera Lyktholm. Trofi dari misi yang selesai mengisi rak di aula serikat.
 
 SELALU ADA YANG BARU
-Misi baru setiap hari, misi mingguan yang diceritakan dalam beberapa bagian, dan hadiah harian dengan bonus beruntun.
+Misi baru setiap hari, tiga tugas harian, misi mingguan yang diceritakan dalam beberapa bagian, dan hadiah harian dengan bonus beruntun. Kumpulkan barang-barang aneh untuk Rak Barang Unik, pasang panji, pelihara hewan di dekat perapian, raih 16 pencapaian, dan naiki papan peringkat di Game Center.
 
 BANTU TEMAN
 Bertukar kode teman enam digit, pinjamkan pahlawan ke serikat temanmu, dan dapatkan bagian dari jarahannya. Tanpa akun, tanpa obrolan.
 
 Seni piksel yang hangat, suara yang lembut, dan notifikasi saat regu sudah pulang.
 
-Gratis dimainkan, tanpa iklan, tanpa undian pahlawan acak, dan tanpa pelacakan. Semuanya bisa dibuka dengan bermain; pembelian hanya menghemat waktu dan menambah slot regu. Pembelian opsional: Kuda Kilat, Serikat Pemula, Meja Ketiga, Peta Puncak Abu, dan Kunci Emas Serikat.
+Gratis dimainkan, tanpa iklan, tanpa undian pahlawan acak, dan tanpa pelacakan. Semuanya bisa dibuka dengan bermain; pembelian hanya menghemat waktu dan menambah slot regu. Pembelian opsional: Kuda Kilat, Serikat Pemula, Meja Ketiga, Peta Puncak Abu, Ekspedisi Bukit Beku, Paket Lentera, dan Kunci Emas Serikat.
 
 Tersedia dalam 15 bahasa.
 ```
@@ -59,7 +60,13 @@ idle,rpg,petualangan,ksatria,penyihir,pencuri,pemanah,fantasi,piksel,serikat,reg
 
 **What's New** (only used from the first update on)
 ```
-Selamat datang di Bramblegate Guild! Pilih misi, kirim regu pahlawan, dan baca kisah mereka di catatan serikat.
+DUNIA BARU: BUKIT BEKU
+• Dunia salju di balik celah utara, dengan 12 misi dan dua kisah mingguan baru
+• Pujangga Rune, yeti, manusia salju, naga es, dan perlengkapan es
+• Rak Barang Unik: dua harta aneh tersembunyi di setiap wilayah
+• Panji dan hewan peliharaan untuk aula serikat
+• Tiga tugas harian, 16 pencapaian, dan papan peringkat di Game Center
+• Festival Lentera Beku, 20 Desember sampai 10 Januari
 ```
 
 **Support URL**

@@ -34,20 +34,21 @@ BOHATEROWIE Z CHARAKTEREM
 • Łuczniczka – z piórkiem przy czapce
 • Kapłan Fal – z Solnego Brzegu
 • Kowal Żaru – z Popielnych Gór
+• Skald Run – z Mroźnych Hal, śpiewa wilkom
 Daj każdemu bohaterowi broń, zbroję i amulet, podnoś ich poziom i werbuj nowych.
 
 ROSNĄCA MAPA
-SŁAWA gildii otwiera nowe krainy: Jeżynową Dolinę, Mglisty Las, Solny Brzeg i Popielne Góry – każda ma własne zadania i własnego bohatera do poznania. Trofea z ukończonych zadań zapełniają półki w sali gildii.
+SŁAWA gildii otwiera nowe krainy: Jeżynową Dolinę, Mglisty Las, Solny Brzeg i Popielne Góry – każda ma własne zadania i własnego bohatera do poznania. Za północną przełęczą czeka zupełnie nowy, śnieżny świat: Mroźne Hale, z yeti, mroźnymi smokami i wioską lampionów Lyktholm. Trofea z ukończonych zadań zapełniają półki w sali gildii.
 
 CODZIENNIE COŚ NOWEGO
-Świeże zadania każdego dnia, zadanie tygodnia opowiedziane w kilku częściach i codzienny prezent za serię.
+Świeże zadania każdego dnia, trzy cele dnia, zadanie tygodnia opowiedziane w kilku częściach i codzienny prezent za serię. Zbieraj dziwne drobiazgi na Półkę dziwów, wieszaj sztandary, trzymaj zwierzaka przy ognisku, zdobądź 16 osiągnięć i wspinaj się w rankingach Game Center.
 
 POMÓŻ ZNAJOMEMU
 Wymieńcie się sześciocyfrowymi kodami, użycz bohatera do gildii znajomego i zgarnij część łupu. Bez kont, bez czatu.
 
 Ciepła grafika pixel art, łagodne dźwięki i powiadomienie, gdy drużyna wróci do domu.
 
-Darmowa gra bez reklam, bez losowania bohaterów i bez śledzenia. Wszystko da się odblokować, grając; zakupy tylko oszczędzają czas i dodają miejsca na drużyny. Opcjonalne zakupy: Rącze konie, Gildia startowa, Trzeci stół, Mapa Popielnych Gór i Złoty klucz gildii.
+Darmowa gra bez reklam, bez losowania bohaterów i bez śledzenia. Wszystko da się odblokować, grając; zakupy tylko oszczędzają czas i dodają miejsca na drużyny. Opcjonalne zakupy: Rącze konie, Gildia startowa, Trzeci stół, Mapa Popielnych Gór, Wyprawa w Mroźne Hale, Pakiet Lampionów i Złoty klucz gildii.
 
 Dostępna w 15 językach.
 ```
@@ -59,7 +60,13 @@ idle,rpg,przygoda,rycerz,wiedźma,złodziej,łucznik,fantasy,pixel,gildia,karczm
 
 **What's New** (only used from the first update on)
 ```
-Witaj w Bramblegate Guild! Wybieraj zadania, wysyłaj drużyny bohaterów i czytaj ich historie w kronice gildii.
+NOWY ŚWIAT: MROŹNE HALE
+• Śnieżny świat za północną przełęczą, z 12 zadaniami i dwiema nowymi opowieściami tygodnia
+• Skald Run, yeti, bałwany, mroźne smoki i mroźny ekwipunek
+• Półka dziwów: w każdej krainie kryją się dwa dziwne skarby
+• Sztandary i zwierzaki do sali gildii
+• Trzy cele dnia, 16 osiągnięć i rankingi w Game Center
+• Święto Mroźnych Lampionów, od 20 grudnia do 10 stycznia
 ```
 
 **Support URL**

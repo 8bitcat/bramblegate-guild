@@ -34,20 +34,21 @@ HÉROES CON CARÁCTER
 • Arquera – con una pluma en el sombrero
 • Cura marino – de Costa Salada
 • Forjabrasas – de Monteceniza
+• Bardo rúnico – de Montehielo, canta a los lobos
 Equipa a cada héroe con un arma, una armadura y un amuleto, súbelos de nivel y recluta otros nuevos.
 
 UN MAPA QUE CRECE
-La FAMA del gremio abre nuevas regiones: Valle Zarzal, Bosquebruma, Costa Salada y Monteceniza, cada una con sus propias misiones y su propio héroe por conocer. Los trofeos de las misiones cumplidas llenan las estanterías de la sala del gremio.
+La FAMA del gremio abre nuevas regiones: Valle Zarzal, Bosquebruma, Costa Salada y Monteceniza, cada una con sus propias misiones y su propio héroe por conocer. Más allá del paso del norte espera un mundo nevado totalmente nuevo: Montehielo, con yetis, dragones de escarcha y Lyktholm, el pueblo de los farolillos. Los trofeos de las misiones cumplidas llenan las estanterías de la sala del gremio.
 
 ALGO NUEVO CADA DÍA
-Misiones nuevas cada día, una misión semanal contada en varias partes y un regalo diario con racha.
+Misiones nuevas cada día, tres tareas diarias, una misión semanal contada en varias partes y un regalo diario con racha. Colecciona curiosidades raras para la vitrina, cuelga estandartes y ten una mascota junto al fuego, consigue 16 logros y escala en las clasificaciones de Game Center.
 
 AYUDA A TUS AMIGOS
 Intercambiad un código de gremio de seis cifras, presta un héroe al gremio de un amigo y recibe parte del botín. Sin cuentas ni chat.
 
 Pixel art cálido, sonidos suaves y un aviso cuando un grupo vuelve a casa.
 
-Gratis, sin anuncios, sin sorteos de héroes al azar y sin rastreo. Todo se puede desbloquear jugando; las compras solo ahorran tiempo y añaden huecos de grupo. Compras opcionales: Caballos Veloces, Gremio Inicial, Tercera Mesa, Mapa de Monteceniza y Llave de Oro del Gremio.
+Gratis, sin anuncios, sin sorteos de héroes al azar y sin rastreo. Todo se puede desbloquear jugando; las compras solo ahorran tiempo y añaden huecos de grupo. Compras opcionales: Caballos Veloces, Gremio Inicial, Tercera Mesa, Mapa de Monteceniza, Expedición a Montehielo, Pack Farolillo y Llave de Oro del Gremio.
 
 Disponible en 15 idiomas.
 ```
@@ -59,7 +60,13 @@ idle,rpg,gremio,aventura,caballero,bruja,ladrón,arquera,fantasía,pixel,gestió
 
 **What's New** (solo a partir de la primera actualización)
 ```
-¡Bienvenido a Bramblegate Guild! Elige misiones, envía grupos de héroes y lee sus historias en el diario del gremio.
+UN MUNDO NUEVO: MONTEHIELO
+• Un mundo nevado más allá del paso del norte, con 12 misiones y dos nuevas historias semanales
+• El Bardo rúnico, yetis, muñecos de nieve, dragones de escarcha y equipo de escarcha
+• La vitrina: dos tesoros curiosos se esconden en cada región
+• Estandartes y mascotas para la sala del gremio
+• Tres tareas diarias, 16 logros y clasificaciones en Game Center
+• La Fiesta de Farolillos de Escarcha, del 20 de diciembre al 10 de enero
 ```
 
 **Support URL**

@@ -34,20 +34,21 @@ HERÓIS COM PERSONALIDADE
 • Arqueiro – com uma pena no chapéu
 • Padre da Maré – da Costa do Sal
 • Ferreiro Ígneo – dos Picos de Cinza
+• Bardo Rúnico – da Serra Fria, canta para os lobos
 Dê a cada herói uma arma, uma armadura e um amuleto, suba o nível deles e recrute novos.
 
 UM MAPA QUE CRESCE
-A REPUTAÇÃO da guilda abre novas regiões: Vale das Amoras, Bosque da Névoa, Costa do Sal e os Picos de Cinza, cada uma com suas próprias missões e seu próprio herói para conhecer. Os troféus das missões cumpridas enchem as estantes do salão da guilda.
+A REPUTAÇÃO da guilda abre novas regiões: Vale das Amoras, Bosque da Névoa, Costa do Sal e os Picos de Cinza, cada uma com suas próprias missões e seu próprio herói para conhecer. Além do passo do norte fica um mundo nevado todo novo: a Serra Fria, com yetis, dragões de gelo e Lyktholm, a vila das lanternas. Os troféus das missões cumpridas enchem as estantes do salão da guilda.
 
 ALGO NOVO TODO DIA
-Missões novas todo dia, uma missão da semana contada em várias partes e um presente diário com sequência de dias.
+Missões novas todo dia, três tarefas do dia, uma missão da semana contada em várias partes e um presente diário com sequência de dias. Junte curiosidades estranhas para a estante de Curiosidades, pendure estandartes e tenha um bichinho junto à lareira, ganhe 16 conquistas e suba nos placares do Game Center.
 
 AJUDE UM AMIGO
 Troque um código de amigo de seis dígitos, empreste um herói para a guilda de um amigo e ganhe parte do espólio. Sem contas, sem chat.
 
 Pixel art aconchegante, sons suaves e um aviso quando um grupo volta para casa.
 
-Grátis para jogar, sem anúncios, sem sorteio de heróis e sem rastreamento. Tudo pode ser desbloqueado jogando; as compras só economizam tempo e dão mais vagas de grupo. Compras opcionais: Cavalos Velozes, Guilda Inicial, Terceira Mesa, Mapa dos Picos e a Chave de Ouro.
+Grátis para jogar, sem anúncios, sem sorteio de heróis e sem rastreamento. Tudo pode ser desbloqueado jogando; as compras só economizam tempo e dão mais vagas de grupo. Compras opcionais: Cavalos Velozes, Guilda Inicial, Terceira Mesa, Mapa dos Picos, Expedição Gelada, Pacote Lanterna e a Chave de Ouro.
 
 Disponível em 15 idiomas.
 ```
@@ -59,7 +60,13 @@ idle,rpg,aventura,grupo,cavaleiro,bruxa,ladrão,arqueiro,fantasia,pixel,taverna,
 
 **What's New**
 ```
-Bem-vindo à Bramblegate Guild! Escolha missões, envie grupos de heróis e leia as histórias deles no diário da guilda.
+UM MUNDO NOVO: SERRA FRIA
+• Um mundo nevado além do passo do norte, com 12 missões e duas novas histórias da semana
+• O Bardo Rúnico, yetis, bonecos de neve, dragões de gelo e equipamento de gelo
+• Curiosidades: dois tesouros estranhos se escondem em cada região
+• Estandartes e bichinhos para o salão da guilda
+• Três tarefas do dia, 16 conquistas e placares no Game Center
+• A Festa das Lanternas, de 20 de dezembro a 10 de janeiro
 ```
 
 **Support URL**

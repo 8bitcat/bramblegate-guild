@@ -34,20 +34,21 @@ HELDEN MIT CHARAKTER
 • Schütze – mit einer Feder am Hut
 • Flutpriester – von der Salzküste
 • Glutschmied – aus den Aschegipfeln
+• Runenskalde – aus Frostfjell, singt für die Wölfe
 Gib jedem Helden Waffe, Rüstung und Amulett, steigere seine Stufe und wirb neue an.
 
 EINE WACHSENDE KARTE
-Der RUF der Gilde öffnet neue Gebiete: Brombeertal, Nebelwald, Salzküste und die Aschegipfel, jedes mit eigenen Aufträgen und einem eigenen Helden. Trophäen aus erledigten Aufträgen füllen die Regale der Gildenhalle.
+Der RUF der Gilde öffnet neue Gebiete: Brombeertal, Nebelwald, Salzküste und die Aschegipfel, jedes mit eigenen Aufträgen und einem eigenen Helden. Hinter dem Nordpass wartet eine ganz neue Schneewelt: Frostfjell, mit Yetis, Frostdrachen und dem Laternendorf Lyktholm. Trophäen aus erledigten Aufträgen füllen die Regale der Gildenhalle.
 
 JEDEN TAG ETWAS NEUES
-Jeden Tag frische Aufträge, ein Wochenauftrag in mehreren Teilen und ein Tagesgeschenk mit Serie.
+Jeden Tag frische Aufträge, drei Tagesaufgaben, ein Wochenauftrag in mehreren Teilen und ein Tagesgeschenk mit Serie. Sammle seltsame Raritäten für das Raritätenregal, häng Banner auf, halte ein Haustier am Feuer, hol dir 16 Erfolge und klettere in den Bestenlisten im Game Center nach oben.
 
 HILF DEINEN FREUNDEN
 Tauscht einen sechsstelligen Gildencode aus, leih einem Freund einen Helden für seine Gilde und bekomm einen Teil der Beute. Keine Konten, kein Chat.
 
 Warme Pixelgrafik, sanfte Klänge und eine Mitteilung, wenn eine Gruppe wieder daheim ist.
 
-Kostenlos spielbar, ohne Werbung, ohne zufällige Heldenziehungen und ohne Tracking. Alles lässt sich durch Spielen freischalten; Käufe sparen nur Zeit und bringen mehr Gruppenplätze. Optionale Käufe: Schnelle Pferde, Startergilde, Dritter Tisch, Aschegipfel-Karte und Gilden-Goldschlüssel.
+Kostenlos spielbar, ohne Werbung, ohne zufällige Heldenziehungen und ohne Tracking. Alles lässt sich durch Spielen freischalten; Käufe sparen nur Zeit und bringen mehr Gruppenplätze. Optionale Käufe: Schnelle Pferde, Startergilde, Dritter Tisch, Aschegipfel-Karte, Frostfjell-Expedition, Laternenpaket und Gilden-Goldschlüssel.
 
 In 15 Sprachen verfügbar.
 ```
@@ -59,7 +60,13 @@ idle,rpg,gilde,ritter,hexe,dieb,fantasy,pixel,taverne,quest,manager,rekrutieren,
 
 **What's New** (erst ab dem ersten Update)
 ```
-Willkommen in Bramblegate Guild! Wähle Aufträge, schick Heldengruppen los und lies ihre Geschichten im Gildenbuch.
+EINE NEUE WELT: FROSTFJELL
+• Eine Schneewelt hinter dem Nordpass, mit 12 Aufträgen und zwei neuen Wochengeschichten
+• Der Runenskalde, Yetis, Schneemänner, Frostdrachen und Frostausrüstung
+• Das Raritätenregal: In jedem Gebiet verstecken sich zwei seltsame Schätze
+• Banner und Haustiere für die Gildenhalle
+• Drei Tagesaufgaben, 16 Erfolge und Bestenlisten im Game Center
+• Das Frostlaternenfest, vom 20. Dezember bis 10. Januar
 ```
 
 **Support URL**

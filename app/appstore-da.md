@@ -34,20 +34,21 @@ HELTE MED KARAKTER
 • Bueskytte – med en fjer i huen
 • Tidevandspræst – fra Saltkysten
 • Glødesmed – fra Askebjergene
+• Runeskjald – fra Frostfjeld, synger for ulvene
 Giv hver helt et våben, en rustning og en amulet, få dem op i niveau, og hverv nye.
 
 ET KORT DER VOKSER
-Laugets RY åbner nye områder: Brombærdalen, Tågeskoven, Saltkysten og Askebjergene, hver med sine egne opgaver og sin egen helt at møde. Trofæer fra løste opgaver fylder hylderne i laugshallen.
+Laugets RY åbner nye områder: Brombærdalen, Tågeskoven, Saltkysten og Askebjergene, hver med sine egne opgaver og sin egen helt at møde. Bag det nordlige pas venter en helt ny snedækket verden: Frostfjeld, med yetier, frostdrager og lygtelandsbyen Lyktholm. Trofæer fra løste opgaver fylder hylderne i laugshallen.
 
 NOGET NYT HVER DAG
-Nye opgaver hver dag, en ugeopgave fortalt i flere dele og en daglig gave med en stime af dage.
+Nye opgaver hver dag, tre daglige ærinder, en ugeopgave fortalt i flere dele og en daglig gave med en stime af dage. Saml sære rariteter til Raritetshylden, hæng bannere op og hav et kæledyr ved ilden, og hent 16 præstationer og klatr op ad ranglisterne i Game Center.
 
 HJÆLP EN VEN
 Byt en sekscifret vennekode, lån en helt ud til en vens laug, og få en del af byttet. Ingen konti, ingen chat.
 
 Varm pixelkunst, bløde lyde og en besked, når et hold er hjemme igen.
 
-Gratis at spille, uden reklamer, uden tilfældige heltetrækninger og uden sporing. Alt kan låses op ved at spille; køb sparer kun tid og giver flere holdpladser. Valgfrie køb: Hurtige Heste, Startlaug, Tredje Bord, Askebjergkortet og Laugets Guldnøgle.
+Gratis at spille, uden reklamer, uden tilfældige heltetrækninger og uden sporing. Alt kan låses op ved at spille; køb sparer kun tid og giver flere holdpladser. Valgfrie køb: Hurtige Heste, Startlaug, Tredje Bord, Askebjergkortet, Frostfjeld-ekspeditionen, Lygtepakken og Laugets Guldnøgle.
 
 Fås på 15 sprog.
 ```
@@ -59,7 +60,13 @@ idle,rpg,ridder,heks,tyv,bueskytte,fantasy,pixel,kro,laug,opgave,mission,hold,hv
 
 **What's New**
 ```
-Velkommen til Bramblegate Guild! Vælg opgaver, send hold af helte ud, og læs deres historier i laugets logbog.
+EN NY VERDEN: FROSTFJELD
+• En snedækket verden bag det nordlige pas, med 12 opgaver og to nye ugefortællinger
+• Runeskjalden, yetier, snemænd, frostdrager og frostudstyr
+• Raritetshylden: to sære skatte gemmer sig i hvert område
+• Bannere og kæledyr til laugshallen
+• Tre daglige ærinder, 16 præstationer og ranglister i Game Center
+• Frostlygtefesten, 20. december til 10. januar
 ```
 
 **Support URL**

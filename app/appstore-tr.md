@@ -34,20 +34,21 @@ KARAKTERLİ KAHRAMANLAR
 • Okçu – şapkasında bir tüyle
 • Gelgit Rahibi – Tuzlu Kıyı’dan
 • Köz Demircisi – Kül Dağları’ndan
+• Rün Ozanı – Buz Dağları’ndan, kurtlara şarkı söyler
 Her kahramana bir silah, bir zırh ve bir tılsım kuşandır, seviyelerini yükselt ve yenilerini işe al.
 
 BÜYÜYEN HARİTA
-Loncanın ÜNÜ yeni bölgeler açar: Böğürtlen Vadisi, Sisli Orman, Tuzlu Kıyı ve Kül Dağları. Her birinin kendi görevleri ve tanışılacak kendi kahramanı var. Tamamlanan görevlerin kupaları lonca salonundaki rafları doldurur.
+Loncanın ÜNÜ yeni bölgeler açar: Böğürtlen Vadisi, Sisli Orman, Tuzlu Kıyı ve Kül Dağları. Her birinin kendi görevleri ve tanışılacak kendi kahramanı var. Kuzey geçidinin ötesinde yepyeni, karlı bir dünya bekliyor: yetileri, buz ejderleri ve fener köyü Lyktholm’uyla Buz Dağları. Tamamlanan görevlerin kupaları lonca salonundaki rafları doldurur.
 
 HER GÜN YENİ BİR ŞEY
-Her gün taze görevler, birkaç bölümde anlatılan haftalık bir görev ve seriyle büyüyen günlük bir hediye.
+Her gün taze görevler, günün üç işi, birkaç bölümde anlatılan haftalık bir görev ve seriyle büyüyen günlük bir hediye. Biblo Rafı için tuhaf biblolar topla, sancak as, ocağın başında bir evcil hayvan besle, 16 başarım kazan ve Game Center’daki liderlik tablolarında yüksel.
 
 DOSTUNA YARDIM ET
 Altı haneli kodlarınızı paylaşın, dostunun loncasına bir kahraman ödünç ver ve ganimetten pay al. Hesap yok, sohbet yok.
 
 Sıcak piksel sanatı, yumuşak sesler ve ekip eve döndüğünde bir bildirim.
 
-Ücretsiz oyna: reklam yok, rastgele kahraman çekilişi yok, takip yok. Her şeyin kilidi oynayarak açılabilir; satın alımlar yalnızca zaman kazandırır ve ekip yeri ekler. İsteğe bağlı satın alımlar: Hızlı Atlar, Başlangıç Loncası, Üçüncü Masa, Kül Dağları Haritası ve Lonca Altın Anahtarı.
+Ücretsiz oyna: reklam yok, rastgele kahraman çekilişi yok, takip yok. Her şeyin kilidi oynayarak açılabilir; satın alımlar yalnızca zaman kazandırır ve ekip yeri ekler. İsteğe bağlı satın alımlar: Hızlı Atlar, Başlangıç Loncası, Üçüncü Masa, Kül Dağları Haritası, Buz Dağları Seferi, Fener Paketi ve Lonca Altın Anahtarı.
 
 15 dilde mevcut.
 ```
@@ -59,7 +60,13 @@ idle,rpg,şövalye,cadı,hırsız,okçu,fantastik,piksel,lonca,görev,ekip,strat
 
 **What's New** (only used from the first update on)
 ```
-Bramblegate Guild’e hoş geldin! Görev seç, kahraman ekipleri gönder ve hikâyelerini lonca günlüğünde oku.
+YENİ BİR DÜNYA: BUZ DAĞLARI
+• Kuzey geçidinin ötesinde karlı bir dünya: 12 görev ve iki yeni hafta masalı
+• Rün Ozanı, yetiler, kardan adamlar, buz ejderleri ve buz teçhizatı
+• Biblo Rafı: her bölgede iki tuhaf hazine saklı
+• Lonca salonu için sancaklar ve evcil hayvanlar
+• Günün üç işi, 16 başarım ve Game Center’da liderlik tabloları
+• Ayaz Fener Şenliği, 20 Aralık – 10 Ocak
 ```
 
 **Support URL**

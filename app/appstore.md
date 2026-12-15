@@ -36,20 +36,21 @@ HJÄLTAR MED PERSONLIGHET
 • Bågskytten – med en fjäder i mössan
 • Tidvattenprästen – från Saltkusten
 • Glödsmeden – från Askbergen
+• Runskalden – från Frostfjällen, sjunger för vargarna
 Utrusta varje hjälte med vapen, rustning och amulett, höj deras nivå och värva nya.
 
 EN KARTA SOM VÄXER
-Gillets RYKTE öppnar nya områden: Björnbärsdalen, Dimskogen, Saltkusten och Askbergen, vart och ett med egna uppdrag och en egen hjälte att möta. Troféerna från klarade uppdrag fyller hyllorna i gillesalen.
+Gillets RYKTE öppnar nya områden: Björnbärsdalen, Dimskogen, Saltkusten och Askbergen, vart och ett med egna uppdrag och en egen hjälte att möta. Bortom norra passet väntar en helt ny snövärld: Frostfjällen, med jetier, frostdrakar och lyktbyn Lyktholm. Troféerna från klarade uppdrag fyller hyllorna i gillesalen.
 
 NÅGOT NYTT VARJE DAG
-Nya uppdrag varje dag, ett veckouppdrag som berättas i flera delar och dagens gåva med svit.
+Nya uppdrag varje dag, tre dagliga uppgifter, ett veckouppdrag som berättas i flera delar och dagens gåva med svit. Samla konstiga kuriosa till kuriosahyllan, häng upp fanor och ha ett husdjur vid brasan, och ta 16 prestationer och klättra på topplistorna i Game Center.
 
 HJÄLP EN VÄN
 Byt sexsiffrig kompiskod, låna ut en hjälte till en väns gille och få en del av bytet. Inga konton och ingen chatt.
 
 Varm pixelgrafik, lugna ljud och en notis när en grupp är hemma igen.
 
-Gratis att spela, utan annonser, utan slumpdragningar av hjältar och utan spårning. Allt går att låsa upp genom att spela; köpen sparar bara tid och ger fler gruppplatser. Köpen är frivilliga: Snabba hästar, Startgille, Tredje bordet, Askbergens karta och Gillets guldnyckel.
+Gratis att spela, utan annonser, utan slumpdragningar av hjältar och utan spårning. Allt går att låsa upp genom att spela; köpen sparar bara tid och ger fler gruppplatser. Köpen är frivilliga: Snabba hästar, Startgille, Tredje bordet, Askbergens karta, Frostfjällsexpeditionen, Lyktpaketet och Gillets guldnyckel.
 
 Finns på 15 språk.
 ```
@@ -61,7 +62,13 @@ idle,rpg,äventyr,rollspel,riddare,häxa,tjuv,bågskytt,fantasy,pixel,gille,grup
 
 **What's New** (används först från första uppdateringen)
 ```
-Välkommen till Bramblegate Guild! Välj uppdrag, skicka ut grupper med hjältar och läs deras berättelser i gillets logg.
+EN NY VÄRLD: FROSTFJÄLLEN
+• En snövärld bortom norra passet, med 12 uppdrag och två nya veckosagor
+• Runskalden, jetier, snögubbar, frostdrakar och frostutrustning
+• Kuriosahyllan: två konstiga skatter gömmer sig i varje område
+• Fanor och husdjur till gillesalen
+• Tre dagliga uppgifter, 16 prestationer och topplistor i Game Center
+• Frostlyktefesten, 20 december till 10 januari
 ```
 
 **Support URL**

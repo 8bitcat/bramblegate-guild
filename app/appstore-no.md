@@ -34,20 +34,21 @@ HELTER MED KARAKTER
 • Bueskytter – med en fjær i lua
 • Tidevannsprest – fra Saltkysten
 • Glødesmed – fra Askefjellene
+• Runeskald – fra Frostvidda, synger for ulvene
 Gi hver helt et våpen, en rustning og en amulett, få dem opp i nivå og verv nye.
 
 ET KART SOM VOKSER
-Laugets RYKTE åpner nye områder: Bjørnebærdalen, Tåkeskogen, Saltkysten og Askefjellene, hvert med egne oppdrag og en egen helt å møte. Trofeer fra løste oppdrag fyller hyllene i laugshallen.
+Laugets RYKTE åpner nye områder: Bjørnebærdalen, Tåkeskogen, Saltkysten og Askefjellene, hvert med egne oppdrag og en egen helt å møte. Bak nordpasset venter en helt ny snøverden: Frostvidda, med yetier, frostdrager og lyktelandsbyen Lyktholm. Trofeer fra løste oppdrag fyller hyllene i laugshallen.
 
 NOE NYTT HVER DAG
-Nye oppdrag hver dag, et ukeoppdrag fortalt i flere deler og en daglig gave med en rekke av dager.
+Nye oppdrag hver dag, tre daglige ærend, et ukeoppdrag fortalt i flere deler og en daglig gave med en rekke av dager. Samle rare rariteter til Raritetshylla, heng opp bannere og ha et kjæledyr ved peisen, ta 16 prestasjoner og klatre på topplistene i Game Center.
 
 HJELP EN VENN
 Bytt en sekssifret vennekode, lån ut en helt til en venns laug og få en del av byttet. Ingen kontoer, ingen chat.
 
 Varm pikselkunst, myke lyder og et varsel når en gruppe er hjemme igjen.
 
-Gratis å spille, uten reklame, uten tilfeldige heltetrekninger og uten sporing. Alt kan låses opp ved å spille; kjøp sparer bare tid og gir flere gruppeplasser. Valgfrie kjøp: Raske Hester, Startlaug, Tredje Bord, Askefjellkartet og Laugets Gullnøkkel.
+Gratis å spille, uten reklame, uten tilfeldige heltetrekninger og uten sporing. Alt kan låses opp ved å spille; kjøp sparer bare tid og gir flere gruppeplasser. Valgfrie kjøp: Raske Hester, Startlaug, Tredje Bord, Askefjellkartet, Frostvidda-ekspedisjonen, Lyktepakken og Laugets Gullnøkkel.
 
 Tilgjengelig på 15 språk.
 ```
@@ -59,7 +60,13 @@ idle,rpg,eventyr,ridder,heks,tyv,bueskytter,fantasy,pixel,vertshus,laug,gruppe,v
 
 **What's New**
 ```
-Velkommen til Bramblegate Guild! Velg oppdrag, send ut grupper av helter og les historiene deres i laugets loggbok.
+EN NY VERDEN: FROSTVIDDA
+• En snøverden bak nordpasset, med 12 oppdrag og to nye ukesagaer
+• Runeskalden, yetier, snømenn, frostdrager og frostutstyr
+• Raritetshylla: to rare skatter gjemmer seg i hvert område
+• Bannere og kjæledyr til laugshallen
+• Tre daglige ærend, 16 prestasjoner og topplister i Game Center
+• Frostlyktefesten, 20. desember til 10. januar
 ```
 
 **Support URL**

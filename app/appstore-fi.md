@@ -34,20 +34,21 @@ SANKAREITA, JOILLA ON LUONNETTA
 • Jousimies – sulka hatussa
 • Vuoksipappi – Suolarannalta
 • Hehkuseppä – Tuhkahuipuilta
+• Riimulaulaja – Hallatunturilta, laulaa susille
 Anna jokaiselle sankarille ase, panssari ja koru, nosta heidän tasoaan ja värvää uusia.
 
 KASVAVA KARTTA
-Killan MAINE avaa uusia alueita: Vatukkalaakso, Usvametsä, Suolaranta ja Tuhkahuiput, joissa kussakin on omat tehtävänsä ja oma sankarinsa tavattavaksi. Valmiiden tehtävien palkinnot täyttävät kiltasalin hyllyt.
+Killan MAINE avaa uusia alueita: Vatukkalaakso, Usvametsä, Suolaranta ja Tuhkahuiput, joissa kussakin on omat tehtävänsä ja oma sankarinsa tavattavaksi. Pohjoisen solan takana odottaa kokonaan uusi lumimaailma: Hallatunturi, jossa on jetejä, hallalohikäärmeitä ja lyhtykylä Lyktholm. Valmiiden tehtävien palkinnot täyttävät kiltasalin hyllyt.
 
 JOKA PÄIVÄ JOTAIN UUTTA
-Uusia tehtäviä joka päivä, monesta osasta kerrottu viikon tehtävä ja päivän lahja, joka kasvaa putkesta.
+Uusia tehtäviä joka päivä, kolme päivän puuhaa, monesta osasta kerrottu viikon tehtävä ja päivän lahja, joka kasvaa putkesta. Kerää outoja kummajaisia Kummajaishyllyyn, ripusta viirejä, pidä lemmikkiä takan ääressä, ansaitse 16 saavutusta ja kiipeä Game Centerin tulostaulukoilla.
 
 AUTA YSTÄVÄÄ
 Vaihda kuusinumeroinen kiltakoodi ystävän kanssa, lainaa sankari hänen kiltaansa ja saat osuuden saaliista. Ei tilejä, ei chattia.
 
 Lämmintä pikselitaidetta, lempeitä ääniä ja ilmoitus, kun ryhmä on palannut kotiin.
 
-Ilmainen pelata, ei mainoksia, ei sattumanvaraisia sankariarvontoja eikä seurantaa. Kaiken voi avata pelaamalla; ostokset vain säästävät aikaa ja lisäävät ryhmäpaikkoja. Valinnaiset ostokset: Pikaratsut, Aloituskilta, Kolmas pöytä, Tuhkahuippukartta ja Killan kultaavain.
+Ilmainen pelata, ei mainoksia, ei sattumanvaraisia sankariarvontoja eikä seurantaa. Kaiken voi avata pelaamalla; ostokset vain säästävät aikaa ja lisäävät ryhmäpaikkoja. Valinnaiset ostokset: Pikaratsut, Aloituskilta, Kolmas pöytä, Tuhkahuippukartta, Hallatunturin retki, Lyhtypaketti ja Killan kultaavain.
 
 Saatavilla 15 kielellä.
 ```
@@ -59,7 +60,13 @@ idle,rpg,seikkailu,ritari,noita,varas,jousimies,fantasia,pikseli,kilta,tehtävä
 
 **What's New** (only used from the first update on)
 ```
-Tervetuloa Bramblegate Guildiin! Valitse tehtäviä, lähetä sankariryhmiä matkaan ja lue heidän tarinansa killan päiväkirjasta.
+UUSI MAAILMA: HALLATUNTURI
+• Lumimaailma pohjoisen solan takana: 12 tehtävää ja kaksi uutta viikkotarinaa
+• Riimulaulaja, jetit, lumiukot, hallalohikäärmeet ja huurrevarusteet
+• Kummajaishylly: joka alueella piilee kaksi outoa aarretta
+• Viirejä ja lemmikkejä kiltasaliin
+• Kolme päivän puuhaa, 16 saavutusta ja tulostaulukot Game Centerissä
+• Pakkaslyhtyjen juhla 20. joulukuuta – 10. tammikuuta
 ```
 
 **Support URL**

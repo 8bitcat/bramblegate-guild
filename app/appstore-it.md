@@ -34,20 +34,21 @@ EROI CON CARATTERE
 • Arciera – con una piuma sul cappello
 • Prete marino – dalla Costa Salata
 • Forgiabrace – da Montecenere
+• Bardo runico – da Montegelo, canta ai lupi
 Dai a ogni eroe un’arma, un’armatura e un amuleto, fallo salire di livello e recluta nuovi compagni.
 
 UNA MAPPA CHE CRESCE
-La FAMA della gilda apre nuove regioni: Valle dei Rovi, Boscobruma, Costa Salata e Montecenere, ognuna con le sue missioni e il suo eroe da incontrare. I trofei delle missioni compiute riempiono gli scaffali della sala della gilda.
+La FAMA della gilda apre nuove regioni: Valle dei Rovi, Boscobruma, Costa Salata e Montecenere, ognuna con le sue missioni e il suo eroe da incontrare. Oltre il passo del nord si apre un mondo innevato tutto nuovo: Montegelo, con yeti, draghi di ghiaccio e Lyktholm, il villaggio delle lanterne. I trofei delle missioni compiute riempiono gli scaffali della sala della gilda.
 
 OGNI GIORNO QUALCOSA DI NUOVO
-Missioni nuove ogni giorno, una missione settimanale raccontata in più parti e un regalo del giorno con serie.
+Missioni nuove ogni giorno, tre sfide giornaliere, una missione settimanale raccontata in più parti e un regalo del giorno con serie. Raccogli strane curiosità per la mensola delle curiosità, appendi stendardi, tieni un animaletto accanto al fuoco, ottieni 16 obiettivi e scala le classifiche di Game Center.
 
 AIUTA I TUOI AMICI
 Scambiatevi un codice gilda di sei cifre, presta un eroe alla gilda di un amico e ricevi parte del bottino. Niente account, niente chat.
 
 Pixel art calda, suoni delicati e una notifica quando un gruppo torna a casa.
 
-Gratis, senza pubblicità, senza estrazioni casuali di eroi e senza tracciamento. Tutto si sblocca giocando; gli acquisti fanno solo risparmiare tempo e aggiungono posti gruppo. Acquisti facoltativi: Cavalli Veloci, Gilda Iniziale, Terzo Tavolo, Mappa di Montecenere e Chiave d’Oro della Gilda.
+Gratis, senza pubblicità, senza estrazioni casuali di eroi e senza tracciamento. Tutto si sblocca giocando; gli acquisti fanno solo risparmiare tempo e aggiungono posti gruppo. Acquisti facoltativi: Cavalli Veloci, Gilda Iniziale, Terzo Tavolo, Mappa di Montecenere, Spedizione al gelo, Kit Lanterne e Chiave d’Oro della Gilda.
 
 Disponibile in 15 lingue.
 ```
@@ -59,7 +60,13 @@ idle,rpg,gilda,avventura,cavaliere,strega,ladro,arciera,fantasy,pixel,taverna,ge
 
 **What's New** (solo dal primo aggiornamento)
 ```
-Benvenuto in Bramblegate Guild! Scegli le missioni, invia gruppi di eroi e leggi le loro storie nel diario della gilda.
+UN NUOVO MONDO: MONTEGELO
+• Un mondo innevato oltre il passo del nord, con 12 missioni e due nuove storie settimanali
+• Il Bardo runico, yeti, pupazzi di neve, draghi di ghiaccio ed equipaggiamento di gelo
+• Le curiosità: due strani tesori si nascondono in ogni regione
+• Stendardi e animaletti per la sala della gilda
+• Tre sfide giornaliere, 16 obiettivi e classifiche in Game Center
+• La Festa delle Lanterne, dal 20 dicembre al 10 gennaio
 ```
 
 **Support URL**

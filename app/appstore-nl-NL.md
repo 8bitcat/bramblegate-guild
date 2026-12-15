@@ -34,20 +34,21 @@ HELDEN MET KARAKTER
 • Boogschutter – met een veer op de hoed
 • Getijpriester – van de Zoutkust
 • Gloedsmid – uit de Asbergen
+• Runenzanger – uit Vorstland, zingt voor de wolven
 Geef elke held een wapen, een pantser en een bedel, laat ze een niveau stijgen en werf nieuwe helden.
 
 EEN KAART DIE GROEIT
-De REPUTATIE van het gilde opent nieuwe gebieden: Braamdal, Nevelwoud, Zoutkust en de Asbergen, elk met eigen opdrachten en een eigen held om te ontmoeten. Trofeeën van voltooide opdrachten vullen de planken in de gildezaal.
+De REPUTATIE van het gilde opent nieuwe gebieden: Braamdal, Nevelwoud, Zoutkust en de Asbergen, elk met eigen opdrachten en een eigen held om te ontmoeten. Achter de noordelijke pas ligt een gloednieuwe sneeuwwereld: Vorstland, met yeti’s, vorstdraken en het lantaarndorp Lyktholm. Trofeeën van voltooide opdrachten vullen de planken in de gildezaal.
 
 ELKE DAG IETS NIEUWS
-Elke dag nieuwe opdrachten, een weekopdracht in meerdere delen en een dagcadeau met een reeks.
+Elke dag nieuwe opdrachten, drie dagtaken, een weekopdracht in meerdere delen en een dagcadeau met een reeks. Verzamel vreemde rariteiten voor de rariteitenplank, hang vaandels op en houd een huisdier bij het vuur, verdien 16 prestaties en klim in de ranglijsten van Game Center.
 
 HELP EEN VRIEND
 Wissel een vriendcode van zes cijfers uit, leen een held uit aan het gilde van een vriend en krijg een deel van de buit. Geen accounts, geen chat.
 
 Warme pixelart, zachte geluiden en een melding als een groep weer thuis is.
 
-Gratis te spelen, zonder advertenties, zonder willekeurige heldentrekkingen en zonder tracking. Alles is vrij te spelen; aankopen besparen alleen tijd en geven extra groepsplekken. Optionele aankopen: Snelle Paarden, Startgilde, Derde Tafel, Asbergenkaart en de Gouden Gildesleutel.
+Gratis te spelen, zonder advertenties, zonder willekeurige heldentrekkingen en zonder tracking. Alles is vrij te spelen; aankopen besparen alleen tijd en geven extra groepsplekken. Optionele aankopen: Snelle Paarden, Startgilde, Derde Tafel, Asbergenkaart, Vorstexpeditie, Lantaarnpakket en de Gouden Gildesleutel.
 
 Beschikbaar in 15 talen.
 ```
@@ -59,7 +60,13 @@ idle,rpg,ridder,heks,dief,boogschutter,fantasy,pixel,taverne,gilde,opdracht,miss
 
 **What's New**
 ```
-Welkom bij Bramblegate Guild! Kies opdrachten, stuur groepen helden op pad en lees hun verhalen in het gildelogboek.
+EEN NIEUWE WERELD: VORSTLAND
+• Een sneeuwwereld achter de noordelijke pas, met 12 opdrachten en twee nieuwe weekverhalen
+• De Runenzanger, yeti’s, sneeuwpoppen, vorstdraken en vorstuitrusting
+• De rariteitenplank: in elk gebied liggen twee vreemde schatten verstopt
+• Vaandels en huisdieren voor de gildezaal
+• Drie dagtaken, 16 prestaties en ranglijsten in Game Center
+• Het Vorstlantaarnfeest, van 20 december tot 10 januari
 ```
 
 **Support URL**
