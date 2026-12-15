@@ -3,7 +3,7 @@
 ## Läge nu
 - **App Review:** 1.0 (bygge 2) är inskickad som d7878c3f, AFTER_APPROVAL, med alla fem köp. Den dras inte tillbaka.
 - **1.1 (Frostfjällen):** all kod, alla texter på 15 språk, Game Center och servern är klara, committade och pushade.
-  - Bygget står i byggkön som bygg:101 (`bygg-1.1.log`). När det är VALID: `node asc/asc-testflight.mjs --bundle io.eightbitcat.bramblegate`.
+  - Bygge 1.1 (3) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (`bygg-1.1.log`).
   - Nya köp i ASC: `frostkarta` ($4.99) och `lyktpaket` ($1.99), båda READY_TO_SUBMIT med 15 språk, 174 länder (inte Kina) och granskningsbild.
   - Game Center: 16 prestationer och 3 topplistor på 15 språk med bilder. `koppla` görs när version 1.1 finns.
   - Servern: notisen «Ny värld öppen!» (går först när App Store visar 1.1) och `GET /handelse`. Deployad, 96 OK.
