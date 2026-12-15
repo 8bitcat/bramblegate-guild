@@ -1,43 +1,33 @@
-# Överlämning – Bramblegate Guild (2026-12-15, slutlig för fönstret)
-
-Kontrollerat igen på tornets begäran: d7878c3f WAITING_FOR_REVIEW, gpu:45 QUEUED (fristående, PID 99468), repot rent och pushat. Inga bakgrundsskal körs i sessionen.
+# Överlämning – Bramblegate Guild (2026-12-15, 1.1 Frostfjällen)
 
 ## Läge nu
-- **App Review:** 1.0 (bygge 2) är inskickad som d7878c3f, AFTER_APPROVAL, med alla fem köp. Status WAITING_FOR_REVIEW sedan 08:21.
-  - Inskick ca4f2873 (bygge 1) drogs tillbaka av oss. Dess DEVELOPER_REJECTED är det tillbakadragandet och inget avslag från Apple.
-- **TestFlight:** bygge 2 är VALID och IN_BETA_TESTING, och Carl är INSTALLED.
-- **Repot:** master är pushad till github 8bitcat/bramblegate-guild. Inget är ocommittat.
+- **App Review:** 1.0 (bygge 2) är inskickad som d7878c3f, AFTER_APPROVAL, med alla fem köp. Den dras inte tillbaka.
+- **1.1 (Frostfjällen):** all kod, alla texter på 15 språk, Game Center och servern är klara, committade och pushade.
+  - Bygget står i byggkön som bygg:101 (`bygg-1.1.log`). När det är VALID: `node asc/asc-testflight.mjs --bundle io.eightbitcat.bramblegate`.
+  - Nya köp i ASC: `frostkarta` ($4.99) och `lyktpaket` ($1.99), båda READY_TO_SUBMIT med 15 språk, 174 länder (inte Kina) och granskningsbild.
+  - Game Center: 16 prestationer och 3 topplistor på 15 språk med bilder. `koppla` görs när version 1.1 finns.
+  - Servern: notisen «Ny värld öppen!» (går först när App Store visar 1.1) och `GET /handelse`. Deployad, 96 OK.
+- **Apple tillåter ingen ny version medan 1.0 granskas.** Därför skapas version 1.1 först när 1.0 är godkänd.
 
-## Klart
-- Hela spelet med guide, fem köp, vänner/lån, notiser, 15 språk, butikssidor och skärmbilder på alla språk.
-- Stridsvyn (`js/strid.js`), som Carl bad om: ögat på varje grupp, «!» när monstren syns, strid i realtid med en mätare per hjälte, monster efter område, reträtt vid misslyckat uppdrag och heja genom att trycka på en hjälte.
-- Granskningsanteckningen punkt 3 beskriver nu stridsvyn.
-
-## Väntar
-1. **Apple** granskar 1.0 (2). Vid godkännande släpps den automatiskt (AFTER_APPROVAL) och inget behöver göras.
-2. **Grafikkortet:** gpu:45 = job-000119, AI-ljudet (5 låtar från ACE-Step och 23 ljud från Stable Audio).
-   - Körs fristående: `jobb.mjs kor` har PID 99468, och föräldern `bg_start.cmd` har PID 75152, startad via WMI.
-   - Status QUEUED. Stoppvakten i `jobb.mjs kor` vaktar jobbet.
-   - Utmapp: `D:\GamesProjects\ai-ljud\ut-bg`.
-
-## Nästa steg när jag väcks
-- **När Apple avvisar:** läs avslaget med `node asc/asc-app.mjs inskick` och svaret i Resolution Center. Rätta felet mot `D:\GamesProjects\APPLE-FEL.md` och skicka in igen med `bygge`, `koll` och `skicka`.
-- **När gpu:45 är klart, gör självuppdatering 1.0.1:**
-  1. Välj den bästa varianten av varje låt och ljud. Konvertera till m4a och lägg dem i `audio/music/` och `audio/sfx/` (namnen som `js/sound.js` och `musicFor` i `js/main.js` väntar sig).
-  2. Bygg om guiden enligt grundregel 1c: spelaren kommer vidare genom att trycka på den utpekade knappen eller fliken, inte med «Nästa». Resten av skärmen är nedtonad och målet lyser. Bara steg som enbart förklarar får «Nästa».
-  3. Kör `node tools/spelprov.mjs`, `node tools/stridprov.mjs` och `node tools/i18n-koll.mjs` (0 fel), publicera självuppdateringen (appupdate.js), committa och pusha med `bash tools/push.sh origin master`.
-  4. Skriv en rad i BESLUT.md och rapportera till appstore-oversikt-4e.
-- **1.1 (ingen brådska):** nämn stridsvyn i butikstexterna på alla 15 språk och ta gärna en skärmbild av striden.
-
-## Öppna frågor
-Inga. Alla val togs med rekommenderat val och står i BESLUT.md.
+## Nästa steg
+1. **När 1.0 är godkänd:**
+   - Skapa 1.1: POST appStoreVersions med versionString 1.1 och AFTER_APPROVAL (se `hollowmere-motel-night-desk/app/tools/asc-ny-version.mjs`, byt app-id till 6847475240).
+   - Kör `node asc/asc-app.mjs version`, som skriver texterna och «Nyheter i versionen» på 15 språk.
+   - Kör `node asc/asc-gamecenter.mjs koppla 1.1`.
+   - Kör `node asc/asc-app.mjs bygge`, `koll` och `skicka`. De två nya köpen ska med i samma reviewSubmission som inAppPurchaseVersion.
+2. **När 1.1 är ute:**
+   - Händelsen: `node asc/asc-event.mjs skapa`, `bilder lyktfest app/store/event/lyktfest`, `skicka lyktfest`. Publicera högst 14 dagar före start, och flytta tiderna i `EVENTS` om 20 dec redan har passerat.
+   - Höj `version.json` först då.
+   - PPO (testa produktsidan, bonus 15): skärmbilder med Frostfjällen mot dagens. Något verktyg finns inte än; skriv `asc/asc-ppo.mjs` (appStoreVersionExperimentsV2).
+3. **AI-ljudet (gpu:45):** självuppdateringen 1.0.1 ska byggas från 1.0-koden (commit `a105727`, en egen gren), inte från master. Master är 1.1, med nytt innehåll och VERSION 1.1.0.
+   - Lägg bara till ljudfilerna (`audio/music/`, `audio/sfx/`).
+   - Samma ljud går in i 1.1 via master. Frostfjällen spelar spåret `frostfell` och faller tillbaka på `ashpeaks` tills det finns (js/sound.js MUSIC_ALT).
 
 ## Bevis
-- **Beslut:** `BESLUT.md`.
-- **Byggloggar:** `bygg-1.0.log` och `bygg-1.0-2.log` («KLART: … 1.0 (2) är VALID i TestFlight»).
-- **Skärmbilder:**
-  - stridsvyn: `shots/strid/`, `shots/strid-sv/`, `shots/strid-de/`, `shots/strid-fi/`
-  - spelprovet: `shots/spel/`
-  - butiken: `app/store/skarmbilder/<språk>/`
-- **Minne:** `C:\Users\palss\.claude\projects\d--GamesProjects-bramblegate-guild\memory\project_release_1.0.md`.
+- **Beslut:** `BESLUT.md`, raderna 2026-12-15 om E1–E6.
+- **Provspel:**
+  - `node tools/prov-1.1.mjs --lang sv|en|de` (bilder i `shots/1.1/<språk>/`): «inga fel».
+  - `node tools/spelprov.mjs`: guiden klaras med bara tryck.
+- **Översättningar:** `node tools/i18n-koll.mjs` ger 0 fel på 13 språk och 555 texter.
+- **Händelsens bilder:** `app/store/event/lyktfest/kort.jpg` (1920×1080) och `sida.jpg` (1080×1920), tagna med `node tools/event-bilder.mjs`.
 - **Byggtrick:** ett bygge från Git Bash kräver `MSYS_NO_PATHCONV=1` före `jobb.mjs kor … cmd.exe /c …`.

@@ -83,7 +83,7 @@ export function blip(pitch = 'mellan') {
 
 // musik och bakgrundsljud: en slinga i taget av varje, mjuk övergång
 const loops = { music: { name: null, src: null, gain: () => musicGain, vol: 0.34 }, amb: { name: null, src: null, gain: () => ambGain, vol: 0.3 }, glide: { name: null, src: null, gain: () => glideGain, vol: 0.5 } };
-async function setLoop(kind, name, path) {
+async function setLoop(kind, name, path, alt) {
   const L = loops[kind];
   if (L.name === name) return;
   L.name = name;
@@ -93,14 +93,16 @@ async function setLoop(kind, name, path) {
   const old = L.src; L.src = null;
   if (old) setTimeout(() => { try { old.stop(); } catch { /* ok */ } }, 900);
   if (!name) return;
-  const b = await loadBuf(path);
+  const b = (await loadBuf(path)) || (alt ? await loadBuf(alt) : null);
   if (!b || L.name !== name) return;
   const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.connect(g);
   src.start(ac.currentTime + (kind === 'glide' ? 0 : 0.6)); L.src = src;
   const on = kind === 'music' ? S.music : S.sfx;
   g.gain.setTargetAtTime(on ? L.vol : 0, ac.currentTime + (kind === 'glide' ? 0.02 : 0.6), kind === 'glide' ? 0.08 : 0.5);
 }
-export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`);
+// en låt som inte finns än (t.ex. frostfell före AI-ljudet) spelar en närliggande
+const MUSIC_ALT = { frostfell: 'ashpeaks' };
+export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`, MUSIC_ALT[name] && `audio/music/${MUSIC_ALT[name]}.m4a`);
 export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
 // stenens glid: en slinga som går medan stenen rör sig
 export function loopOn(name, vol = 0.5) { loops.glide.vol = vol; setLoop('glide', name, `audio/sfx/${name}.m4a`); }
