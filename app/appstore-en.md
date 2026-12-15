@@ -28,7 +28,7 @@ PICK A QUEST, BUILD A PARTY
 Every quest shows its risk, how long it takes and which classes it needs. Put together a party of three heroes, check their chance of success and tap SEND OUT.
 
 REAL-TIME ADVENTURES
-Parties travel on real timers, from two minutes to eight hours. Watch them as tiny figures on the map while you do other things. When they come home they bring gold, gear, reputation and a short, funny story for the guild log.
+Parties travel on real timers, from two minutes to six hours. Watch them as tiny figures on the map while you do other things. When they come home they bring gold, gear, reputation and a short, funny story for the guild log.
 
 HEROES WITH CHARACTER
 • Knight – brave, in a helmet slightly too big
@@ -84,15 +84,15 @@ https://8bitcat.github.io/bramblegate-guild/
 ```
 1) No account or login. On first launch the game opens in the guild hall. A short guide points at the real buttons and can be skipped; it can be opened again at any time under More (the gear icon at the top right) → "How to play".
 
-2) How to play (portrait, one hand): tap a quest on the QUEST BOARD, look at its risk, duration and the classes it needs, choose three heroes, check the chance of success and tap SEND OUT. The party travels on a real timer and is shown as small figures on the MAP. When it comes home it brings gold, gear, reputation and a short story in the guild log. Gold buys equipment and recruits; reputation opens new regions (Mistwood at 20, Saltcoast at 60, Ashpeaks at 150). Timers can be long (up to 8 hours for the hardest quests), but the first quests take only 2–5 minutes, so the whole loop can be seen within a few minutes. The tab bar at the bottom has GUILD, MAP, SHOP and FRIENDS.
+2) How to play (portrait, one hand): tap a quest on the QUEST BOARD, look at its risk, duration and the classes it needs, choose three heroes, check the chance of success and tap SEND OUT. The party travels on a real timer and is shown as small figures on the MAP. When it comes home it brings gold, gear, reputation and a short story in the guild log. Gold buys equipment and recruits; reputation opens new regions (Mistwood at 20, Saltcoast at 60, Ashpeaks at 150). Timers can be long (up to 6 hours for the hardest quests), but the first quests take only 2–5 minutes, so the whole loop can be seen within a few minutes. The tab bar at the bottom has GUILD, HEROES, MAP, SHOP and FRIENDS. The first quest is always a success, and a horse button (Swift Horses) can bring a party home early.
 
 3) Purpose and audience: a cozy hero-management game for a general audience. Fights with wolves and ghosts happen off screen and are only told in a sentence of text. No chat, no user generated content, no gambling, no loot boxes or random hero draws, no ads.
 
-4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Swift Horses (consumable): every party that is out comes home now. Starter Guild (non-consumable): the Archer, an extra party slot and 500 gold. Third Table (non-consumable): one more party out at the same time, forever. Ashpeaks Map (non-consumable): opens the Ashpeaks region and the Ember Smith now instead of at reputation 150. Guild Golden Key (non-consumable): all regions and classes and double gold. Everything can also be unlocked by playing. "Restore purchases" is under More.
+4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Swift Horses (consumable): every party that is out comes home now. Starter Guild (non-consumable): the Archer, an extra party slot and 500 gold. Third Table (non-consumable): one more party out at the same time, forever. Ashpeaks Map (non-consumable): opens the Ashpeaks region and the Ember Smith now instead of at reputation 150. Guild Golden Key (non-consumable): all regions and classes and double gold. Everything can also be unlocked by playing. "Restore purchases" is at the bottom of the SHOP tab and under More.
 
 5) Friends (optional, FRIENDS tab): no accounts. Each install gets a random six-digit code; players cannot type names or messages. With a friend's code you can lend one hero to the friend's guild and both get a share of the loot. Data is stored on our own server bramblegate.8bitcat.io and contains no personal information.
 
-6) Notifications: the game asks with its own explanation first, then Apple's prompt, the first time a party is sent out. Local notifications say when a party is back home, never at night. If allowed, the push token, language and time zone are sent to bramblegate.8bitcat.io, which can say that a hero lent to a friend is back. Can be turned off in iOS Settings.
+6) Notifications: the game asks with its own explanation first, then Apple's prompt, after the first party has come home. Local notifications say when a party is back home, never at night. If allowed, the push token, language and time zone are sent to bramblegate.8bitcat.io, which can say that a hero lent to a friend is back. Can be turned off in iOS Settings.
 
 7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 ```

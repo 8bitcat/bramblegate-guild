@@ -27,7 +27,7 @@ VÄLJ UPPDRAG, SÄTT IHOP EN GRUPP
 Varje uppdrag visar risken, hur lång tid det tar och vilka klasser som behövs. Sätt ihop en grupp på tre hjältar, se chansen att lyckas och tryck SKICKA UT.
 
 ÄVENTYR I RIKTIG TID
-Grupperna är ute på riktiga timers, från två minuter till åtta timmar. Följ dem som små figurer på kartan medan du gör annat. När de kommer hem har de med sig guld, utrustning, rykte och en kort, rolig berättelse till gillets logg.
+Grupperna är ute på riktiga timers, från två minuter till sex timmar. Följ dem som små figurer på kartan medan du gör annat. När de kommer hem har de med sig guld, utrustning, rykte och en kort, rolig berättelse till gillets logg.
 
 HJÄLTAR MED PERSONLIGHET
 • Riddaren – modig, i en lite för stor hjälm
