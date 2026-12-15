@@ -1,71 +1,78 @@
-# Sudsbury House – the English App Store page (en-US, primary language)
+# Bramblegate Guild – the English App Store page (en-US, primary language)
 
 Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). The Swedish page is `app/appstore.md`.
-Written 2026-12-14 from PLAN.md (ASC agent). The game session corrects **Description** and **Notes** when the real
-button names and screens are final, then runs `node asc/asc-app.mjs version` and `granskning`.
+Written 2026-12-15 from the concept (ASC agent). The game session corrects **Description** and **Notes** when the real
+button names and screens are final, then runs `node asc/asc-app.mjs version` and `granskning`. The 13 other languages
+(`app/appstore-<locale>.md`) are translated from this file by the game session.
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Bramblegate Guild
 ```
 
 **Subtitle** (max 30)
 ```
-Cozy pixel cleaning & makeover
+Send heroes on cozy quests
 ```
 
 **Promotional Text** (max 170)
 ```
-An old guesthouse by the sea has been shut for years. Sweep, scrub and decorate it room by room, with Pip the cat at your heels, and welcome the guests back.
+You are the new clerk of a small adventurers' guild. Pick quests from the board, send out parties of three heroes and read what happened when they come home.
 ```
 
 **Description** (max 4,000)
 ```
-Sudsbury House is an old guesthouse by the sea that has stood closed for many years. Dust on every shelf, cobwebs in the corners and odd things all over the floor. You are the new housekeeper, and Pip the cat follows you from room to room. Open the house again, one room at a time.
+Welcome to Bramblegate, a small border town with a busy adventurers' guild – and you are its new clerk. Farmers, priests and sailors pin their troubles to the QUEST BOARD. It is up to you to choose who goes.
 
-PICK UP, SCRUB, MAKE IT LOVELY
-Every room is cleaned in three calm steps:
-• Pick up – drag each thing to the right place: the rubbish bag, the laundry basket or the box.
-• Scrub – choose your tool and rub with your finger. The cloth takes dust, the sponge takes stains and the feather duster takes cobwebs.
-• Make it lovely – fix what is broken with a single tap (straighten the painting, change the light bulb), then choose the wallpaper, the rug and the lamp.
+PICK A QUEST, BUILD A PARTY
+Every quest shows its risk, how long it takes and which classes it needs. Put together a party of three heroes, check their chance of success and tap SEND OUT.
 
-EIGHT ROOMS TO BRING BACK
-The Hall, the Kitchen, the Bathroom, the Guest Room, the Living Room, the Library, the Attic and the Conservatory. The cutaway house view shows which rooms shine, which one is next and what it costs to open.
+REAL-TIME ADVENTURES
+Parties travel on real timers, from two minutes to eight hours. Watch them as tiny figures on the map while you do other things. When they come home they bring gold, gear, reputation and a short, funny story for the guild log.
 
-GUESTS MOVE IN
-When a room sparkles, a guest moves in. Guests pay every day – and make their rooms a little messy again, so there is always a quick tidy waiting. The first tidy of the day earns double tips.
+HEROES WITH CHARACTER
+• Knight – brave, in a helmet slightly too big
+• Witch – sleepy, in a patchwork cloak
+• Thief – kind-hearted, under a deep hood
+• Archer – with a feather in her cap
+• Tide Priest – from the Saltcoast
+• Ember Smith – from the Ashpeaks
+Equip each hero with a weapon, armour and an amulet, level them up and recruit new ones.
 
-A COZY DAILY RITUAL
-A daily gift with seven cards, a forgiving streak with a freeze one day a week, and little celebrations at 3, 7, 14 and 30 days.
+A GROWING MAP
+The guild's REPUTATION opens new regions: Bramble Vale, Mistwood, Saltcoast and the Ashpeaks, each with its own quests and its own hero to meet. Trophies from finished quests fill the shelves in the guild hall.
 
-FRIENDS ACROSS THE COAST
-Swap a six-digit friend code and see how your friends' houses are coming along. No accounts, no chat.
+SOMETHING NEW EVERY DAY
+Fresh quests every day, a weekly quest told in several parts, and a daily gift with a streak.
 
-Soft pixel art with sea light through the windows, satisfying sounds and Pip curled up in the cleanest spot.
+HELP A FRIEND
+Swap a six-digit friend code, lend a hero to a friend's guild and get a share of the loot. No accounts, no chat.
 
-Free to play, with no ads, no energy timers and no tracking. Every room can be opened without paying. Optional purchases: a Coin Jar, the Starter Kit, Pro Tools, the Style Collection and Whole House.
+Warm pixel art, gentle sounds and a notification when a party is back home.
+
+Free to play, with no ads, no random hero draws and no tracking. Everything can be unlocked by playing; purchases only save time and add party slots. Optional purchases: Swift Horses, Starter Guild, Third Table, Ashpeaks Map and the Guild Golden Key.
 
 Available in 15 languages.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-clean up,decorate,home design,organize,relaxing,asmr,satisfying,scrub,inn,hotel,cat,sort,renovate
+idle,rpg,adventure,party,knight,witch,thief,archer,fantasy,pixel,tavern,mission,manager,recruit
 ```
 
 **What's New** (only used from the first update on)
 ```
-Welcome to Sudsbury House! Eight rooms to clean and decorate, guests who move in, and Pip the cat.
+Welcome to Bramblegate Guild! Pick quests, send out parties of heroes and read their stories in the guild log.
 ```
 
 **Support URL**
 ```
-https://8bitcat.github.io/sudsbury-house/support.html
+https://8bitcat.github.io/bramblegate-guild/support.html
 ```
 
 **Marketing URL**
 ```
-https://8bitcat.github.io/sudsbury-house/
+https://8bitcat.github.io/bramblegate-guild/
 ```
 
 **Copyright**
@@ -75,17 +82,17 @@ https://8bitcat.github.io/sudsbury-house/
 
 **Notes**
 ```
-1) No account or login. On first launch the game goes straight into the first room, the Hall. A short guide points at the real buttons and can be skipped; it can be opened again at any time under More → "How to play".
+1) No account or login. On first launch the game opens in the guild hall. A short guide points at the real buttons and can be skipped; it can be opened again at any time under More (the gear icon at the top right) → "How to play".
 
-2) How to play (portrait, one hand): each room has three steps. Pick up: drag each thing on the floor to the rubbish bag, the laundry basket or the box. Scrub: choose the cloth, sponge or feather duster and rub dust, stains and cobwebs away with a finger (stains need the sponge, cobwebs the feather duster). Make it lovely: tap broken things to fix them and choose wallpaper, rug and lamp. A finished room gets a guest who pays coins every day and makes the room a little messy again. Coins open the next room in the house view. Pip the cat follows along. There are 8 rooms in version 1.0.
+2) How to play (portrait, one hand): tap a quest on the QUEST BOARD, look at its risk, duration and the classes it needs, choose three heroes, check the chance of success and tap SEND OUT. The party travels on a real timer and is shown as small figures on the MAP. When it comes home it brings gold, gear, reputation and a short story in the guild log. Gold buys equipment and recruits; reputation opens new regions (Mistwood at 20, Saltcoast at 60, Ashpeaks at 150). Timers can be long (up to 8 hours for the hardest quests), but the first quests take only 2–5 minutes, so the whole loop can be seen within a few minutes. The tab bar at the bottom has GUILD, MAP, SHOP and FRIENDS.
 
-3) Purpose and audience: a cozy cleaning and decorating game for all ages (4+). No violence, no chat, no user generated content, no gambling, no loot boxes, no ads and no energy timers.
+3) Purpose and audience: a cozy hero-management game for a general audience. Fights with wolves and ghosts happen off screen and are only told in a sentence of text. No chat, no user generated content, no gambling, no loot boxes or random hero draws, no ads.
 
-4) In-app purchases: the SHOP button in the tab bar at the bottom of the screen. Coin Jar (consumable: 800 coins). Starter Kit (non-consumable: 1,500 coins and the Steam Mop, which scrubs faster; always in the shop, and offered once from the third session for 72 hours). Pro Tools (non-consumable: wide sponge, steam mop and the shine finder that points out the last spots). Style Collection (non-consumable: every premium wallpaper, rug and lamp style). Whole House (non-consumable: Pro Tools + Style Collection + 10,000 coins + every room opened now). Purchases are never offered in the middle of cleaning a room, and every room can be opened without paying. "Restore purchases" is in the shop and under More.
+4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Swift Horses (consumable): every party that is out comes home now. Starter Guild (non-consumable): the Archer, an extra party slot and 500 gold. Third Table (non-consumable): one more party out at the same time, forever. Ashpeaks Map (non-consumable): opens the Ashpeaks region and the Ember Smith now instead of at reputation 150. Guild Golden Key (non-consumable): all regions and classes and double gold. Everything can also be unlocked by playing. "Restore purchases" is under More.
 
-5) Friends (optional, More → Friends): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows the friend's rooms finished, streak and today's tidying. Data is stored on our own server sudsbury.8bitcat.io and is erased with More → "Reset my friend code".
+5) Friends (optional, FRIENDS tab): no accounts. Each install gets a random six-digit code; players cannot type names or messages. With a friend's code you can lend one hero to the friend's guild and both get a share of the loot. Data is stored on our own server bramblegate.8bitcat.io and contains no personal information.
 
-6) Notifications: after the first room is finished the game asks with its own explanation first, then Apple's prompt. Local reminders (guests have checked out, the daily gift) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to sudsbury.8bitcat.io, which can send "your friend finished a room today". Turned off under More.
+6) Notifications: the game asks with its own explanation first, then Apple's prompt, the first time a party is sent out. Local notifications say when a party is back home, never at night. If allowed, the push token, language and time zone are sent to bramblegate.8bitcat.io, which can say that a hero lent to a friend is back. Can be turned off in iOS Settings.
 
 7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 ```

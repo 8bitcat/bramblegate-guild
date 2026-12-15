@@ -1,68 +1,75 @@
-# Sudsbury House – svenska App Store-sidan (sv)
+# Bramblegate Guild – svenska App Store-sidan (sv)
 
 Läses av `node asc/asc-app.mjs` (kodblocken under varje fetstilt rubrik). Engelska sidan (huvudspråk) är
-`app/appstore-en.md`, där också granskningsnoterna står. Skriven 2026-12-14 ur PLAN.md (ASC-agenten).
+`app/appstore-en.md`, där också granskningsnoterna står. Skriven 2026-12-15 ur konceptet (ASC-agenten). Spelsessionen
+rättar områdes-, klass- och fliknamnen om spelets svenska blir andra, och kör sedan `node asc/asc-app.mjs version`.
 
 **Name** (max 30)
 ```
-Sudsbury House: Tidy Rooms
+Bramblegate Guild
 ```
 
 **Subtitle** (max 30)
 ```
-Mysig städning i pixelstil
+Skicka hjältar på uppdrag
 ```
 
 **Promotional Text** (max 170)
 ```
-Ett gammalt pensionat vid havet har stått stängt i många år. Sopa, skrubba och inred det rum för rum, med katten Pip i hälarna, och välkomna gästerna tillbaka.
+Du är ny skrivare på ett litet äventyrargille. Välj uppdrag på tavlan, skicka ut grupper med tre hjältar och läs vad som hände när de kommer hem.
 ```
 
 **Description** (max 4 000)
 ```
-Sudsbury House är ett gammalt pensionat vid havet som har stått stängt i många år. Damm på varje hylla, spindelnät i hörnen och saker över hela golvet. Du är husets nya städare, och katten Pip följer med dig från rum till rum. Öppna huset igen, ett rum i taget.
+Välkommen till Bramblegate, en liten gränsstad med ett livligt äventyrargille – och du är gillets nya skrivare. Bönder, präster och sjöfolk spikar upp sina bekymmer på UPPDRAGSTAVLAN. Det är du som väljer vem som går.
 
-PLOCKA, SKRUBBA, GÖR DET FINT
-Varje rum städas i tre lugna steg:
-• Plocka – dra varje sak till rätt ställe: soppåsen, tvättkorgen eller lådan.
-• Skrubba – välj verktyg och gnugga med fingret. Trasan tar damm, svampen tar fläckar och dammvippan tar spindelnät.
-• Gör det fint – laga det trasiga med ett tryck (rätta tavlan, byt glödlampan) och välj tapet, matta och lampa.
+VÄLJ UPPDRAG, SÄTT IHOP EN GRUPP
+Varje uppdrag visar risken, hur lång tid det tar och vilka klasser som behövs. Sätt ihop en grupp på tre hjältar, se chansen att lyckas och tryck SKICKA UT.
 
-ÅTTA RUM ATT VÄCKA TILL LIV
-Hallen, Köket, Badrummet, Gästrummet, Vardagsrummet, Biblioteket, Vinden och Vinterträdgården. Husvyn visar vilka rum som glänser, vilket som står på tur och vad det kostar att öppna.
+ÄVENTYR I RIKTIG TID
+Grupperna är ute på riktiga timers, från två minuter till åtta timmar. Följ dem som små figurer på kartan medan du gör annat. När de kommer hem har de med sig guld, utrustning, rykte och en kort, rolig berättelse till gillets logg.
 
-GÄSTERNA FLYTTAR IN
-När ett rum glänser flyttar en gäst in. Gästerna betalar varje dag – och stökar till lite igen, så det finns alltid något att snabbstäda. Dagens första städning ger dubbel dricks.
+HJÄLTAR MED PERSONLIGHET
+• Riddaren – modig, i en lite för stor hjälm
+• Häxan – sömnig, i en lapptäcksmantel
+• Tjuven – med gott hjärta och djup luva
+• Bågskytten – med en fjäder i mössan
+• Tidvattenprästen – från Saltkusten
+• Glödsmeden – från Askbergen
+Utrusta varje hjälte med vapen, rustning och amulett, höj deras nivå och värva nya.
 
-EN MYSIG STUND VARJE DAG
-Dagens gåva med sju kort, en förlåtande svit med frysskydd en dag i veckan och små firanden vid 3, 7, 14 och 30 dagar.
+EN KARTA SOM VÄXER
+Gillets RYKTE öppnar nya områden: Björnbärsdalen, Dimskogen, Saltkusten och Askbergen, vart och ett med egna uppdrag och en egen hjälte att möta. Troféerna från klarade uppdrag fyller hyllorna i gillesalen.
 
-VÄNNER LÄNGS KUSTEN
-Byt sexsiffrig kompiskod och se hur dina vänners hus blir. Inga konton och ingen chatt.
+NÅGOT NYTT VARJE DAG
+Nya uppdrag varje dag, ett veckouppdrag som berättas i flera delar och dagens gåva med svit.
 
-Mjuk pixelgrafik med havsljus genom fönstren, sköna ljud och Pip som lägger sig på den renaste platsen.
+HJÄLP EN VÄN
+Byt sexsiffrig kompiskod, låna ut en hjälte till en väns gille och få en del av bytet. Inga konton och ingen chatt.
 
-Gratis att spela, utan annonser, utan energitimrar och utan spårning. Alla rum går att öppna utan att betala. Köpen är frivilliga: Myntburk, Startpaket, Proffsverktyg, Stilsamlingen och Hela huset.
+Varm pixelgrafik, lugna ljud och en notis när en grupp är hemma igen.
+
+Gratis att spela, utan annonser, utan slumpdragningar av hjältar och utan spårning. Allt går att låsa upp genom att spela; köpen sparar bara tid och ger fler gruppplatser. Köpen är frivilliga: Snabba hästar, Startgille, Tredje bordet, Askbergens karta och Gillets guldnyckel.
 
 Finns på 15 språk.
 ```
 
 **Keywords** (max 100, kommatecken utan mellanslag – ord i namn och undertitel indexeras ändå)
 ```
-städa,städspel,inreda,renovera,dekorera,sortera,avkopplande,asmr,skönt,hus,pensionat,katt,lugnt
+idle,rpg,äventyr,rollspel,riddare,häxa,tjuv,bågskytt,fantasy,pixel,gille,grupp,värva,krog,strategi
 ```
 
 **What's New** (används först från första uppdateringen)
 ```
-Välkommen till Sudsbury House! Åtta rum att städa och inreda, gäster som flyttar in och katten Pip.
+Välkommen till Bramblegate Guild! Välj uppdrag, skicka ut grupper med hjältar och läs deras berättelser i gillets logg.
 ```
 
 **Support URL**
 ```
-https://8bitcat.github.io/sudsbury-house/support.html
+https://8bitcat.github.io/bramblegate-guild/support.html
 ```
 
 **Marketing URL**
 ```
-https://8bitcat.github.io/sudsbury-house/
+https://8bitcat.github.io/bramblegate-guild/
 ```

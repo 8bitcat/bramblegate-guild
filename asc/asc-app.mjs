@@ -1,8 +1,8 @@
 // Bramblegate Guild i App Store Connect via App Store Connect API – kopierad från
 // mobilfabriken/app/tools/asc-app.mjs 2026-12-13 och anpassad: en app, stående skärmbilder iPhone 6,9" + 6,5" + iPad 13",
-// kategori Games → Casual, Simulation (Bramblegate Guild 2026-12-14, Apple ID 6847475240). Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
+// kategori Games → Role Playing, Simulation (Bramblegate Guild 2026-12-15, Apple ID 6847475240). Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node asc/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
-//   node asc/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns 4+, namn/undertitel/integritets-URL
+//   node asc/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (mild fantasivåld), namn/undertitel/integritets-URL
 //   node asc/asc-app.mjs version     copyright, släpps efter godkännande, beskrivning, nyckelord, promo, support-URL
 //   node asc/asc-app.mjs bilder [--om]   app/store/skarmbilder/<en|sv>/ (tools/storebilder.mjs)
 //   node asc/asc-app.mjs granskning  App Review: kontakt (kopieras från Pixelcity) + Notes
@@ -130,8 +130,8 @@ async function info() {
   const app = await appen(), i = await infoAv(app);
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
-  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_CASUAL'), primarySubcategoryTwo: rel('appCategories', 'GAMES_SIMULATION') } } });
-  console.log('✓ kategori: Games → Casual, Simulation');
+  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_ROLE_PLAYING'), primarySubcategoryTwo: rel('appCategories', 'GAMES_SIMULATION') } } });
+  console.log('✓ kategori: Games → Role Playing, Simulation');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   for (const [loc, T] of Object.entries(SPRAK)) {
     const finns = lokal(lok, loc);
@@ -146,7 +146,9 @@ async function info() {
   // En ny app har null i alla fält, så typen avgörs av listorna (samma svar som Pixelcity har, 2026-11-25).
   // Ja/nej-frågorna → false, gradfrågorna → NONE. Okända fält med värde följer typen på värdet.
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted', 'sharedLocation', 'datingAndRelationships'];
-  // Bramblegate Guild: mysigt städspel i ett pensionat, utan våld, chatt eller konto (köp i appen anges separat) → 4+.
+  // Bramblegate Guild: hjältar slåss mot vargar och spöken utanför bild, bara berättat i loggens text → tecknat/fantasivåld
+  // INFREQUENT_OR_MILD; inget annat (ingen chatt, inget konto, köp i appen anges separat).
+  const MILD = { violenceCartoonOrFantasy: 'INFREQUENT_OR_MILD' };
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];
   for (const k of JANEJ) ny[k] = false;
   for (const k of GRAD) ny[k] = 'NONE';
@@ -154,7 +156,11 @@ async function info() {
     if (k in ny || ['kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride'].includes(k)) continue;
     if (typeof v === 'boolean') ny[k] = false; else if (typeof v === 'string' && /^(NONE|INFREQUENT_OR_MILD|FREQUENT_OR_INTENSE|INFREQUENT_MILD|FREQUENT_INTENSE)$/.test(v)) ny[k] = 'NONE';
   }
-  try { await call('PATCH', `/v1/ageRatingDeclarations/${ald.data.id}`, { data: { type: 'ageRatingDeclarations', id: ald.data.id, attributes: ny } }); console.log(`✓ åldersgräns: ${Object.keys(ny).length} fält satta till inget → 4+`); }
+  Object.assign(ny, MILD);
+  try {
+    await call('PATCH', `/v1/ageRatingDeclarations/${ald.data.id}`, { data: { type: 'ageRatingDeclarations', id: ald.data.id, attributes: ny } });
+    console.log(`✓ åldersgräns: ${Object.keys(ny).length} fält satta uttryckligen (${Object.entries(MILD).map(([k, v]) => `${k}=${v}`).join(', ')}, övrigt inget)`);
+  }
   catch (e) { console.log('✗ åldersgränsen gick inte att sätta – gör den för hand i ASC:', e.message.slice(0, 300)); }
 }
 

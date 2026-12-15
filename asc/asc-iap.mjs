@@ -1,6 +1,6 @@
 // Bramblegate Guilds köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
-// quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Pebblepond), köpen ändrade för Bramblegate Guild 2026-12-14. Priser i USD med USA som basland (Apple räknar om övriga länder):
-// exakt dollarpriset i PLAN.md. En förbrukningsvara (CONSUMABLE, Myntburken) och fyra engångsköp. Alla länder utom Kina.
+// quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Pebblepond, Sudsbury House), köpen ändrade för Bramblegate Guild 2026-12-15. Priser i USD med USA som basland (Apple räknar om övriga länder):
+// exakt dollarpriset i BESLUT.md. En förbrukningsvara (CONSUMABLE, Snabba hästar) och fyra engångsköp. Alla länder utom Kina.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
 // (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847475240';   // Bramblegate Guild
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'The shop opens with the SHOP button in the tab bar at the bottom of the screen. Coin Jar (consumable): 800 coins. Starter Kit (non-consumable): 1,500 coins and the Steam Mop, which scrubs faster; always in the shop, and also offered once from the third session for 72 hours. Pro Tools (non-consumable): wide sponge, steam mop and the shine finder that points out the last spots. Style Collection (non-consumable): every premium wallpaper, rug and lamp style. Whole House (non-consumable, best value): Pro Tools + Style Collection + 10,000 coins + every room opened now. Purchases are never offered in the middle of cleaning a room, and every room can be opened without paying. Restore purchases is in the shop and under More.';
+const REVIEW = 'The shop opens with the SHOP tab in the tab bar at the bottom of the screen. Swift Horses (consumable): every party that is out on a quest comes home now. Starter Guild (non-consumable): the Archer hero, one extra party slot and 500 gold. Third Table (non-consumable): one more party out at the same time, forever. Ashpeaks Map (non-consumable): opens the Ashpeaks region and the Ember Smith hero now instead of at reputation 150. Guild Golden Key (non-consumable, best value): all regions and hero classes and double gold from quests. Everything can also be unlocked by playing; there are no random draws. Restore purchases is under More (the gear icon at the top right).';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -40,21 +40,21 @@ async function call(method, p, body) {
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
-// ---------- köpen (1.0, betalplanen i PLAN.md). Namn ≤ 30, beskrivning ≤ 45 tecken. usd = pris i USA (basland). ----------
+// ---------- köpen (1.0, betalplanen i BESLUT.md). Namn ≤ 30, beskrivning ≤ 45 tecken. usd = pris i USA (basland). ----------
 const PFX = 'io.eightbitcat.bramblegate.';
 const PRODUKTER = [
-  { sku: PFX + 'mynt', typ: 'CONSUMABLE', usd: 0.99, loc: {
-    'en-US': ['Coin Jar', '800 coins'], sv: ['Myntburk', '800 mynt'] } },
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Starter Kit', '1,500 coins and the Steam Mop'], sv: ['Startpaket', '1 500 mynt och ångmoppen'] } },
-  { sku: PFX + 'proffs', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
-    'en-US': ['Pro Tools', 'Wide sponge, steam mop, shine finder'], sv: ['Proffsverktyg', 'Bred svamp, ångmopp och glansfinnare'] } },
-  { sku: PFX + 'stilar', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
-    'en-US': ['Style Collection', 'Every premium wallpaper, rug and lamp'], sv: ['Stilsamlingen', 'Alla premiumtapeter, mattor och lampor'] } },
-  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
-    'en-US': ['Whole House', 'Pro Tools, styles, 10,000 coins, all rooms'], sv: ['Hela huset', 'Proffsverktyg, stilar, 10 000 mynt, alla rum'] } },
+  { sku: PFX + 'hastar', typ: 'CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['Swift Horses', 'Every party out comes home now'], sv: ['Snabba hästar', 'Alla grupper som är ute kommer hem direkt'] } },
+  { sku: PFX + 'startgille', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Starter Guild', 'Archer, extra party slot and 500 gold'], sv: ['Startgille', 'Bågskytt, extra gruppplats och 500 guld'] } },
+  { sku: PFX + 'bord3', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
+    'en-US': ['Third Table', 'One more party out at once, forever'], sv: ['Tredje bordet', 'En grupp till ute samtidigt, för alltid'] } },
+  { sku: PFX + 'askkarta', typ: 'NON_CONSUMABLE', usd: 9.99, loc: {
+    'en-US': ['Ashpeaks Map', 'Opens Ashpeaks and the Ember Smith now'], sv: ['Askbergens karta', 'Öppnar Askbergen och Glödsmeden direkt'] } },
+  { sku: PFX + 'guldnyckel', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
+    'en-US': ['Guild Golden Key', 'All regions & classes, double gold'], sv: ['Gillets guldnyckel', 'Alla områden och klasser, dubbelt guld'] } },
 ];
-// övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivna med översättningarna)
+// övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
 for (const f of fs.readdirSync(IAPDIR).filter((f) => /^iap-.+\.json$/.test(f))) {
   const loc = f.slice(4, -5), J = JSON.parse(fs.readFileSync(path.join(IAPDIR, f), 'utf8'));
