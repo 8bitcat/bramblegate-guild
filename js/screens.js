@@ -193,12 +193,13 @@ function drawParty(c, p, x, y, w, first) {
     text(c, L(['Home! Open the chest', 'Hemma! Öppna kistan']), tx, y + 15, { color: PAL.tra3 });
     button(c, x + w - 40, y + 4, 36, 19, '', () => G.openHome(p), { kind: 'go', icon: 'chest' });
   } else {
-    const f = 1 - left / (p.t1 - p.t0);
-    meter(c, tx, y + 16, Math.max(20, w - (tx - x) - 74), 6, f, 'kri');
-    text(c, fmtTime(left), x + w - (left > 30 * 60e3 ? 34 : 6), y + 15, { align: 'r', color: PAL.ink2 });
-    if (left > 30 * 60e3) iconButton(c, x + w - 27, y + 3, 'horse', () => G.hurry(), { size: 21, kind: 'gold' });
+    const f = 1 - left / (p.t1 - p.t0), long = left > 30 * 60e3, rx = x + w - (long ? 54 : 30);
+    meter(c, tx, y + 16, Math.max(20, rx - tx - 36), 6, f, 'kri');
+    text(c, fmtTime(left), rx - 4, y + 15, { align: 'r', color: PAL.ink2 });
+    if (long) iconButton(c, x + w - 51, y + 3, 'horse', () => G.hurry(), { size: 21, kind: 'gold' });
+    iconButton(c, x + w - 27, y + 3, 'eye', () => G.watch(p), { size: 21, kind: 'teal' });
   }
-  hit(x, y, w - 44, 27, () => (home ? G.openHome(p) : G.show('party', { id: p.id })), { quiet: false });
+  hit(x, y, w - (home ? 44 : 56), 27, () => (home ? G.openHome(p) : G.watch(p)), { quiet: false });
   if (first) R('party0', x, y, w, 27);
 }
 function drawNote(c, q, x, y, w, first) {
@@ -294,7 +295,7 @@ SCR.map = (c) => {
     const cl = p.heroes.map((id) => S.heroes.find((h) => h.id === id)?.cls).filter(Boolean).concat(p.guest ? [p.guest.klass] : []);
     cl.forEach((k, i) => { shadow(c, px0 + i * 7 + 4, py0 + 11, 3, 1); blit(c, A.mini(k, f > 0.45 && f < 0.55 ? 0 : Math.floor(G.t * 5 + i) % 2), px0 + i * 7 - 4, py0); });
     if (f > 0.45 && f < 0.55 && Math.floor(G.t * 4) % 2) { rect(c, px0 + 2, py0 - 4, 1, 3, PAL.vit); rect(c, px0 + 1, py0 - 3, 3, 1, PAL.vit); }
-    hit(px0 - 6, py0 - 4, 28, 18, () => (p.t1 <= now() ? G.openHome(p) : G.show('party', { id: p.id })));
+    hit(px0 - 6, py0 - 4, 28, 18, () => (p.t1 <= now() ? G.openHome(p) : G.watch(p)));
   }
   // namnen på områdena
   REGIONS.forEach((reg, i) => {

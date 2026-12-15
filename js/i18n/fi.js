@@ -380,4 +380,13 @@ export default {
   "Looking for your friends …": "Etsitään ystäviäsi …",
   "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Ei vielä ystäviä. Jaa koodisi: voitte lainata toistenne sankareita, ja lainaksi antava saa osan saaliista.",
   "days": "päivää",
+  "Watch the quest": "Katso tehtävää",
+  "On the road to {0}": "Matkalla: {0}",
+  "Monsters ahead!": "Hirviöitä edessä!",
+  "Fight {0}/{1}": "Taistelu {0}/{1}",
+  "Victory!": "Voitto!",
+  "Too strong! Retreat!": "Liian vahva! Perääntykää!",
+  "Heading home with the loot": "Kotiin saaliin kanssa",
+  "Heading home": "Matkalla kotiin",
+  "Tap a hero to cheer them on!": "Napauta sankaria kannustaaksesi!"
 };

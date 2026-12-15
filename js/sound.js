@@ -46,6 +46,8 @@ const SYN = {
   bark_knight: ['square', [180, 150], 0.08, 0.05], bark_witch: ['sine', [500, 400, 300], 0.1, 0.05], bark_thief: ['square', [600, 700, 600], 0.05, 0.04], bark_archer: ['sine', [1200, 1600], 0.07, 0.05], bark_priest: ['sine', [330, 392], 0.15, 0.05], bark_smith: ['square', [140, 0, 140], 0.06, 0.06],
 };
 SYN.klick = SYN.tap;
+// striden (bara syntljud, inga filer): slag, trolldom, pil
+SYN.hit = ['square', [220, 140], 0.04, 0.03]; SYN.zap = ['triangle', [880, 1320, 1760], 0.03, 0.035]; SYN.arrow = ['sawtooth', [1400, 700], 0.02, 0.03];
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;
   const [type, freqs, len, gain] = d;

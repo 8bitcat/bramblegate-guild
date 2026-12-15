@@ -380,4 +380,13 @@ export default {
   "Looking for your friends …": "Mencari temanmu …",
   "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Belum ada teman. Bagikan kodemu: kalian bisa saling meminjam pahlawan, dan yang meminjamkan dapat sebagian jarahan.",
   "days": "hari",
+  "Watch the quest": "Tonton misinya",
+  "On the road to {0}": "Menuju {0}",
+  "Monsters ahead!": "Ada monster di depan!",
+  "Fight {0}/{1}": "Pertarungan {0}/{1}",
+  "Victory!": "Menang!",
+  "Too strong! Retreat!": "Terlalu kuat! Mundur!",
+  "Heading home with the loot": "Pulang membawa jarahan",
+  "Heading home": "Pulang",
+  "Tap a hero to cheer them on!": "Ketuk pahlawan untuk menyemangati!"
 };

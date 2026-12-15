@@ -379,5 +379,14 @@ export default {
   "You get a share of their loot.": "Tu reçois une part de leur butin.",
   "Looking for your friends …": "Recherche de tes amis …",
   "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Pas encore d’amis. Partage ton code: vous pourrez vous prêter vos héros, et celui qui prête reçoit une part du butin.",
-  "days": "jours"
+  "days": "jours",
+  "Watch the quest": "Regarder la quête",
+  "On the road to {0}": "En route vers {0}",
+  "Monsters ahead!": "Monstres en vue !",
+  "Fight {0}/{1}": "Combat {0}/{1}",
+  "Victory!": "Victoire !",
+  "Too strong! Retreat!": "Trop fort ! Repli !",
+  "Heading home with the loot": "Retour avec le butin",
+  "Heading home": "Retour à la maison",
+  "Tap a hero to cheer them on!": "Touche un héros pour l’encourager !"
 };

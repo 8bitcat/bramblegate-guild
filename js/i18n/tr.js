@@ -380,4 +380,13 @@ export default {
   "Looking for your friends …": "Dostların aranıyor …",
   "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Henüz dostun yok. Kodunu paylaş: birbirinizin kahramanlarını ödünç alabilirsiniz, ödünç veren de ganimetten pay alır.",
   "days": "gün",
+  "Watch the quest": "Görevi izle",
+  "On the road to {0}": "{0} yolunda",
+  "Monsters ahead!": "İleride canavarlar!",
+  "Fight {0}/{1}": "Dövüş {0}/{1}",
+  "Victory!": "Zafer!",
+  "Too strong! Retreat!": "Çok güçlü! Geri çekil!",
+  "Heading home with the loot": "Ganimetle eve dönüş",
+  "Heading home": "Eve dönüş",
+  "Tap a hero to cheer them on!": "Tezahürat için bir kahramana dokun!"
 };

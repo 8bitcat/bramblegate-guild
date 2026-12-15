@@ -380,4 +380,13 @@ export default {
   "Looking for your friends …": "Szukam twoich znajomych …",
   "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Nie masz jeszcze znajomych. Udostępnij swój kod: możecie pożyczać sobie bohaterów, a ten, kto użycza, dostaje część łupu.",
   "days": "dni",
+  "Watch the quest": "Oglądaj misję",
+  "On the road to {0}": "W drodze do: {0}",
+  "Monsters ahead!": "Potwory przed nami!",
+  "Fight {0}/{1}": "Walka {0}/{1}",
+  "Victory!": "Zwycięstwo!",
+  "Too strong! Retreat!": "Za silny! Odwrót!",
+  "Heading home with the loot": "Powrót z łupem",
+  "Heading home": "Powrót do domu",
+  "Tap a hero to cheer them on!": "Dotknij bohatera, by mu kibicować!"
 };

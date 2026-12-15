@@ -200,6 +200,7 @@
  "Home in {0}": "Hemma om {0}",
  "They are home!": "De är hemma!",
  "Parties travel in real time, even when the app is closed. You will get a note when they are home.": "Grupperna reser i riktig tid, även när appen är stängd. Du får en notis när de är hemma.",
+ "Watch the quest": "Titta på uppdraget",
  "Swift Horses ({0})": "Snabba hästar ({0})",
  "Swift Horses {0}": "Snabba hästar {0}",
  "Open the chest": "Öppna kistan",
@@ -379,5 +380,13 @@
  "You get a share of their loot.": "Du får en del av deras byte.",
  "Looking for your friends …": "Letar efter dina vänner …",
  "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Inga vänner än. Dela din kod: ni kan låna varandras hjältar, och den som lånar ut får en del av bytet.",
- "days": "dagar"
+ "days": "dagar",
+ "Too strong! Retreat!": "För starka! Reträtt!",
+ "Fight {0}/{1}": "Strid {0}/{1}",
+ "Victory!": "Seger!",
+ "Monsters ahead!": "Monster framför!",
+ "On the road to {0}": "På väg till {0}",
+ "Heading home": "På väg hem",
+ "Heading home with the loot": "På väg hem med bytet",
+ "Tap a hero to cheer them on!": "Tryck på en hjälte för att heja på!"
 }

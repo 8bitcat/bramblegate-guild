@@ -128,7 +128,7 @@ function doSend(d) {
 M.party = (c) => {
   const p = S.parties.find((x) => x.id === G.mdata.id);
   if (!p) { G.close(); return; }
-  const r = modal(c, 220, 170, fit(qTitle(p.q), 170), close);
+  const r = modal(c, 220, 196, fit(qTitle(p.q), 170), close);
   const left = p.t1 - now();
   let y = r.y + 4;
   p.heroes.map(heroById).filter(Boolean).forEach((h, i) => { blit(c, A.hero(h, Math.floor(G.t * 5 + i) % 2 + 1, false), r.x + 4 + i * 24, y); });
@@ -141,6 +141,7 @@ M.party = (c) => {
   y += 14;
   para(c, L(['Parties travel in real time, even when the app is closed. You will get a note when they are home.', 'Grupperna reser i riktig tid, även när appen är stängd. Du får en notis när de är hemma.']), r.x, y, r.w, { color: PAL.ink2 });
   const by = r.y + r.h - 24;
+  if (left > 0) button(c, r.x, by - 26, r.w, 22, L(['Watch the quest', 'Titta på uppdraget']), () => G.watch(p, 'guild'), { kind: 'teal', icon: 'eye' });
   if (left > 0) button(c, r.x, by, r.w, 22, S.horses > 0 ? L(['Swift Horses ({0})', 'Snabba hästar ({0})'], S.horses) : L(['Swift Horses {0}', 'Snabba hästar {0}'], priceText('hastar')), () => G.hurry(), { kind: 'gold', icon: 'horse' });
   else button(c, r.x, by, r.w, 22, L(['Open the chest', 'Öppna kistan']), () => { G.close(); G.openHome(p); }, { kind: 'go', icon: 'chest' });
 };

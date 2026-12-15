@@ -380,4 +380,13 @@ export default {
   "Looking for your friends …": "Procurando seus amigos …",
   "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Nenhum amigo ainda. Compartilhe seu código: vocês podem pegar heróis emprestados um do outro, e quem empresta ganha parte do espólio.",
   "days": "dias",
+  "Watch the quest": "Ver a missão",
+  "On the road to {0}": "A caminho de {0}",
+  "Monsters ahead!": "Monstros à vista!",
+  "Fight {0}/{1}": "Luta {0}/{1}",
+  "Victory!": "Vitória!",
+  "Too strong! Retreat!": "Forte demais! Recuar!",
+  "Heading home with the loot": "Voltando com o saque",
+  "Heading home": "Voltando para casa",
+  "Tap a hero to cheer them on!": "Toque num herói para torcer por ele!"
 };

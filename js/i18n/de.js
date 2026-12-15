@@ -379,5 +379,14 @@ export default {
   "You get a share of their loot.": "Du bekommst einen Teil ihrer Beute.",
   "Looking for your friends …": "Suche deine Freunde …",
   "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Noch keine Freunde. Teile deinen Code: Ihr könnt euch gegenseitig Helden leihen, und wer verleiht, bekommt einen Teil der Beute.",
-  "days": "Tage"
+  "days": "Tage",
+  "Watch the quest": "Dem Auftrag zusehen",
+  "On the road to {0}": "Unterwegs nach {0}",
+  "Monsters ahead!": "Monster voraus!",
+  "Fight {0}/{1}": "Kampf {0}/{1}",
+  "Victory!": "Sieg!",
+  "Too strong! Retreat!": "Zu stark! Rückzug!",
+  "Heading home with the loot": "Mit der Beute heimwärts",
+  "Heading home": "Auf dem Heimweg",
+  "Tap a hero to cheer them on!": "Tippe auf einen Helden, um ihn anzufeuern!"
 };

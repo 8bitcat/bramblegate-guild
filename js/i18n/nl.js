@@ -380,4 +380,13 @@ export default {
   "Looking for your friends …": "Op zoek naar je vrienden …",
   "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Nog geen vrienden. Deel je code: jullie kunnen elkaars helden lenen, en wie uitleent krijgt een deel van de buit.",
   "days": "dagen",
+  "Watch the quest": "Bekijk de opdracht",
+  "On the road to {0}": "Onderweg naar {0}",
+  "Monsters ahead!": "Monsters in zicht!",
+  "Fight {0}/{1}": "Gevecht {0}/{1}",
+  "Victory!": "Gewonnen!",
+  "Too strong! Retreat!": "Te sterk! Terugtrekken!",
+  "Heading home with the loot": "Op weg naar huis met de buit",
+  "Heading home": "Op weg naar huis",
+  "Tap a hero to cheer them on!": "Tik op een held om hem aan te moedigen!"
 };

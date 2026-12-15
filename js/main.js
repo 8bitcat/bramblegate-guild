@@ -12,6 +12,7 @@ import { CLASSES, BARKS } from './data.js';
 import { drawScreen, productName } from './screens.js';
 import * as ST from './state.js';
 import { drawModal, drawTips, tipStep } from './modals.js';
+import './strid.js';
 import { unlock, music, play } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk, tellServer } from './notify.js';
@@ -93,7 +94,8 @@ G.onBought = (k) => {
   }[k];
   G.show('reward', { icon, title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (extra ? ' ' + L(extra) : '') });
 };
-const musicFor = (s) => (s === 'map' ? ['vale', 'mistwood', 'saltcoast', 'ashpeaks'][Math.max(0, Math.min(3, topRegion()))] : 'hall');
+const REG_MUSIC = ['vale', 'mistwood', 'saltcoast', 'ashpeaks'];
+const musicFor = (s) => (s === 'map' ? REG_MUSIC[Math.max(0, Math.min(3, topRegion()))] : s === 'watch' ? REG_MUSIC[S.parties.find((p) => p.id === G.data?.id)?.q.r | 0] : 'hall');
 G.onScreen = (s) => {
   music(musicFor(s));
   if (s === 'shop') G.st8('butik_oppnad');

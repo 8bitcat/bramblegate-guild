@@ -380,4 +380,13 @@ export default {
   "Looking for your friends …": "Leder efter dine venner …",
   "No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.": "Ingen venner endnu. Del din kode: I kan låne hinandens helte, og den, der låner ud, får en del af byttet.",
   "days": "dage",
+  "Watch the quest": "Se opgaven",
+  "On the road to {0}": "På vej til {0}",
+  "Monsters ahead!": "Monstre forude!",
+  "Fight {0}/{1}": "Kamp {0}/{1}",
+  "Victory!": "Sejr!",
+  "Too strong! Retreat!": "For stærk! Tilbagetog!",
+  "Heading home with the loot": "På vej hjem med byttet",
+  "Heading home": "På vej hjem",
+  "Tap a hero to cheer them on!": "Tryk på en helt for at heppe!"
 };

@@ -173,6 +173,7 @@ const ICON = {
   back(P) { P.rect(5, 7, 9, 2, TRA[2]); for (let i = 0; i < 4; i++) P.rect(5 - i, 7 - i, 1, 2 + i * 2, TRA[2]); P.px(2, 7, TRA[1]); },
   crown(P) { P.rect(3, 6, 10, 6, GUL[1]); P.rect(3, 4, 2, 2, GUL[1]); P.rect(7, 3, 2, 3, GUL[1]); P.rect(11, 4, 2, 2, GUL[1]); P.rect(3, 10, 10, 2, GUL[2]); P.px(8, 8, ROD[1]); P.px(5, 8, KRI[1]); P.px(11, 8, KRI[1]); P.rect(4, 6, 2, 1, GUL[0]); },
   share(P) { P.rect(3, 7, 10, 7, KRI[1]); P.rect(3, 7, 10, 1, KRI[0]); P.rect(7, 2, 2, 8, TRA[3]); for (let i = 0; i < 3; i++) P.rect(5 + i, 4 - i, 6 - i * 2, 1, TRA[3]); },
+  eye(P) { P.ellips(8, 8, 6, 4, VIT[0]); P.rect(2, 8, 13, 1, VIT[1]); P.ellips(8, 8, 3, 3, KRI[2]); P.ellips(8, 8, 1, 1, K); P.px(7, 6, VIT[0]); P.rect(3, 4, 10, 1, TRA[3]); P.px(2, 5, TRA[3]); P.px(13, 5, TRA[3]); },
   star2(P) { ICON.star(P); },
   // klassikoner
   helm(P) { P.rect(3, 3, 10, 9, STEN[1]); P.rect(4, 2, 8, 1, STEN[1]); P.rect(3, 8, 10, 1, K); P.rect(4, 3, 3, 4, STEN[0]); P.rect(12, 4, 1, 8, STEN[2]); P.rect(7, 0, 2, 3, ROD[1]); P.rect(3, 12, 10, 1, STEN[2]); },
