@@ -1,23 +1,24 @@
-// Ritytan och grafiken för Sudsbury House. Canvas i heltalsskala, logisk bredd 216–264 px, stående.
-// Allt ritas i koden med pixlar – inga bildfiler behövs, så spelet startar direkt och utan nät.
-// Formspråket: ett pensionat vid havet. Kakel med fogar, tvättlappar på klädnypor, lödderbubblor och havsljus.
+// Ritytan och grundgrafiken för Bramblegate Guild. Canvas i heltalsskala, logisk bredd 216–264, stående.
+// Drömgården-stilen (grafikstilar/dromgarden): 1 bildpunkt = 1 spelpixel överallt, varma ramper, sel-out-kontur,
+// pergament i träram och knappar som plattor med en läpp. Allt ritas i koden – inga bildfiler.
 import { text, textW } from './font.js';
-import { ICON_ART, paintIcon } from './icons-art.js';
 
+// Drömgårdens ramper (ljus → mörk) + konceptets accenter (plommon, kricka, glöd)
 export const PAL = {
-  ink0: '#1d1b2a', ink1: '#2b2a3f', ink2: '#3f3d5a', ink3: '#5d5a7d', ink4: '#8a87a8',
-  sea0: '#183a4a', sea1: '#22556a', sea2: '#2f7a8c', sea3: '#4fa6b3', sea4: '#8fd0d3', sea5: '#c8ecea',
-  mint0: '#e3f6ea', mint1: '#a8dcc0', mint2: '#6dbf98', mint3: '#3f8f6e', mint4: '#265c47',
-  coral0: '#ffd8ca', coral1: '#f79a86', coral2: '#e0645a', coral3: '#a83f44',
-  butter0: '#fff4c9', butter1: '#ffe08a', butter2: '#f2c14e', butter3: '#c48d2b', butter4: '#7d5514',
-  cream: '#f6ecd8', paper: '#fffaf0', cream2: '#e6d6b8', cream3: '#c9b38f',
-  wood0: '#d9ab79', wood1: '#b5835a', wood2: '#8a5d3b', wood3: '#5e3d25', wood4: '#3a2414',
-  lav0: '#ece6f8', lav1: '#c4b6e6', lav2: '#9580c4', lav3: '#62508f',
-  rose0: '#fde0e6', rose1: '#f2a7b8', rose2: '#c96f87',
-  grime0: '#a8987a', grime1: '#857455', grime2: '#5f513a', grime3: '#40362a',
-  web: '#eef0f6', web2: '#b9bccb',
-  grey0: '#dedbd5', grey1: '#a9a6a1', grey2: '#76746f', grey3: '#4b4a4d',
-  white: '#ffffff', black: '#000000',
+  kontur: '#2a1c1e', ink: '#3a2622', ink2: '#5a3e30', plum0: '#2a1d2e', plum1: '#3c2a3e', plum2: '#54405a',
+  tra0: '#e8b878', tra1: '#c98e52', tra2: '#a46a3a', tra3: '#7c4a2a', tra4: '#56321e',
+  pap0: '#fff4dc', pap1: '#f2e0b8', pap2: '#e0c890', pap3: '#c8a468', pap4: '#9c7a48',
+  sten0: '#d8d0c0', sten1: '#b0a898', sten2: '#8a8278', sten3: '#645e58', sten4: '#443e3c',
+  gul0: '#fff0a0', gul1: '#f6d050', gul2: '#d8a030', gul3: '#a87020',
+  rod0: '#ff9a84', rod1: '#e8604c', rod2: '#c23e3a', rod3: '#8c2636',
+  gras0: '#a8d65a', gras1: '#86c04a', gras2: '#67a63e', gras3: '#4c8a36', gras4: '#386c2e',
+  vat0: '#a8e4f0', vat1: '#6cc4e4', vat2: '#3e9ad0', vat3: '#2a70b0', vat4: '#1e4c84',
+  kri0: '#9ad4cc', kri1: '#6cb8b0', kri2: '#4f9d9a', kri3: '#36706e',
+  glod0: '#ffb070', glod1: '#f0843c', glod2: '#d9532b', glod3: '#9a3420',
+  lila0: '#e0b8f0', lila1: '#a874d0', lila2: '#7a4ca8', lila3: '#52307c',
+  bla0: '#b8d8ff', bla1: '#5a90dc', bla2: '#3d6cb8', bla3: '#284a88',
+  vit: '#fff8ec', vit1: '#f0e4cc', vit2: '#d8c8ac',
+  skugga: 'rgba(30,26,20,0.26)',
 };
 
 export const cv = document.getElementById('game');
@@ -57,125 +58,64 @@ export function resize() {
 export function rect(c, x, y, w, h, col) { if (w <= 0 || h <= 0) return; c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 export function px(c, x, y, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), 1, 1); }
 export const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-// deterministiskt slumptal 0..1 ur ett heltal
 export const rnd = (n) => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
-export function line(c, x0, y0, x1, y1, col, w = 1) {
-  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
-  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
-  let e = dx + dy, n = 0;
-  c.fillStyle = col;
-  const o = Math.floor(w / 2);
-  for (;;) {
-    c.fillRect(x0 - o, y0 - o, w, w);
-    if ((x0 === x1 && y0 === y1) || n++ > 2000) break;
-    const e2 = 2 * e;
-    if (e2 >= dy) { e += dy; x0 += sx; }
-    if (e2 <= dx) { e += dx; y0 += sy; }
-  }
+export function blit(c, img, x, y) { if (img) c.drawImage(img, Math.round(x), Math.round(y)); }
+// markskugga (platt ellips, varm)
+export function shadow(c, cx, cy, rx, ry = 2) {
+  c.fillStyle = PAL.skugga;
+  for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / ((ry + 0.5) * (ry + 0.5))))); if (w > 0) c.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1); }
 }
-const discs = new Map();
-export function disc(c, cx, cy, r, col) {
-  const key = r + col;
-  let k = discs.get(key);
-  if (!k) {
-    const d = Math.max(1, Math.ceil(r * 2) + 1); k = document.createElement('canvas'); k.width = k.height = d;
-    const g = k.getContext('2d'); g.fillStyle = col;
-    const m = d / 2;
-    for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) if ((x + 0.5 - m) ** 2 + (y + 0.5 - m) ** 2 <= r * r) g.fillRect(x, y, 1, 1);
-    discs.set(key, k);
-  }
-  c.drawImage(k, Math.round(cx - k.width / 2), Math.round(cy - k.height / 2));
-}
-export function ball(c, cx, cy, r, col, edge = PAL.ink0) { disc(c, cx, cy, r + 1, edge); disc(c, cx, cy, r, col); }
-const ells = new Map();
-export function ellipse(c, cx, cy, rx, ry, col) {
-  const key = rx + ',' + ry + col;
-  let k = ells.get(key);
-  if (!k) {
-    const w = Math.ceil(rx * 2) + 1, h = Math.ceil(ry * 2) + 1; k = document.createElement('canvas'); k.width = w; k.height = h;
-    const g = k.getContext('2d'); g.fillStyle = col;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (((x + 0.5 - w / 2) / rx) ** 2 + ((y + 0.5 - h / 2) / ry) ** 2 <= 1) g.fillRect(x, y, 1, 1);
-    ells.set(key, k);
-  }
-  c.drawImage(k, Math.round(cx - k.width / 2), Math.round(cy - k.height / 2));
-}
-const glows = new Map();
-export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-export function glow(c, x, y, r, color = PAL.butter1, strength = 1) {
-  r = Math.max(2, Math.round(r));
-  const key = r + color;
-  let g = glows.get(key);
-  if (!g) {
-    g = document.createElement('canvas'); g.width = g.height = r * 2;
-    const k = g.getContext('2d'); k.fillStyle = color;
-    for (let py = 0; py < r * 2; py++) for (let px2 = 0; px2 < r * 2; px2++) {
-      const d = Math.hypot(px2 - r + 0.5, py - r + 0.5) / r;
-      if (d >= 1) continue;
-      const v = (1 - d) * (1 - d) * 1.25;
-      if (v * 16 > BAYER[(px2 & 3) + (py & 3) * 4] + 0.5) k.fillRect(px2, py, 1, 1);
-    }
-    glows.set(key, g);
-  }
-  c.save(); c.globalAlpha = 0.24 * strength; c.globalCompositeOperation = 'lighter';
-  c.drawImage(g, Math.round(x - r), Math.round(y - r)); c.restore();
-}
-export function dither(c, x, y, w, h, col, level = 8) {
-  c.fillStyle = col;
-  for (let py = 0; py < h; py++) for (let px2 = 0; px2 < w; px2++) if (BAYER[((x + px2) & 3) + (((y + py) & 3) * 4)] < level) c.fillRect(Math.round(x + px2), Math.round(y + py), 1, 1);
-}
-// glittrande stjärna (fyra uddar) – rent rum, belöningar
-export function sparkle(c, x, y, s, col = PAL.white) {
-  x = Math.round(x); y = Math.round(y);
-  rect(c, x - s, y, s * 2 + 1, 1, col); rect(c, x, y - s, 1, s * 2 + 1, col);
-  if (s > 2) { rect(c, x - 1, y - 1, 3, 3, col); }
-}
-// lödderbubbla
-export function bubble(c, x, y, r) { disc(c, x, y, r + 1, PAL.sea3); disc(c, x, y, r, PAL.sea5); if (r > 1) { disc(c, x, y, r - 1, PAL.white); disc(c, x + 0.5, y + 0.5, Math.max(0, r - 2), PAL.sea5); } px(c, x - r / 2, y - r / 2, PAL.white); }
 
-// ---------- rutor ----------
-// kind: 'tile' (kakel med fogar) | 'card' (tvättlapp, gräddvit) | 'sea' (havsblå) | 'mint' | 'coral' | 'dark' | 'butter'
+// ---------- paneler ----------
+// kind: 'pap' (pergament med hörnprydnad) | 'note' (lapp på tavlan) | 'wood' (träskylt) | 'dark' (kväll/låst) | 'teal' | 'gold'
 const PANEL = {
-  tile: { a: PAL.sea5, b: PAL.sea4, edge: PAL.sea1, hi: PAL.white, lo: PAL.sea3 },
-  card: { a: PAL.paper, b: PAL.cream, edge: PAL.ink2, hi: PAL.white, lo: PAL.cream2 },
-  sea: { a: PAL.sea2, b: PAL.sea1, edge: PAL.ink0, hi: PAL.sea3, lo: PAL.sea1 },
-  mint: { a: PAL.mint1, b: PAL.mint2, edge: PAL.mint4, hi: PAL.mint0, lo: PAL.mint2 },
-  coral: { a: PAL.coral1, b: PAL.coral2, edge: PAL.coral3, hi: PAL.coral0, lo: PAL.coral2 },
-  butter: { a: PAL.butter1, b: PAL.butter2, edge: PAL.butter4, hi: PAL.butter0, lo: PAL.butter2 },
-  dark: { a: PAL.ink1, b: PAL.ink0, edge: PAL.ink0, hi: PAL.ink2, lo: PAL.ink0 },
+  pap: { a: PAL.pap0, b: PAL.pap1, edge: PAL.tra4, hi: PAL.vit, lo: PAL.pap2, orn: PAL.pap3 },
+  note: { a: PAL.pap1, b: PAL.pap0, edge: PAL.tra4, hi: PAL.pap0, lo: PAL.pap2, orn: 0 },
+  wood: { a: PAL.tra2, b: PAL.tra3, edge: PAL.kontur, hi: PAL.tra1, lo: PAL.tra3, orn: PAL.tra0 },
+  dark: { a: PAL.plum1, b: PAL.plum0, edge: PAL.kontur, hi: PAL.plum2, lo: PAL.plum0, orn: PAL.plum2 },
+  teal: { a: PAL.kri1, b: PAL.kri2, edge: PAL.kri3, hi: PAL.kri0, lo: PAL.kri2, orn: PAL.kri0 },
+  gold: { a: PAL.gul1, b: PAL.gul2, edge: PAL.gul3, hi: PAL.gul0, lo: PAL.gul2, orn: PAL.gul0 },
 };
-export function panel(c, x, y, w, h, kind = 'card') {
+export function panel(c, x, y, w, h, kind = 'pap') {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  const K = PANEL[kind] || PANEL.card;
-  rect(c, x + 2, y + h, w - 2, 2, 'rgba(10,20,30,0.35)');
-  rect(c, x + 2, y, w - 4, h, K.edge); rect(c, x + 1, y + 1, w - 2, h - 2, K.edge); rect(c, x, y + 2, w, h - 4, K.edge);
-  rect(c, x + 2, y + 1, w - 4, h - 2, K.a); rect(c, x + 1, y + 2, w - 2, h - 4, K.a);
-  if (kind === 'tile') {   // kakelfogar
-    for (let py = y + 12; py < y + h - 3; py += 12) rect(c, x + 1, py, w - 2, 1, K.b);
-    for (let px2 = x + 12; px2 < x + w - 3; px2 += 12) rect(c, px2, y + 1, 1, h - 2, K.b);
+  const K = PANEL[kind] || PANEL.pap;
+  rect(c, x + 1, y + h, w - 1, 1, PAL.skugga);
+  rect(c, x + 1, y, w - 2, h, K.edge); rect(c, x, y + 1, w, h - 2, K.edge);
+  rect(c, x + 1, y + 1, w - 2, h - 2, K.a);
+  rect(c, x + 1, y + 1, w - 2, 1, K.hi); rect(c, x + 1, y + 2, 1, h - 4, K.hi);
+  rect(c, x + 1, y + h - 3, w - 2, 2, K.lo);
+  if (K.orn && w > 30 && h > 24) {   // små hörnprydnader
+    for (const [ox, oy, dx, dy] of [[x + 3, y + 3, 1, 1], [x + w - 4, y + 3, -1, 1], [x + 3, y + h - 5, 1, -1], [x + w - 4, y + h - 5, -1, -1]]) {
+      px(c, ox, oy, K.orn); px(c, ox + dx, oy, K.orn); px(c, ox, oy + dy, K.orn);
+    }
   }
-  rect(c, x + 3, y + 1, w - 6, 1, K.hi); rect(c, x + 1, y + 3, 1, h - 6, K.hi);
-  rect(c, x + 3, y + h - 2, w - 6, 1, K.lo);
+  if (kind === 'wood') for (let py = y + 6; py < y + h - 3; py += 6) rect(c, x + 2, py, w - 4, 1, K.b);
 }
-// klädnypa (håller rubriken på en tvättlapp)
-export function peg(c, x, y, col = PAL.wood1) { x = Math.round(x); y = Math.round(y); rect(c, x, y, 4, 11, PAL.ink0); rect(c, x + 1, y + 1, 2, 9, col); rect(c, x + 1, y + 1, 1, 9, PAL.wood0); rect(c, x, y + 5, 4, 1, PAL.grey1); }
-
-// ---------- ikoner (16×16), målade pixel för pixel i js/icons-art.js och sparade per namn ----------
-const iconCache = new Map();
-let iconK = null;
-export function icon(c, name, x, y, o = {}) {
+// träband (rubrik, flikrad): ett plankband med spikar
+export function band(c, x, y, w, h) {
   x = Math.round(x); y = Math.round(y);
-  let k = iconCache.get(name);
-  if (k === undefined) {
-    iconK ??= Object.fromEntries(Object.entries(PAL).map(([n, v]) => [n, parseInt(v.slice(1), 16)]));
-    k = paintIcon(name, iconK); iconCache.set(name, k);
-  }
-  if (k) {
-    if (o.alpha != null) { c.save(); c.globalAlpha = o.alpha; c.drawImage(k, x - 1, y - 1); c.restore(); }
-    else c.drawImage(k, x - 1, y - 1);
-    return;
-  }
-  rect(c, x + 2, y + 2, 12, 12, PAL.ink3); text(c, String(name)[0].toUpperCase(), x + 8, y + 4, { align: 'c', color: PAL.butter1 });
+  rect(c, x, y, w, h, PAL.kontur);
+  rect(c, x, y + 1, w, h - 2, PAL.tra2);
+  rect(c, x, y + 1, w, 1, PAL.tra1); rect(c, x, y + h - 3, w, 2, PAL.tra3);
+  for (let i = 18; i < w - 4; i += 36) { rect(c, x + i, y + 2, 1, h - 5, PAL.tra3); }
+  for (let i = 6; i < w; i += 36) { px(c, x + i, y + 3, PAL.sten1); px(c, x + i, y + h - 5, PAL.sten1); }
 }
-export const ICONS = ICON_ART;
+// rubrikband som ett rött bokmärke med text (modaler)
+export function ribbon(c, cx, y, label) {
+  const tw = textW(label) + 16, x = Math.round(cx - tw / 2);
+  rect(c, x - 3, y + 3, 4, 9, PAL.rod3); rect(c, x + tw - 1, y + 3, 4, 9, PAL.rod3);
+  px(c, x - 3, y + 3, PAL.kontur); px(c, x + tw + 2, y + 3, PAL.kontur);
+  rect(c, x, y, tw, 13, PAL.kontur); rect(c, x + 1, y + 1, tw - 2, 11, PAL.rod1);
+  rect(c, x + 1, y + 1, tw - 2, 1, PAL.rod0); rect(c, x + 1, y + 10, tw - 2, 2, PAL.rod2);
+  text(c, label, cx, y + 2, { align: 'c', color: PAL.vit });
+}
+// framstegsmätare: ram, fyllnad i en ramp, ljus överkant
+export function meter(c, x, y, w, h, f, col = 'gul') {
+  const R = { gul: [PAL.gul0, PAL.gul1, PAL.gul2], gras: [PAL.gras0, PAL.gras1, PAL.gras3], rod: [PAL.rod0, PAL.rod1, PAL.rod2], kri: [PAL.kri0, PAL.kri1, PAL.kri2], vat: [PAL.vat0, PAL.vat1, PAL.vat3] }[col] || [PAL.gul0, PAL.gul1, PAL.gul2];
+  x = Math.round(x); y = Math.round(y);
+  rect(c, x, y, w, h, PAL.kontur); rect(c, x + 1, y + 1, w - 2, h - 2, PAL.tra4);
+  const fw = Math.round((w - 2) * Math.max(0, Math.min(1, f)));
+  if (fw > 0) { rect(c, x + 1, y + 1, fw, h - 2, R[1]); rect(c, x + 1, y + 1, fw, 1, R[0]); if (h > 4) rect(c, x + 1, y + h - 2, fw, 1, R[2]); }
+}
 
-export { textW };
+export { text, textW };

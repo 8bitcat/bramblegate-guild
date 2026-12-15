@@ -36,7 +36,7 @@ function uuid() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 const tidszon = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || new Date().getTimezoneOffset(); } catch { return new Date().getTimezoneOffset(); } };
-const sprakNu = () => { try { return String(navigator.language || 'en').toLowerCase().startsWith('sv') ? 'sv' : 'en'; } catch { return 'en'; } };
+const sprakNu = () => { try { return String(navigator.language || 'en').toLowerCase().slice(0, 2); } catch { return 'en'; } };
 const idagLokalt = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const siffror = (v) => String(v ?? '').replace(/\D/g, '');
 
@@ -152,6 +152,19 @@ export const vanner = {
       if (v0 && v0.dag <= v.dag) ta('vantar');
       return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'dag') };
     } catch { return { ok: false, fel: 'nat' }; }
+  },
+
+  // låna ut en hjälte till kompisarna ({ namn, klass, niva } eller null)
+  async lana(hjalte) {
+    try { const j = await anrop('POST', '/lana', { id: this.id(), hjalte: hjalte || null }); return j && j.ok ? { ok: true } : { ok: false }; } catch { return { ok: false }; }
+  },
+  // kompisens hjälte kom hem med min grupp: tack till långivaren (servern ger guldet och skickar en notis)
+  async tack(t) {
+    try { const j = await anrop('POST', '/tack', { id: this.id(), kod: siffror(t?.kod), guld: Math.max(0, Math.min(500, Math.round(+t?.guld || 0))), klass: String(t?.klass || ''), namn: String(t?.namn || '').slice(0, 16) }); return j && j.ok ? { ok: true } : { ok: false }; } catch { return { ok: false }; }
+  },
+  // tackguld som väntar på mig (kompisar har lånat min hjälte) → { guld, fran:[{namn, klass, guld}] }
+  async hamtaTack() {
+    try { const j = await anrop('POST', '/tack/hamta', { id: this.id() }); return j && typeof j.guld === 'number' ? j : null; } catch { return null; }
   },
 
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },

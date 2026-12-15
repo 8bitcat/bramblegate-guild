@@ -1,14 +1,14 @@
-// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/sh_kedja.sh).
+// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/bg_kedja.sh).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
-const KEY = 'sudsbury.ljud';
+const KEY = 'bramblegate.ljud';
 const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
 export const soundOn = () => S.sfx, musicOn = () => S.music;
 
 let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'fel', 'plocka', 'soppase', 'plask', 'ratt', 'skrubb', 'svamp', 'damma', 'lodder', 'glans', 'laga', 'stil', 'steg', 'rum_klart', 'dorr', 'mjau', 'verktyg', 'mynt', 'kop', 'gava', 'streak'];
-const MUSIC = ['stada', 'huset'];
+const SFX = ['tap', 'note_tear', 'door', 'coins', 'chest', 'depart', 'return', 'levelup', 'equip', 'fail', 'success', 'unlock', 'buy', 'gift', 'board_new', 'quill', 'heal', 'bark_knight', 'bark_witch', 'bark_thief', 'bark_archer', 'bark_priest', 'bark_smith'];
+const MUSIC = ['hall', 'vale', 'mistwood', 'saltcoast', 'ashpeaks'];
 
 function ctxOk() {
   if (!ac) {
@@ -38,13 +38,14 @@ export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`
 
 // reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
 const SYN = {
-  klick: ['square', [1100], 0.025, 0.04], oppna: ['triangle', [392, 523], 0.05, 0.07], stang: ['triangle', [523, 392], 0.05, 0.07], fel: ['square', [150, 120], 0.08, 0.06],
-  plocka: ['triangle', [660, 880], 0.03, 0.06], soppase: ['sawtooth', [180, 0, 140], 0.04, 0.05], plask: ['sine', [600, 900, 500], 0.04, 0.07], ratt: ['triangle', [784, 1047], 0.05, 0.08],
-  skrubb: ['sawtooth', [2600, 0, 2300], 0.015, 0.012], svamp: ['sine', [700, 900], 0.03, 0.03], damma: ['sawtooth', [3200, 0, 3400], 0.012, 0.01], lodder: ['sine', [400, 600, 800, 1000, 1200], 0.04, 0.07],
-  glans: ['sine', [1568, 2093, 2637, 3136], 0.06, 0.08], laga: ['triangle', [523, 784], 0.06, 0.09], stil: ['sine', [880, 1319], 0.05, 0.08], steg: ['triangle', [523, 659, 784], 0.07, 0.09],
-  rum_klart: ['triangle', [523, 659, 784, 1047, 1319, 1568], 0.1, 0.12], dorr: ['square', [220, 330, 440], 0.06, 0.06], mjau: ['sine', [700, 900, 600], 0.07, 0.07], verktyg: ['triangle', [988], 0.03, 0.06],
-  mynt: ['square', [1568, 2093], 0.04, 0.06], kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], streak: ['sawtooth', [330, 440, 660], 0.09, 0.06],
+  tap: ['square', [900], 0.025, 0.035], oppna: ['triangle', [392, 523], 0.05, 0.06], stang: ['triangle', [523, 392], 0.05, 0.06], fel: ['square', [150, 120], 0.08, 0.05],
+  note_tear: ['sawtooth', [1800, 0, 1200], 0.03, 0.03], door: ['square', [110, 90, 130], 0.08, 0.05], coins: ['square', [1568, 2093, 1760], 0.04, 0.05], chest: ['triangle', [392, 523, 784, 1047], 0.07, 0.09],
+  depart: ['triangle', [330, 440, 554, 659], 0.07, 0.08], return: ['triangle', [523, 659, 784, 1047], 0.08, 0.09], levelup: ['sine', [784, 988, 1175, 1568], 0.08, 0.1], equip: ['square', [660, 440], 0.04, 0.05],
+  fail: ['triangle', [392, 349, 311, 262], 0.12, 0.07], success: ['triangle', [523, 659, 784, 1047, 1319], 0.09, 0.1], unlock: ['sine', [523, 784, 1047, 1568, 2093], 0.1, 0.1], buy: ['triangle', [1047, 1319, 1568], 0.08, 0.09],
+  gift: ['triangle', [523, 784, 1047, 1568], 0.08, 0.1], board_new: ['square', [220, 0, 220], 0.03, 0.05], quill: ['sawtooth', [3000, 0, 2600], 0.015, 0.012], heal: ['sine', [440, 660, 880], 0.07, 0.07],
+  bark_knight: ['square', [180, 150], 0.08, 0.05], bark_witch: ['sine', [500, 400, 300], 0.1, 0.05], bark_thief: ['square', [600, 700, 600], 0.05, 0.04], bark_archer: ['sine', [1200, 1600], 0.07, 0.05], bark_priest: ['sine', [330, 392], 0.15, 0.05], bark_smith: ['square', [140, 0, 140], 0.06, 0.06],
 };
+SYN.klick = SYN.tap;
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;
   const [type, freqs, len, gain] = d;
