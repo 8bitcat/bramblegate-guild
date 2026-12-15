@@ -1,7 +1,7 @@
 // Sparläget (bramblegate.save) och köpen (bramblegate.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor spelets regler: hjältarna, uppdragstavlan, grupperna på riktiga timers, chansen, bytet och berättelsen,
 // rykte och områden, uppgraderingar, rekryter, marknaden, veckouppdraget, sviten och dagens gåva.
-import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEMS, ITEM, STORIES, NAMES, STARTERS, GIFTS, UPGRADES, NICK_A, NICK_B } from './data.js';
+import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEMS, ITEM, STORIES, NAMES, STARTERS, GIFTS, UPGRADES, NICK_A, NICK_B, FROST, CURIOS, CURIO_REWARD, BANNERS, PETS, DAILY, DAILY_GOLD, DAILY_BONUS, FEST } from './data.js';
 
 const KEY = 'bramblegate.save', KOP_KEY = 'bramblegate.kop';
 const MIN = 60e3, H = 60 * MIN, DAY = 24 * H;
@@ -10,8 +10,10 @@ const fresh = () => ({
   parties: [], log: [], trophies: [], up: { board: 0, stable: 0, yard: 0, infirmary: 0, barracks: 0 },
   recruits: { day: '', list: [] }, market: { day: '', list: [] }, chain: { week: '', part: 0 },
   gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0, lastSeen: 0,
-  nick: '', seen: {}, offer: 0, offers: {}, hardWin: false, stats: { quests: 0, great: 0, fails: 0, today: { d: '', n: 0 } },
+  nick: '', seen: {}, offer: 0, offers: {}, hardWin: false, stats: { quests: 0, great: 0, fails: 0, frost: 0, dailyAll: 0, today: { d: '', n: 0 } },
   guests: { day: '', used: [] }, lend: 0, t0: Date.now(), qn: 0, regSeen: 1,
+  // 1.1
+  curios: {}, cos: { banner: 'teal', pet: '' }, daily: { day: '', list: [], prog: {}, done: [], bonus: false }, fest: { n: 0, day: '', gift: '' }, ach: [], news: '',
 });
 function read() {
   try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.up = { ...fresh().up, ...s.up }; s.stats = { ...fresh().stats, ...s.stats }; return s; }
@@ -47,8 +49,11 @@ export const PRODUCTS = {
   bord3: { once: true, usd: '$4.99', icon: 'friends' },
   startgille: { once: true, usd: '$1.99', icon: 'bow' },
   hastar: { once: false, usd: '$0.99', icon: 'horse' },
+  // 1.1 (nya köp för utbyggnaden; de gamla har samma pris som förut)
+  frostkarta: { once: true, usd: '$4.99', icon: 'snow', nytt: true },
+  lyktpaket: { once: true, usd: '$1.99', icon: 'lantern', nytt: true },
 };
-export const ORDER = ['guldnyckel', 'bord3', 'askkarta', 'startgille', 'hastar'];
+export const ORDER = ['guldnyckel', 'frostkarta', 'bord3', 'askkarta', 'lyktpaket', 'startgille', 'hastar'];
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
@@ -61,7 +66,9 @@ export function grantProduct(k) {
   if (p.once) kop.own[k] = true;
   if (k === 'hastar') { S.horses++; if (partiesOut().length) useHorse(); }
   if (k === 'startgille') { S.gold += 500; addHero('archer', 2); }
-  if (k === 'askkarta' && !S.heroes.some((h) => h.cls === 'smith')) addHero('smith', Math.max(3, avgLevel()));
+  if (k === 'askkarta' && !S.heroes.some((h) => h.cls === 'smith')) addHero('smith', Math.max(3, avgLevel()), S.heroes.some((h) => h.name === 'Brannoc') ? undefined : 'Brannoc');
+  if (k === 'frostkarta' && !S.heroes.some((h) => h.cls === 'skald')) addHero('skald', Math.max(5, avgLevel()), S.heroes.some((h) => h.name === 'Sigrun') ? undefined : 'Sigrun');
+  if (k === 'lyktpaket') { S.gold += 300; S.cos.banner = 'star'; S.cos.pet = 'owl'; }
   if (k === 'guldnyckel') S.gold += 0;
   persist(); persistKop();
   return true;
@@ -70,7 +77,7 @@ export function grantProduct(k) {
 export const offerLeft = () => (S.offer ? Math.max(0, S.offer + 72 * H - now()) : 0);
 
 // ---------- rykte och områden ----------
-export const regionOpen = (r) => r === 0 || goldKey() || (r === 3 && owns('askkarta')) || S.rep >= REGIONS[r].rep;
+export const regionOpen = (r) => r === 0 || goldKey() || (r === 3 && owns('askkarta')) || (r === FROST && owns('frostkarta')) || S.rep >= REGIONS[r].rep;
 export const openRegions = () => REGIONS.map((_, i) => i).filter(regionOpen);
 export const topRegion = () => Math.max(...openRegions());
 export const classOpen = (cls) => regionOpen(CLASSES[cls].reg);
@@ -117,7 +124,7 @@ export function equip(h, itemId) {
   const i = S.inv.indexOf(itemId); if (i < 0) return false;
   S.inv.splice(i, 1);
   if (h.gear[it.s]) S.inv.push(h.gear[it.s]);
-  h.gear[it.s] = itemId; persist(); return true;
+  h.gear[it.s] = itemId; bumpDaily('equip1'); persist(); return true;
 }
 export function unequip(h, slot) { if (!h.gear[slot]) return; S.inv.push(h.gear[slot]); h.gear[slot] = ''; persist(); }
 export const healCost = (h) => 8 + h.lvl * 6;
@@ -150,7 +157,7 @@ function makeQuest(seed, r, d, qi, extra = {}) {
 }
 function randomQuest(seed) {
   const rr = rng(seed), open = openRegions(), top = Math.max(...open);
-  const r = open.length === 1 ? 0 : rr() < 0.5 ? top : pick(rr, open);
+  const r = open.length === 1 ? 0 : rr() < (S.rep >= REGIONS[top].rep ? 0.5 : 0.3) ? top : pick(rr, open);   // köpt område: färre svåra lappar
   const d = Math.min(5, 1 + Math.floor(rr() * rr() * 5.2));
   // samma uppdrag står inte två gånger på tavlan (eller ute samtidigt)
   const taken = new Set([...(S.board.notes || []), ...S.parties.map((p) => p.q)].map((q) => q.qi));
@@ -220,7 +227,8 @@ export function send(q, ids, guest) {
   const t0 = now(), t1 = t0 + travelMin(q) * MIN;
   const p = { id: `${t0}`, q, heroes: ids.slice(0, 3), guest: guest || null, t0, t1, res, seed: Math.floor(roll * 1e6) };
   S.parties.push(p);
-  if (q.chain) { /* veckouppdraget ligger inte på tavlan */ }
+  bumpDaily('send3');
+  if (q.chain || q.fest) { /* veckouppdraget och festlappen ligger inte på tavlan */ }
   else { const i = S.board.notes.findIndex((n) => n.id === q.id); if (i >= 0) { S.board.notes.splice(i, 1); S.board.refill.push(now() + 15 * MIN); } }
   if (guest) { if (S.guests.day !== today()) S.guests = { day: today(), used: [] }; S.guests.used.push(guest.kod); }
   persist();
@@ -259,11 +267,26 @@ export function collect(p) {
   // veckouppdraget
   let chainDone = false;
   if (q.chain && ok && S.chain.part === q.chain.p) { S.chain.part++; if (S.chain.part >= 3) { chainDone = true; const bonus = 400 * (1 + q.r); S.gold += bonus; gold += bonus; const top = ITEMS.filter((x) => x.t === q.r); const it = top[top.length - 1].id; S.inv.push(it); item = item || it; S.trophies.push('escort'); } }
+  // 1.1: kuriosa från uppdragets område, festlappen, Frostfjällen
+  let curio = null;
+  if (ok) {
+    const miss = CURIOS.filter((x) => x.r === q.r && !S.curios[x.id]);
+    const firstHere = !CURIOS.some((x) => x.r === q.r && S.curios[x.id]);
+    if (miss.length && r() < (firstHere ? 0.5 : 0.1 + q.d * 0.04 + (great ? 0.1 : 0))) { curio = pick(r, miss).id; S.curios[curio] = now(); }
+  }
+  const curiosDone = !!curio && CURIOS.every((x) => S.curios[x.id]);
+  if (curiosDone) { S.gold += CURIO_REWARD; gold += CURIO_REWARD; S.cos.pet = 'fox'; }
+  let fest = 0;
+  if (q.fest && ok && S.fest.day !== today()) { S.fest.n++; S.fest.day = today(); fest = S.fest.n; if (fest === FEST.notes) S.cos.banner = 'lantern'; }
+  if (ok && q.r === FROST) { S.stats.frost++; bumpDaily('frost1'); }
+  bumpDaily('chest2');
+  if (great) bumpDaily('great1');
+  if (ok && q.d >= 3) bumpDaily('hard1');
   // berättelsen
   const names = hs.map((h) => h.name).concat(p.guest ? [p.guest.namn] : []);
   while (names.length < 3) names.push(names[names.length - 1] || '?');
   const list = STORIES[p.res], si = Math.floor(r() * list.length);
-  const entry = { t: now(), qi: q.qi, chain: q.chain || null, r: q.r, d: q.d, res: p.res, si, names, gold, rep, item, potion, trophy, ups, chainDone, heroes: p.heroes.slice(), guest: p.guest };
+  const entry = { t: now(), qi: q.qi, chain: q.chain || null, fest: q.fest ? 1 : 0, r: q.r, d: q.d, res: p.res, si, names, gold, rep, item, potion, trophy, ups, chainDone, curio, curiosDone, festN: fest, heroes: p.heroes.slice(), guest: p.guest };
   S.log.unshift(entry); if (S.log.length > 60) S.log.pop();
   S.stats.quests++; if (great) S.stats.great++; if (!ok) S.stats.fails++;
   if (S.stats.today.d !== today()) S.stats.today = { d: today(), n: 0 };
@@ -299,7 +322,7 @@ export function market() {
   if (S.market.day !== t) { const r = rng(dayNum(t) * 53 + 1), top = topRegion(); const pool = ITEMS.filter((x) => x.t <= top && x.t >= top - 1); S.market = { day: t, list: [pick(r, pool.filter((x) => x.s === 'w')).id, pick(r, pool.filter((x) => x.s === 'a')).id, pick(r, pool.filter((x) => x.s === 't')).id] }; persist(); }
   return S.market.list;
 }
-export function buyItem(id) { const i = S.market.list.indexOf(id); if (i < 0 || S.gold < itemPrice(id)) return false; S.gold -= itemPrice(id); S.market.list.splice(i, 1); S.inv.push(id); persist(); return true; }
+export function buyItem(id) { const i = S.market.list.indexOf(id); if (i < 0 || S.gold < itemPrice(id)) return false; S.gold -= itemPrice(id); S.market.list.splice(i, 1); S.inv.push(id); bumpDaily('market1'); persist(); return true; }
 export const sellPrice = (id) => Math.round(itemPrice(id) * 0.3);
 export function sellItem(id) { const i = S.inv.indexOf(id); if (i < 0) return false; S.inv.splice(i, 1); S.gold += sellPrice(id); persist(); return true; }
 
@@ -343,3 +366,82 @@ export function takeGift() {
 export function nick() { if (!S.nick) rollNick(); return S.nick; }
 export function rollNick() { S.nick = NICK_A[Math.floor(Math.random() * NICK_A.length)] + ' ' + NICK_B[Math.floor(Math.random() * NICK_B.length)]; persist(); return S.nick; }
 export const DAYMS = DAY;
+
+// ======================================================================= 1.1
+// meddelanden till spelaren som state.js inte kan visa själv (main.js tömmer listan och visar dem som rutor/toast)
+export const pending = [];
+
+// ---------- dagens uppgifter: tre om dagen ur DAILY ----------
+export function dailyList() {
+  const t = today(), d = S.daily;
+  if (d.day !== t) {
+    const r = rng(dayNum(t) * 71 + 5), pool = Object.keys(DAILY).filter((k) => !DAILY[k].frost || regionOpen(FROST));
+    const list = [];
+    while (list.length < 3 && pool.length) list.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+    S.daily = { day: t, list, prog: {}, done: [], bonus: false }; persist();
+  }
+  return S.daily.list;
+}
+export function bumpDaily(k, n = 1) {
+  dailyList();
+  const d = S.daily;
+  if (!d.list.includes(k) || d.done.includes(k)) return;
+  d.prog[k] = (d.prog[k] || 0) + n;
+  if (d.prog[k] >= DAILY[k].n) {
+    d.done.push(k); S.gold += DAILY_GOLD;
+    pending.push({ t: 'daily', k, gold: DAILY_GOLD });
+    if (d.done.length >= d.list.length && !d.bonus) { d.bonus = true; S.gold += DAILY_BONUS; S.potions++; S.stats.dailyAll = (S.stats.dailyAll | 0) + 1; pending.push({ t: 'dailyAll', gold: DAILY_BONUS }); }
+  }
+  persist();
+}
+export const dailyLeft = () => { dailyList(); return S.daily.list.length - S.daily.done.length; };
+
+// ---------- Frostlyktefesten (datumen kan bytas från servern: setFestDates) ----------
+let festD = { start: FEST.start, end: FEST.end };
+export function setFestDates(o) { if (o && /^\d{4}-\d\d-\d\d$/.test(o.start || '') && /^\d{4}-\d\d-\d\d$/.test(o.end || '')) festD = { start: o.start, end: o.end }; }
+export const festDates = () => festD;
+export const festActive = () => { const t = today(); return t >= festD.start && t <= festD.end; };
+export const festDaysLeft = () => Math.max(0, dayNum(festD.end) - dayNum(today()) + 1);
+// en festlapp om dagen, från det högsta öppna området
+export function festNote() {
+  if (!festActive() || S.fest.day === today() || S.stats.quests < 1) return null;
+  if (S.parties.some((p) => p.q.fest)) return null;
+  const r = topRegion(), d = Math.min(3, 1 + Math.floor(S.stats.quests / 15));
+  const pool = QUESTS.map((q, i) => [q, i]).filter(([q]) => q[3] === r);
+  const qi = pool[dayNum(today()) % pool.length][1];
+  const q = makeQuest(dayNum(today()) * 13 + 777, r, d, qi, { min: 15, fest: 1 });
+  q.gold = Math.round(q.gold * 1.5); q.rep += 1; q.need = [];
+  return q;
+}
+export const festGiftReady = () => festActive() && S.fest.gift !== today();
+export function takeFestGift() {
+  if (!festGiftReady()) return null;
+  const gold = Math.round(FEST.gift * (1 + topRegion() * 0.5));
+  S.gold += gold; S.potions++; S.fest.gift = today(); persist();
+  return { gold, potion: 1 };
+}
+
+// ---------- utseende: fanor och husdjur ----------
+function howOk(how) {
+  switch (how) {
+    case 'start': return true;
+    case 'great10': return S.stats.great >= 10;
+    case 'frost': return regionOpen(FROST);
+    case 'festival': return S.fest.n >= FEST.notes;
+    case 'lyktpaket': return owns('lyktpaket');
+    case 'guldnyckel': return goldKey();
+    case 'quests25': return S.stats.quests >= 25;
+    case 'days7': return S.days.length >= 7;
+    case 'frost10': return (S.stats.frost | 0) >= 10;
+    case 'curios': return CURIOS.every((x) => S.curios[x.id]);
+    default: return false;
+  }
+}
+export const bannerOwned = (id) => howOk(BANNERS.find((b) => b.id === id)?.how);
+export const petOwned = (id) => howOk(PETS.find((b) => b.id === id)?.how);
+export const banner = () => (bannerOwned(S.cos.banner) ? S.cos.banner : 'teal');
+export const pet = () => (S.cos.pet && petOwned(S.cos.pet) ? S.cos.pet : '');
+export function setBanner(id) { if (!bannerOwned(id)) return false; S.cos.banner = id; persist(); return true; }
+export function setPet(id) { if (id && !petOwned(id)) return false; S.cos.pet = id || ''; persist(); return true; }
+export const cosCount = () => BANNERS.filter((b) => bannerOwned(b.id)).length + PETS.filter((p) => petOwned(p.id)).length;
+export const curioCount = () => CURIOS.filter((x) => S.curios[x.id]).length;

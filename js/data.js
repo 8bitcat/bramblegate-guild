@@ -10,8 +10,10 @@ export const CLASSES = {
   archer: { name: ['Archer', 'Bågskytt'], base: 6, reg: 1, kinds: ['hunt', 'beast'], trait: ['Never misses, often whistles.', 'Missar aldrig, visslar ofta.'] },
   priest: { name: ['Tide Priest', 'Tidvattenspräst'], base: 6, reg: 2, kinds: ['sea', 'ghost', 'escort'], trait: ['Calms storms and grumpy sailors.', 'Lugnar stormar och sura sjömän.'] },
   smith: { name: ['Ember Smith', 'Glödsmed'], base: 8, reg: 3, kinds: ['fire', 'beast'], trait: ['Hits hard, hums softly.', 'Slår hårt, nynnar mjukt.'] },
+  // 1.1 Frostfjällen
+  skald: { name: ['Rune Skald', 'Runskald'], base: 9, reg: 4, kinds: ['ghost', 'escort', 'hunt'], trait: ['Sings to wolves. The wolves sing back.', 'Sjunger för vargar. Vargarna sjunger tillbaka.'] },
 };
-export const CLS_ORDER = ['knight', 'witch', 'thief', 'archer', 'priest', 'smith'];
+export const CLS_ORDER = ['knight', 'witch', 'thief', 'archer', 'priest', 'smith', 'skald'];
 
 // ---------- områden (öppnas av gillets rykte) ----------
 export const REGIONS = [
@@ -19,13 +21,17 @@ export const REGIONS = [
   { id: 'mist', name: ['Mistwood', 'Dimskogen'], rep: 20, music: 'mistwood' },
   { id: 'salt', name: ['Saltcoast', 'Saltkusten'], rep: 80, music: 'saltcoast' },
   { id: 'ash', name: ['Ashpeaks', 'Askbergen'], rep: 220, music: 'ashpeaks' },
+  // 1.1: den nya världen bortom norra passet (egen kartsida)
+  { id: 'frost', name: ['Frostfell', 'Frostfjällen'], rep: 400, music: 'frostfell' },
 ];
+export const FROST = 4;
 
 // ---------- uppdrag per område: [titel, typ, uppdragsgivare] ----------
 export const CLIENTS = {
   farmer: ['a farmer', 'en bonde'], miller: ['the miller', 'mjölnaren'], baker: ['the baker', 'bagaren'], priest: ['a priest', 'en präst'],
   sailor: ['a sailor', 'en sjöman'], mayor: ['the mayor', 'borgmästaren'], granny: ['a grandmother', 'en farmor'], kid: ['a brave child', 'ett modigt barn'],
   keeper: ['the lighthouse keeper', 'fyrvaktaren'], fisher: ['a fisher', 'en fiskare'], miner: ['a miner', 'en gruvarbetare'], hermit: ['a hermit', 'en eremit'],
+  trapper: ['a trapper', 'en pälsjägare'], jarl: ['the jarl', 'jarlen'], innkeep: ['the innkeeper', 'värdshusvärden'],
 };
 export const QUESTS = [
   // Bramble Vale
@@ -70,6 +76,19 @@ export const QUESTS = [
   [['Fire Birds', 'Eldfåglar'], 'hunt', 'hermit', 3],
   [['The Smoking Peak', 'Det rykande berget'], 'fire', 'priest', 3],
   [['Echoes in the Caldera', 'Ekon i kratern'], 'ghost', 'miner', 3],
+  // Frostfell (1.1)
+  [['The Yeti’s Sock', 'Jetins strumpa'], 'fetch', 'trapper', 4],
+  [['Wolves on the Ice', 'Vargar på isen'], 'beast', 'trapper', 4],
+  [['A Ghost in the Sauna', 'Ett spöke i bastun'], 'ghost', 'innkeep', 4],
+  [['Escort the Sled Post', 'Följ slädposten'], 'escort', 'jarl', 4],
+  [['The Frozen Bell Tower', 'Det frusna klocktornet'], 'ghost', 'priest', 4],
+  [['Snow Owls Stole the Mail', 'Snöugglorna stal posten'], 'hunt', 'kid', 4],
+  [['Thaw the Village Well', 'Tina byns brunn'], 'fire', 'granny', 4],
+  [['The Jarl’s Lost Crown', 'Jarlens förlorade krona'], 'sneak', 'jarl', 4],
+  [['Frost Wyrm Hatchling', 'Frostdrakungen'], 'beast', 'hermit', 4],
+  [['Lanterns on the Glacier', 'Lyktor på glaciären'], 'escort', 'innkeep', 4],
+  [['The Snowman Rebellion', 'Snögubbarnas uppror'], 'beast', 'kid', 4],
+  [['Under the Ice Lake', 'Under issjön'], 'sea', 'fisher', 4],
 ];
 
 // veckouppdraget: en berättelse i tre delar, en per vecka (turvis)
@@ -78,6 +97,9 @@ export const CHAINS = [
   { name: ['The Mayor’s Missing Hat', 'Borgmästarens försvunna hatt'], kind: 'sneak', parts: [['A hat-shaped clue', 'En hattformad ledtråd'], ['The crow’s nest', 'Kråkboet'], ['Return the hat in style', 'Lämna tillbaka hatten med stil']] },
   { name: ['The Midnight Bell', 'Midnattsklockan'], kind: 'ghost', parts: [['Who rings at midnight?', 'Vem ringer vid midnatt?'], ['The bell ringer’s diary', 'Klockringarens dagbok'], ['A song to rest the ghost', 'En sång som söver spöket']] },
   { name: ['The Great Cheese Wheel', 'Det stora osthjulet'], kind: 'escort', parts: [['Load the cart', 'Lasta vagnen'], ['Down the hill (carefully)', 'Nerför backen (försiktigt)'], ['The Cheese Fair', 'Ostmarknaden']] },
+  // 1.1
+  { name: ['The Lantern Choir', 'Lyktkören'], kind: 'escort', parts: [['Find the lost singers', 'Hitta de försvunna sångarna'], ['Rehearsal in the snow', 'Repetition i snön'], ['The midnight concert', 'Midnattskonserten']] },
+  { name: ['The Ice Dragon’s Cold', 'Isdrakens förkylning'], kind: 'fetch', parts: [['A sneeze in the mountains', 'En nysning i fjällen'], ['Honey, lemon and courage', 'Honung, citron och mod'], ['A warm scarf for a dragon', 'En varm halsduk åt en drake']] },
 ];
 
 // ---------- utrustning: plats w (vapen), a (rustning), t (amulett). tier = område ----------
@@ -98,6 +120,10 @@ export const ITEMS = [
   { id: 'w3a', s: 'w', t: 3, p: 14, n: ['Ember Hammer', 'Glödhammare'] }, { id: 'w3b', s: 'w', t: 3, p: 17, n: ['Obsidian Axe', 'Obsidianyxa'] }, { id: 'w3c', s: 'w', t: 3, p: 20, n: ['Dragonbone Bow', 'Drakbensbåge'] },
   { id: 'a3a', s: 'a', t: 3, p: 14, n: ['Ash Mantle', 'Askmantel'] }, { id: 'a3b', s: 'a', t: 3, p: 17, n: ['Magma Mail', 'Magmabrynja'] }, { id: 'a3c', s: 'a', t: 3, p: 20, n: ['Dragon Scale', 'Drakfjäll'] },
   { id: 't3a', s: 't', t: 3, p: 14, n: ['Warm Stone', 'Varm sten'] }, { id: 't3b', s: 't', t: 3, p: 17, n: ['Phoenix Feather', 'Fenixfjäder'] }, { id: 't3c', s: 't', t: 3, p: 20, n: ['Heart of the Peak', 'Bergets hjärta'] },
+  // tier 4 (Frostfjällen, 1.1)
+  { id: 'w4a', s: 'w', t: 4, p: 21, n: ['Icicle Spear', 'Istappsspjut'] }, { id: 'w4b', s: 'w', t: 4, p: 24, n: ['Rune Harp', 'Runharpa'] }, { id: 'w4c', s: 'w', t: 4, p: 28, n: ['Frostbrand', 'Frostbrand'] },
+  { id: 'a4a', s: 'a', t: 4, p: 21, n: ['Fur Cloak', 'Pälsmantel'] }, { id: 'a4b', s: 'a', t: 4, p: 24, n: ['Snow Plate', 'Snöpansar'] }, { id: 'a4c', s: 'a', t: 4, p: 28, n: ['Aurora Mail', 'Norrskensbrynja'] },
+  { id: 't4a', s: 't', t: 4, p: 21, n: ['Lantern Charm', 'Lykteberlock'] }, { id: 't4b', s: 't', t: 4, p: 24, n: ['Snowflake Brooch', 'Snöflingebrosch'] }, { id: 't4c', s: 't', t: 4, p: 28, n: ['Star of the North', 'Nordstjärnan'] },
 ];
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 export const SLOTS = { w: ['Weapon', 'Vapen'], a: ['Armour', 'Rustning'], t: ['Charm', 'Amulett'] };
@@ -141,6 +167,7 @@ export const BARKS = {
   archer: [['Bullseye. Twice.', 'Mitt i prick. Två gånger.'], ['The birds send their regards.', 'Fåglarna hälsar.']],
   priest: [['The sea was calm. Mostly thanks to me.', 'Havet var lugnt. Mest tack vare mig.'], ['Peace and salted fish to all.', 'Frid och saltfisk åt alla.']],
   smith: [['Hmm. Needs more hammering.', 'Hmm. Behöver mer hamrande.'], ['Warm in here. Good.', 'Varmt här inne. Bra.']],
+  skald: [['A song for every snowflake!', 'En sång för varje snöflinga!'], ['My beard froze. Worth it.', 'Skägget frös. Det var värt det.']],
 };
 
 export const NAMES = ['Bramwell', 'Mopsy', 'Nettle', 'Wick', 'Tansy', 'Rook', 'Fennel', 'Hob', 'Marrow', 'Juniper', 'Clover', 'Bracken', 'Thistle', 'Wren', 'Pim', 'Orla', 'Tobin', 'Sorrel', 'Quill', 'Dunstan', 'Elsa', 'Moss', 'Barley', 'Ivo', 'Petra', 'Fable', 'Gus', 'Nell', 'Otto', 'Saga', 'Rowan', 'Bea', 'Alder', 'Ida', 'Finch', 'Lark', 'Hazel', 'Brin', 'Kit', 'Mabel'];
@@ -165,3 +192,83 @@ export const UPGRADES = {
   barracks: { name: ['Bunk Beds', 'Våningssängar'], desc: ['Room for two more heroes.', 'Plats för två hjältar till.'], cost: [200, 900, 2800], icon: 'bed' },
 };
 export const UP_ORDER = ['board', 'stable', 'yard', 'barracks', 'infirmary'];
+
+// ======================================================================= 1.1: Frostfjällen
+// ---------- kuriosahyllan: två saker per område, hittas på uppdrag. Hela hyllan ger snöräven och guld ----------
+export const CURIOS = [
+  { id: 'acorn', r: 0, n: ['Golden Acorn', 'Guldekollon'] }, { id: 'bell', r: 0, n: ['Brass Bell', 'Mässingsklockan'] },
+  { id: 'whistle', r: 1, n: ['Owl Whistle', 'Ugglepipan'] }, { id: 'glowcap', r: 1, n: ['Glowcap Lamp', 'Lyssvamplyktan'] },
+  { id: 'bottle', r: 2, n: ['Message in a Bottle', 'Flaskpost'] }, { id: 'pearl', r: 2, n: ['Black Pearl', 'Svarta pärlan'] },
+  { id: 'egg', r: 3, n: ['Cooled Dragon Egg', 'Svalnat drakägg'] }, { id: 'jar', r: 3, n: ['Ember in a Jar', 'Glöd i en burk'] },
+  { id: 'globe', r: 4, n: ['Snow Globe', 'Snöglob'] }, { id: 'horn', r: 4, n: ['Frost Horn', 'Frosthornet'] },
+];
+export const CURIO_REWARD = 1500;
+
+// ---------- utseende i salen: fanan över spisen och ett husdjur vid elden ----------
+// how = vad som låser upp den (kollas i state.js cosOwned)
+export const BANNERS = [
+  { id: 'teal', n: ['Guild Teal', 'Gillets krickblå'], how: 'start' },
+  { id: 'crimson', n: ['Crimson Bramble', 'Röda björnbäret'], how: 'great10' },
+  { id: 'frost', n: ['Frost Rune', 'Frostrunan'], how: 'frost' },
+  { id: 'lantern', n: ['Festival Lantern', 'Festlyktan'], how: 'festival' },
+  { id: 'star', n: ['Starry Night', 'Stjärnnatten'], how: 'lyktpaket' },
+  { id: 'gold', n: ['Golden Shield', 'Guldskölden'], how: 'guldnyckel' },
+];
+export const PETS = [
+  { id: 'cat', n: ['Guild Cat', 'Gilleskatten'], how: 'quests25' },
+  { id: 'hedgehog', n: ['Hedgehog', 'Igelkotten'], how: 'days7' },
+  { id: 'pup', n: ['Snow Pup', 'Snövalpen'], how: 'frost10' },
+  { id: 'fox', n: ['Snow Fox', 'Snöräven'], how: 'curios' },
+  { id: 'owl', n: ['Snow Owl', 'Snöugglan'], how: 'lyktpaket' },
+];
+export const HOW = {
+  start: ['From the start', 'Från början'],
+  great10: ['Win 10 great successes', 'Få 10 storartade lyckanden'],
+  frost: ['Open Frostfell', 'Öppna Frostfjällen'],
+  festival: ['Finish 5 festival notes', 'Klara 5 festlappar'],
+  lyktpaket: ['In the Lantern Pack', 'I Lyktpaketet'],
+  guldnyckel: ['With the Guild Golden Key', 'Med gillets guldnyckel'],
+  quests25: ['Finish 25 quests', 'Klara 25 uppdrag'],
+  days7: ['Play on 7 different days', 'Spela 7 olika dagar'],
+  frost10: ['10 quests in Frostfell', '10 uppdrag i Frostfjällen'],
+  curios: ['Fill the Curio Shelf', 'Fyll kuriosahyllan'],
+};
+
+// ---------- dagens uppgifter: tre om dagen, 60 guld var och en dryck + 100 guld för alla tre ----------
+export const DAILY = {
+  send3: { n: 3, t: ['Send out 3 parties', 'Skicka ut 3 grupper'] },
+  chest2: { n: 2, t: ['Open 2 chests', 'Öppna 2 kistor'] },
+  great1: { n: 1, t: ['Win a great success', 'Få ett storartat lyckande'] },
+  hard1: { n: 1, t: ['Finish a 3-star quest', 'Klara ett 3-stjärnigt uppdrag'] },
+  market1: { n: 1, t: ['Buy something at the market', 'Köp något på marknaden'] },
+  equip1: { n: 1, t: ['Give a hero new gear', 'Ge en hjälte ny utrustning'] },
+  watch1: { n: 1, t: ['Watch a party on its quest', 'Titta på en grupp på uppdrag'] },
+  cheer5: { n: 5, t: ['Cheer for your heroes 5 times', 'Heja på hjältarna 5 gånger'] },
+  frost1: { n: 1, t: ['Finish a quest in Frostfell', 'Klara ett uppdrag i Frostfjällen'], frost: true },
+};
+export const DAILY_GOLD = 60, DAILY_BONUS = 100;
+
+// ---------- prestationer (samma id som i Game Center, bramblegate.ach.<id>) ----------
+export const ACHS = [
+  { id: 'first_quest', p: 10, n: ['First Chest', 'Första kistan'], d: ['Bring your first party home.', 'Ta hem din första grupp.'] },
+  { id: 'quests_25', p: 30, n: ['Busy Board', 'Full tavla'], d: ['Finish 25 quests.', 'Klara 25 uppdrag.'] },
+  { id: 'quests_100', p: 80, n: ['Guild of Legend', 'Ett legendariskt gille'], d: ['Finish 100 quests.', 'Klara 100 uppdrag.'] },
+  { id: 'great_10', p: 40, n: ['Storybook Heroes', 'Sagohjältar'], d: ['Win 10 great successes.', 'Få 10 storartade lyckanden.'] },
+  { id: 'mistwood', p: 20, n: ['Into the Mist', 'In i dimman'], d: ['Open Mistwood.', 'Öppna Dimskogen.'] },
+  { id: 'saltcoast', p: 30, n: ['Salt and Spray', 'Salt och skum'], d: ['Open Saltcoast.', 'Öppna Saltkusten.'] },
+  { id: 'ashpeaks', p: 50, n: ['Ember Road', 'Glödvägen'], d: ['Open Ashpeaks.', 'Öppna Askbergen.'] },
+  { id: 'frostfell', p: 60, n: ['Beyond the Frost', 'Bortom frosten'], d: ['Open Frostfell, the new world.', 'Öppna Frostfjällen, den nya världen.'] },
+  { id: 'frost_10', p: 80, n: ['Snow on the Boots', 'Snö på stövlarna'], d: ['Finish 10 quests in Frostfell.', 'Klara 10 uppdrag i Frostfjällen.'] },
+  { id: 'curios_all', p: 100, n: ['Curio Collector', 'Kuriosasamlaren'], d: ['Fill the whole Curio Shelf.', 'Fyll hela kuriosahyllan.'] },
+  { id: 'week_quest', p: 40, n: ['Three-Part Tale', 'En saga i tre delar'], d: ['Finish a week quest.', 'Klara ett veckouppdrag.'] },
+  { id: 'hero_lv10', p: 50, n: ['Seasoned', 'Erfaren'], d: ['Raise a hero to level 10.', 'Höj en hjälte till nivå 10.'] },
+  { id: 'full_guild', p: 40, n: ['Full House', 'Fullt hus'], d: ['Have 10 heroes in the guild.', 'Ha 10 hjältar i gillet.'] },
+  { id: 'streak_7', p: 50, n: ['Every Day a Quest', 'Ett uppdrag varje dag'], d: ['Send out a party 7 days in a row.', 'Skicka ut en grupp 7 dagar i rad.'] },
+  { id: 'festival', p: 60, n: ['Lantern Bearer', 'Lyktbärare'], d: ['Finish 5 festival notes during the Frost Lantern Festival.', 'Klara 5 festlappar under Frostlyktefesten.'] },
+  { id: 'daily_all', p: 30, n: ['Errand Runner', 'Ärendespringare'], d: ['Finish all three daily tasks in one day.', 'Klara alla tre dagens uppgifter samma dag.'] },
+];
+
+// ---------- händelsen som lanserar utbyggnaden: Frostlyktefesten (datum kan styras från servern, /handelse) ----------
+export const FEST = { id: 'lyktfest-2026', start: '2026-12-20', end: '2027-01-10', notes: 5, gift: 150 };
+export const FEST_NAME = ['Frost Lantern Festival', 'Frostlyktefesten'];
+export const FEST_NOTE = ['Festival note: {0}', 'Festlapp: {0}'];

@@ -9,7 +9,7 @@ import { G, say1 } from './app.js';
 import { L } from './i18n.js';
 import * as A from './art.js';
 import { REGIONS, CLASSES } from './data.js';
-import { S, now, heroById, power, useHorse } from './state.js';
+import { S, now, heroById, power, useHorse, bumpDaily } from './state.js';
 import { SCR, area, fmtTime, qTitle, regName, fit } from './screens.js';
 import { priceText } from './shop.js';
 import { play } from './sound.js';
@@ -90,32 +90,59 @@ const MON = {
     P.ellips(7, 6 + s, 6, 4 - s, r[1]); P.rect(1, 8, 12, 3, r[1]); P.rect(2, 10, 10, 1, r[2]); P.rect(4, 3 + s, 3, 2, r[0]); P.px(3, 4 + s, VIT[0]);
     P.px(4, 7, K); P.px(8, 7, K); P.rect(5, 9, 3, 1, r[2]);
   } },
+  // 1.1 Frostfjällen
+  yeti: { w: 20, h: 27, hp: 2.3, spd: 0.21, draw(P, r, f) {
+    const s = f ? 1 : 0;
+    P.ellips(10, 15, 8, 9, r[1]); P.ellips(9, 12, 6, 6, r[0]); P.ellips(8, 6, 5, 5, r[1]); P.ellips(7, 5, 3, 3, r[0]);
+    P.rect(4, 6, 6, 4, 0x8cb0d0); P.px(5, 7, K); P.px(8, 7, K); P.rect(5, 9, 4, 1, 0x4a6e9c); P.px(6, 9, VIT[0]);
+    P.rect(1, 12 - s, 3, 10, r[1]); P.rect(0, 20 - s, 4, 3, 0x8cb0d0); P.rect(16, 13, 3, 9, r[2]);
+    P.rect(5, 23, 4, 4, r[2]); P.rect(12, 23, 4, 4, r[2]); P.rect(4, 26, 5, 1, 0x8cb0d0); P.rect(12, 26, 5, 1, 0x8cb0d0);
+    for (const [x, y] of [[10, 16], [13, 19], [7, 20]]) P.px(x, y, r[2]);
+  } },
+  snowman: { w: 16, h: 24, hp: 1.1, spd: 0.27, draw(P, r, f) {
+    P.ellips(8, 18, 7, 6, r[0]); P.ellips(8, 9, 5, 5, r[0]); P.ellips(10, 19, 4, 4, r[1]); P.ellips(10, 10, 3, 3, r[1]);
+    P.rect(4, 1, 8, 4, 0x3c2a3e); P.rect(3, 4, 10, 1, 0x3c2a3e); P.rect(4, 3, 8, 1, ROD[1]);
+    P.px(6, 8, K); P.px(9, 8, K); P.rect(2, 10, 4, 1, GLOD[1]); P.px(1, 10, GLOD[2]);
+    P.px(8, 16, K); P.px(8, 19, K); P.rect(4, 13, 9, 2, ROD[1]); P.rect(10, 15, 2, 3, ROD[2]);
+    P.linje(2, 15, -1, 10 + (f ? 1 : 0), TRA[3]); P.linje(14, 15, 16, 11 - (f ? 1 : 0), TRA[3]);
+  } },
+  wyrm: { w: 22, h: 18, hp: 1.6, spd: 0.3, fly: true, draw(P, r, f) {
+    const s = f ? 1 : 0;
+    P.ellips(12, 11, 6, 4, r[1]); P.ellips(11, 10, 4, 2, r[0]); P.ellips(5, 7, 4, 3, r[1]); P.rect(0, 7, 3, 2, r[1]); P.px(0, 8, K); P.px(4, 6, GUL[0]);
+    P.rect(5, 3, 1, 2, r[2]); P.rect(7, 3, 1, 2, r[2]);
+    if (s) { P.linje(10, 8, 15, 0, r[2]); P.linje(15, 0, 18, 7, r[2]); P.rect(12, 3, 4, 4, r[0]); } else { P.linje(10, 9, 16, 15, r[2]); P.linje(16, 15, 18, 9, r[2]); P.rect(13, 11, 3, 3, r[0]); }
+    P.linje(17, 12, 21, 14, r[2]); P.px(21, 13, r[0]); P.rect(9, 14, 2, 2, r[3]); P.rect(14, 14, 2, 2, r[3]);
+    P.px(1, 10, VIT[0]); P.px(2, 11, VIT[0]);
+  } },
 };
 // färgramper per område (vale, mist, salt, ash)
 const RAMP = {
-  wolf: [[0xd8d0c0, 0xb0a898, 0x8a8278, 0x645e58], [0xb0a898, 0x8a8278, 0x645e58, 0x443e3c], [0xd8d0c0, 0xb0a898, 0x8a8278, 0x645e58], [0x8a7c78, 0x645858, 0x463c40, 0x2e2628]],
+  wolf: [[0xd8d0c0, 0xb0a898, 0x8a8278, 0x645e58], [0xb0a898, 0x8a8278, 0x645e58, 0x443e3c], [0xd8d0c0, 0xb0a898, 0x8a8278, 0x645e58], [0x8a7c78, 0x645858, 0x463c40, 0x2e2628], [0xfff8ec, 0xdce8f4, 0xa8c0d8, 0x6c88a8]],
   rat: [[0xb0a898, 0x8a8278, 0x645e58, 0x443e3c]],
   boar: [[0xb98450, 0x96643c, 0x74482c, 0x52301e]],
   troll: [[0x8cb87a, 0x6a9a5e, 0x4e7a48, 0x365a34]],
   crab: [[0xff9a84, 0xe8604c, 0xc23e3a, 0x8c2636]],
-  ghost: [[0xfff8ec, 0xf0e4cc, 0x9a8ea8, 0x6a5c7c], [0xd8f4ee, 0xa8dcd2, 0x4f9d9a, 0x36706e], [0xd8f0ff, 0xb8d8ff, 0x5a90dc, 0x3d6cb8], [0xffe0b0, 0xffb070, 0xd9532b, 0x9a3420]],
-  bandit: [[0x86c04a, 0x67a63e, 0x4c8a36, 0x386c2e], [0x6a8ea4, 0x4e6e86, 0x364e68, 0x283a50], [0x5a90dc, 0x3d6cb8, 0x284a88, 0x1e3666], [0x8c5a3c, 0x6c4028, 0x4c2c1c, 0x341c12]],
-  bird: [[0x6a6470, 0x4a4450, 0x2e2a34, 0x1e1a22], [0x6a6470, 0x4a4450, 0x2e2a34, 0x1e1a22], [0xfff8ec, 0xf0e4cc, 0xb0a898, 0x8a8278], [0xffd080, 0xf0843c, 0xd9532b, 0x9a3420]],
-  serpent: [[0x9ad4cc, 0x6cb8b0, 0x4f9d9a, 0x36706e]],
+  ghost: [[0xfff8ec, 0xf0e4cc, 0x9a8ea8, 0x6a5c7c], [0xd8f4ee, 0xa8dcd2, 0x4f9d9a, 0x36706e], [0xd8f0ff, 0xb8d8ff, 0x5a90dc, 0x3d6cb8], [0xffe0b0, 0xffb070, 0xd9532b, 0x9a3420], [0xeef8ff, 0xc8e4f6, 0x6c9cc8, 0x4a6e9c]],
+  bandit: [[0x86c04a, 0x67a63e, 0x4c8a36, 0x386c2e], [0x6a8ea4, 0x4e6e86, 0x364e68, 0x283a50], [0x5a90dc, 0x3d6cb8, 0x284a88, 0x1e3666], [0x8c5a3c, 0x6c4028, 0x4c2c1c, 0x341c12], [0xb8a8d8, 0x8a74b0, 0x5e4c88, 0x3e3060]],
+  bird: [[0x6a6470, 0x4a4450, 0x2e2a34, 0x1e1a22], [0x6a6470, 0x4a4450, 0x2e2a34, 0x1e1a22], [0xfff8ec, 0xf0e4cc, 0xb0a898, 0x8a8278], [0xffd080, 0xf0843c, 0xd9532b, 0x9a3420], [0xfff8ec, 0xeef0f4, 0xc0c8d4, 0x8a94a8]],
+  serpent: [[0x9ad4cc, 0x6cb8b0, 0x4f9d9a, 0x36706e], [0x9ad4cc, 0x6cb8b0, 0x4f9d9a, 0x36706e], [0x9ad4cc, 0x6cb8b0, 0x4f9d9a, 0x36706e], [0x9ad4cc, 0x6cb8b0, 0x4f9d9a, 0x36706e], [0xc8e4f6, 0x9cc8e8, 0x6c9cc8, 0x4a6e9c]],
   imp: [[0xffd080, 0xf0843c, 0xd9532b, 0x9a3420], [0xd8f4ee, 0x9ad4cc, 0x4f9d9a, 0x36706e], [0xb8d8ff, 0x5a90dc, 0x3d6cb8, 0x284a88], [0xfff0a0, 0xf0843c, 0xc23e3a, 0x8c2636]],
   golem: [[0x8a7c78, 0x645858, 0x463c40, 0x2e2628]],
-  slime: [[0xc8ec8a, 0x86c04a, 0x4c8a36, 0x386c2e], [0xb8e4dc, 0x6cb8b0, 0x4f9d9a, 0x36706e], [0xb8d8ff, 0x6cc4e4, 0x3e9ad0, 0x2a70b0], [0xffc0a0, 0xe8604c, 0xc23e3a, 0x8c2636]],
+  slime: [[0xc8ec8a, 0x86c04a, 0x4c8a36, 0x386c2e], [0xb8e4dc, 0x6cb8b0, 0x4f9d9a, 0x36706e], [0xb8d8ff, 0x6cc4e4, 0x3e9ad0, 0x2a70b0], [0xffc0a0, 0xe8604c, 0xc23e3a, 0x8c2636], [0xeef8ff, 0xc8e4f6, 0x9cc8e8, 0x6c9cc8]],
+  yeti: [[0xfff8ec, 0xe8eef4, 0xc0ccd8, 0x8a9aac]],
+  snowman: [[0xfff8ec, 0xdce8f4, 0xa8c0d8, 0x6c88a8]],
+  wyrm: [[0xc8f0f4, 0x8ad0e0, 0x4f9db8, 0x36708c]],
 };
 // vilka monster en uppdragstyp ger i varje område
 const FOES0 = {
-  beast: ['wolf rat', 'boar troll wolf', 'crab', 'wolf golem'],
-  ghost: ['ghost', 'ghost', 'ghost', 'ghost'],
-  sneak: ['bandit rat', 'bandit', 'bandit', 'bandit'],
-  hunt: ['bird', 'bird boar', 'bird', 'bird'],
-  sea: ['serpent crab', 'serpent crab', 'serpent crab', 'serpent'],
-  fire: ['imp', 'imp', 'imp crab', 'imp golem'],
-  escort: ['bandit wolf', 'bandit boar', 'bandit crab', 'bandit golem'],
-  fetch: ['slime rat', 'slime bird', 'slime crab', 'slime imp'],
+  beast: ['wolf rat', 'boar troll wolf', 'crab', 'wolf golem', 'yeti wolf snowman wyrm'],
+  ghost: ['ghost', 'ghost', 'ghost', 'ghost', 'ghost snowman'],
+  sneak: ['bandit rat', 'bandit', 'bandit', 'bandit', 'bandit wolf'],
+  hunt: ['bird', 'bird boar', 'bird', 'bird', 'bird wyrm'],
+  sea: ['serpent crab', 'serpent crab', 'serpent crab', 'serpent', 'serpent slime'],
+  fire: ['imp', 'imp', 'imp crab', 'imp golem', 'wyrm snowman'],
+  escort: ['bandit wolf', 'bandit boar', 'bandit crab', 'bandit golem', 'wolf yeti'],
+  fetch: ['slime rat', 'slime bird', 'slime crab', 'slime imp', 'yeti snowman'],
 };
 const FOES = Object.fromEntries(Object.entries(FOES0).map(([k, v]) => [k, v.map((t) => t.split(' '))]));
 function monSpr(type, reg, f) {
@@ -130,6 +157,7 @@ const LAND = [
   { sky: [0xd0dcd8, 0xbccac6, 0xa6b8b4], far: [0x5c7a74, 0x6e8c86], mid: 'mist', ground: [0x6e9a5a, 0x5a8a4a], path: [0x9a8a68, 0x7a6a50, 0x5c4e3c] },
   { sky: [0xd0f0fa, 0xb4e4f6, 0x98d8f0], far: [VAT[2], VAT[1]], mid: 'salt', ground: [SAND[0], SAND[1]], path: [SAND[1], SAND[2], SAND[3]] },
   { sky: [0x9a6a72, 0x7a5064, 0x5e4058], far: [0x3c2a3e, 0x4c3648], mid: 'ash', ground: [0x7a6c6a, 0x645858], path: [0x5c5050, 0x4a4042, 0x3a3234] },
+  { sky: [0x5a6ea8, 0x7a8ec0, 0xa8bcd8], far: [0xc8d8ec, 0xeef4fa], mid: 'frost', ground: [0xeef4fa, 0xd4e2f0], path: [0xdce8f4, 0xb8cce0, 0x94acc8] },
 ];
 function sky(reg) {
   const Ld = LAND[reg];
@@ -137,6 +165,7 @@ function sky(reg) {
     const bands = [[0, 40, 0], [40, 26, 1], [66, SH - 66, 2]];
     for (const [y, h, i] of bands) P.rect(0, y, 32, h, Ld.sky[i]);
     P.dither(0, 36, 32, 8, Ld.sky[0], Ld.sky[1], 0.5); P.dither(0, 62, 32, 8, Ld.sky[1], Ld.sky[2], 0.5);
+    if (reg === 4) for (let x = 0; x < 32; x++) { const y = 14 + Math.round(Math.sin(x / 32 * Math.PI * 2) * 3); P.px(x, y, 0x9ad4cc); P.px(x, y + 1, 0x6cb8b0); if (x % 3) P.px(x, y + 2, 0x6cb8b0); }   // norrsken
   }, false);
 }
 function farLayer(reg) {
@@ -152,10 +181,11 @@ function farLayer(reg) {
     // kullar, granar eller toppar som silhuett
     for (let x = 0; x < TILE; x++) {
       const t = x / TILE * Math.PI * 2;
-      const h = reg === 3 ? 30 + Math.abs(Math.sin(t * 2.0)) * 26 + Math.sin(t * 5) * 5 : 18 + Math.sin(t * 2) * 8 + Math.sin(t * 3 + 1) * 5;
+      const h = reg === 3 ? 30 + Math.abs(Math.sin(t * 2.0)) * 26 + Math.sin(t * 5) * 5 : reg === 4 ? 26 + Math.abs(Math.sin(t * 1.5)) * 30 + Math.sin(t * 4) * 4 : 18 + Math.sin(t * 2) * 8 + Math.sin(t * 3 + 1) * 5;
       const top = 88 - Math.round(h);
       P.rect(x, top, 1, 88 - top, Ld.far[0]);
-      if (reg !== 3) P.px(x, top, Ld.far[1]);
+      if (reg === 4) { for (let y = top; y < top + 6 && y < 88; y++) P.px(x, y, Ld.far[1]); if (x % 5 === 0) P.px(x, top + 6, Ld.far[1]); }
+      else if (reg !== 3) P.px(x, top, Ld.far[1]);
       if (reg === 3 && x % 37 === 9) for (let y = top + 3; y < 86; y += 2) P.px(x + ((y >> 2) % 2), y, GLOD[2]);   // lavastrimmor
     }
     if (reg === 1) for (let i = 0; i < 14; i++) { const x = Math.floor(i * 11.4 + r() * 6), b = 70 + Math.floor(r() * 8), h = 16 + Math.floor(r() * 10); for (let y = 0; y < h; y++) { const w = Math.max(1, Math.floor(y / 2.4)); P.rect(x - w, b - h + y, w * 2 + 1, 1, y % 4 === 0 ? Ld.far[1] : 0x4a6660); } }
@@ -177,6 +207,10 @@ function midLayer(reg) {
       for (const x of [20, 96]) { P.ellips(x, 86, 12, 7, STEN[2]); P.ellips(x - 3, 83, 8, 4, STEN[1]); P.px(x - 6, 81, STEN[0]); }
       P.rect(56, 88, 18, 3, TRA[2]); P.rect(56, 88, 18, 1, TRA[1]); P.rect(140, 84, 2, 8, TRA[3]); P.rect(136, 84, 10, 1, TRA[2]);
       for (let i = 0; i < 4; i++) P.px(40 + i * 31, 90, VIT[0]);
+    } else if (reg === 4) {   // snöiga granar, en stuga med ljus och snödrivor
+      for (const x of [10, 52, 104, 146]) { P.rect(x + 4, 84, 2, 8, TRA[4]); for (let y = 0; y < 28; y++) { const w = Math.max(1, Math.floor(y / 2.2)); P.rect(x + 5 - w, 58 + y, w * 2, 1, y % 5 === 0 ? 0xfff8ec : y % 5 === 1 ? 0xd4e2f0 : 0x3e6e5c); } }
+      P.rect(74, 78, 18, 12, TRA[2]); P.rect(74, 78, 18, 1, TRA[1]); for (let k = 0; k < 5; k++) P.rect(72 + k, 77 - k, 22 - k * 2, 1, 0xfff8ec); P.rect(78, 82, 3, 3, GUL[0]); P.rect(85, 83, 3, 7, TRA[4]);
+      for (let i = 0; i < 5; i++) P.ellips(Math.floor(r() * TILE), 90, 8, 2, 0xeef4fa);
     } else {   // svarta stenar och glöd
       for (const x of [16, 78, 134]) { P.rect(x, 76, 10, 16, 0x4a3a40); P.rect(x + 2, 72, 6, 4, 0x4a3a40); P.rect(x, 76, 2, 16, 0x5e4a52); P.px(x + 5, 82, GLOD[1]); }
       for (let i = 0; i < 8; i++) P.px(Math.floor(r() * TILE), 70 + Math.floor(r() * 20), GLOD[i % 2]);
@@ -200,7 +234,7 @@ function groundLayer(reg) {
 // moln högt upp (långsammast)
 function clouds(reg) {
   return A.spr(`moln:${reg}`, 200, 50, (P) => {
-    const col = reg === 3 ? [0x8a6a7a, 0x7a5a6c] : reg === 1 ? [0xe4ece8, 0xcad8d4] : [0xfff8ec, 0xe4eef2];
+    const col = reg === 3 ? [0x8a6a7a, 0x7a5a6c] : reg === 1 ? [0xe4ece8, 0xcad8d4] : reg === 4 ? [0x9ad4cc, 0x6cb8b0] : [0xfff8ec, 0xe4eef2];
     for (const [x, y, w] of [[14, 14, 26], [92, 26, 34], [160, 10, 20]]) { P.ellips(x + w / 2, y, w / 2, 5, col[1]); P.ellips(x + w / 2 - 3, y - 2, w / 3, 4, col[0]); P.rect(x, y + 3, w, 2, col[1]); }
   }, false);
 }
@@ -213,7 +247,7 @@ function drawLand(c, x0, y0, w, reg, scroll) {
 
 // ======================================================================= STRIDEN (en simulering för ögat)
 let B = null;                     // { id, phase, wave, heroes[], foes[], fx[], nums[], banner, t }
-const CLS_SPD = { knight: 0.33, witch: 0.3, thief: 0.46, archer: 0.4, priest: 0.32, smith: 0.28 };
+const CLS_SPD = { knight: 0.33, witch: 0.3, thief: 0.46, archer: 0.4, priest: 0.32, smith: 0.28, skald: 0.36 };
 const H_POS = [[42, 122], [18, 138], [46, 156], [20, 172]];
 function partyOf(p) {
   const hs = p.heroes.map(heroById).filter(Boolean).map((h) => ({ h, cls: h.cls, name: h.name, pow: power(h), lvl: h.lvl }));
@@ -339,7 +373,7 @@ SCR.watch = (c, dt) => {
     if (B.alarm > 0 || (phase === 'out' && f > OUT - 0.04)) { rect(c, x + hx + 8, sy + hy - 10, 3, 6, PAL.kontur); rect(c, x + hx + 8, sy + hy - 3, 3, 2, PAL.kontur); rect(c, x + hx + 9, sy + hy - 9, 1, 4, PAL.rod1); rect(c, x + hx + 9, sy + hy - 2, 1, 1, PAL.rod1); }
     if (h.cheer > 0) A.icon(c, 'heart', x + hx + 1, sy + hy - 14 - (1 - h.cheer / 1.2) * 8, { alpha: Math.min(1, h.cheer * 2) });
     if (phase === 'back' && p.res !== 'fail' && h.i === 0) A.icon(c, 'bag', x + hx + 1, sy + hy - 16);
-    if (phase === 'fight' || phase === 'home') hit(x + hx - 2, sy + hy - 2, 22, 33, () => { if (h.hp > 0 && phase === 'fight') { h.cheer = 1.2; h.atb = Math.min(0.99, h.atb + 0.3); play('tap', 0.5, 1.4); if (!S.seen.cheer) { S.seen.cheer = 1; G.st8('heja'); } } }, { quiet: true });
+    if (phase === 'fight' || phase === 'home') hit(x + hx - 2, sy + hy - 2, 22, 33, () => { if (h.hp > 0 && phase === 'fight') { h.cheer = 1.2; h.atb = Math.min(0.99, h.atb + 0.3); play('tap', 0.5, 1.4); bumpDaily('cheer5'); if (!S.seen.cheer) { S.seen.cheer = 1; G.st8('heja'); } } }, { quiet: true });
   }
   // monstren
   if (phase === 'fight') for (const fo of B.foes) {
@@ -410,6 +444,6 @@ SCR.watch = (c, dt) => {
   void CLASSES; void REGIONS; void useHorse; void say1;
 };
 // öppnar vyn för en grupp (från raden i gillet, kartan eller gruppens ruta)
-export function watch(p, from = G.screen) { if (!p) return; if (G.modal) G.close(); G.go('watch', { id: p.id, from: from === 'watch' ? 'guild' : from }); G.st8(S.seen.watched ? 'titta' : 'forsta_titta'); if (!S.seen.watched) S.seen.watched = 1; }
+export function watch(p, from = G.screen) { if (!p) return; if (G.modal) G.close(); G.go('watch', { id: p.id, from: from === 'watch' ? 'guild' : from }); bumpDaily('watch1'); G.onWatch?.(); G.st8(S.seen.watched ? 'titta' : 'forsta_titta'); if (!S.seen.watched) S.seen.watched = 1; }
 G.watch = watch;
 export const _strid = { MON, FOES, get B() { return B; } };

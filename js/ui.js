@@ -6,7 +6,7 @@ import { text, textW } from './font.js';
 import { play } from './sound.js';
 
 const P = { x: -1, y: -1, pressN: 0, down: false, sx: 0, sy: 0, moved: false, tap: null, scrollId: null, t0: 0 };
-let hits = [], barrier = 0;
+let hits = [], barrier = 0, only = null;
 const scrolls = new Map();
 
 export function initInput(cv) {
@@ -22,7 +22,9 @@ export function initInput(cv) {
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { P.down = false; });
 }
 export const pointer = P;
-export function begin() { hits = []; barrier = 0; for (const s of scrolls.values()) s.live = false; }
+export function begin() { hits = []; barrier = 0; only = null; for (const s of scrolls.values()) s.live = false; }
+// guiden (grundregel 1c): bara de här rutorna tar emot tryck den här bildrutan, resten av skärmen är nedtonad
+export function focusOnly(rects) { only = rects; }
 // anmäl en tryckyta. → true om fingret hålls nere på den just nu (för nedtryckt utseende)
 export function hit(x, y, w, h, fn, o = {}) {
   hits.push({ x, y, w, h, fn, clip: clipStack[clipStack.length - 1] || null, quiet: o.quiet });
@@ -34,6 +36,7 @@ export function end() {
   const tp = P.tap; P.tap = null;
   if (window.__prov && window.__tl) window.__tl.hits = hits.slice(barrier).map((h) => ({ x: h.x, y: h.y, w: h.w, h: h.h }));
   if (!tp) return;
+  if (only && !only.some((r) => inside(tp.x, tp.y, r.x - 3, r.y - 3, r.w + 6, r.h + 6))) return;
   for (let i = hits.length - 1; i >= barrier; i--) {
     const h = hits[i];
     if (!inside(tp.x, tp.y, h.x, h.y, h.w, h.h)) continue;

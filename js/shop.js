@@ -72,3 +72,6 @@ export function startShop(onBought) {
     .catch(() => {});
   setTimeout(() => { restore(true).then((n) => { if (n > 0) onBought?.(null); }).catch(() => {}); }, 3000);
 }
+// 1.1: ett nytt köp visas i appen först när App Store har det (så att en äldre binär aldrig visar ett köp som inte går
+// att göra). På webben och i proven visas alla.
+export const hasProduct = (k) => !PRODUCTS[k]?.nytt || !plug() || !!prices[k];

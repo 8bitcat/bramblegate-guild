@@ -30,9 +30,12 @@ await tapRect('note0'); await shot('lappen');
 await ev(() => { const { G } = window.__sh; return G.modal; }).then((m) => { if (m !== 'quest') errs.push('lappen öppnade inte: ' + m); });
 await tapRect('best'); await shot('basta-gruppen');
 await tapRect('send'); await shot('skickad');
+// guiden (1c): ögat → striden, sedan tillbaka till salen
+await tapRect('eye0'); await pg.waitForTimeout(1500); await shot('titta');
+await ev(() => window.__sh.G.go('guild')); await shot('vantar');
 // spola fram tiden
 await ev(() => { window.__sh.skip(3 * 60e3); }); await pg.waitForTimeout(800); await shot('hemma');
-await tapRect('party0'); await pg.waitForTimeout(2500); await shot('berattelsen');
+await tapRect('chest'); await pg.waitForTimeout(2500); await shot('berattelsen');
 await tapRect('result_ok'); await shot('efter');
 for (let i = 0; i < 3 && await ev(() => window.__sh.G.modal); i++) { await ev(() => window.__sh.G.close()); }
 for (const t of ['heroes', 'map', 'shop', 'friends', 'guild']) { await tapRect('tab_' + t); await shot('flik-' + t); }

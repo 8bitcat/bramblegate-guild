@@ -29,6 +29,8 @@ export const KNOCKS = [
   ['Your daily gift is waiting by the guild fire.', 'Dagens gåva väntar vid gillets brasa.'],
   ['Two new recruits are knocking on the guild door.', 'Två nya rekryter knackar på gillets dörr.'],
   ['A golden note has appeared on the board. Someone pays well!', 'En gyllene lapp har dykt upp på tavlan. Någon betalar bra!'],
+  ['Three new daily tasks are waiting in the guild.', 'Tre nya uppgifter väntar i gillet i dag.'],
+  ['Something odd glimmers on the road. Maybe a curio for the shelf?', 'Något konstigt glimmar vid vägen. Kanske en kuriosa till hyllan?'],
 ];
 function allowed(ms) { const d = new Date(ms); if (d.getHours() >= 21) { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if (d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); }
 const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(h, m, 0, 0); return d.getTime(); };
@@ -44,7 +46,9 @@ export function plan(t = Date.now()) {
   if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['Your guild has sent out a party {0} days in a row. Send one tonight to keep your streak.', 'Gillet har skickat ut en grupp {0} dagar i rad. Skicka en i kväll så håller sviten.'], sn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
   const nu = nextUnlock();
-  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: nu ? L(['The road to {0} is waiting. Your heroes are getting restless by the fire.', 'Vägen till {0} väntar. Hjältarna blir rastlösa vid brasan.'], L(REGIONS[nu.r].name)) : L(['The heroes miss you. The quest board is full.', 'Hjältarna saknar dig. Uppdragstavlan är full.']) });
+  // 1.1 (E6): den som inte sett den nya världen får höra om den
+  if (!S.seen?.frost) out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(['A new world is open! Frostfell waits beyond the northern pass.', 'En ny värld är öppen! Frostfjällen väntar bortom norra passet.']) });
+  else out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: nu ? L(['The road to {0} is waiting. Your heroes are getting restless by the fire.', 'Vägen till {0} väntar. Hjältarna blir rastlösa vid brasan.'], L(REGIONS[nu.r].name)) : L(['The heroes miss you. The quest board is full.', 'Hjältarna saknar dig. Uppdragstavlan är full.']) });
   out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['The fire in Bramblegate Guild is burning low. Come back and send out a party!', 'Brasan i Bramblegate Guild brinner lågt. Kom tillbaka och skicka ut en grupp!']) });
   for (const n of out) { if (!n.free) n.t = allowed(n.t); n.title = 'Bramblegate Guild'; }
   const perDay = new Map(), keep = [];

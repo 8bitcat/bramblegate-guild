@@ -6,9 +6,11 @@ import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
 import {
   S, isNew, persist, markDay, markSession, touch, bumpStreak, owns, today, ensureStart, refreshBoard, collect, partiesHome,
-  partiesOut, useHorse, heroById, streakNow, topRegion, nick, skip, now,
+  partiesOut, useHorse, heroById, streakNow, topRegion, nick, skip, now, pending, setFestDates, festActive,
 } from './state.js';
-import { CLASSES, BARKS } from './data.js';
+import { CLASSES, BARKS, ACHS, DAILY, FROST } from './data.js';
+import { checkAch } from './mal.js';
+import { gcStart, gcCheck } from './gamecenter.js';
 import { drawScreen, productName } from './screens.js';
 import * as ST from './state.js';
 import { drawModal, drawTips, tipStep } from './modals.js';
@@ -20,7 +22,7 @@ import { happyMoment } from './rate.js';
 import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
 import { shareGame, loadMore } from './flerspel.js';
 import { vanner } from './vanner.js';
-import { VERSION, STATS_APP } from './config.js';
+import { VERSION, STATS_APP, SERVER } from './config.js';
 
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startaAppuppdatering();
@@ -63,6 +65,9 @@ G.openHome = (p) => {
   if (first) { G.st8('intro_klar'); G.st8('forsta_vinst'); }
   G.st8(e.res === 'great' ? 'uppdrag_storartat' : e.res === 'ok' ? 'uppdrag_klart' : 'uppdrag_misslyckat');
   if (e.chainDone) G.st8('veckouppdrag_klart');
+  if (e.curio) G.st8(e.curiosDone ? 'kuriosa_alla' : 'kuriosa');
+  if (e.festN) G.st8('festlapp_' + Math.min(e.festN, 5));
+  if (e.r === FROST) G.st8('frost_uppdrag');
   // en hjälte säger något i salen
   const h = heroById(e.heroes[0]);
   if (h && e.res !== 'fail') { const b = BARKS[h.cls]; G.nextBark = { id: h.id, cls: h.cls, msg: L(b[Math.floor(Math.random() * b.length)]) }; }
@@ -71,8 +76,9 @@ G.openHome = (p) => {
   const st = bumpStreak(); markDay();
   G.lastStreak = st;
   vanner.rapportera({ dag: today(), stjarnor: Math.min(9, S.stats.today.n), tips: 0, ledtradar: S.stats.quests, streak: st.n, rang: Math.min(99, Math.floor(S.rep / 10)) });
-  tipStep(3);
+  tipStep(4);
 };
+G.onWatch = () => tipStep(3);
 // efter berättelsen: notisfrågan, startgillet, betygsfrågan, svitens belöning
 G.afterResult = (e) => {
   const st = G.lastStreak || {}; G.lastStreak = null;
@@ -82,30 +88,54 @@ G.afterResult = (e) => {
   if (S.sessions >= 3 && S.hardWin && !owns('startgille') && !owns('guldnyckel') && !S.offer) { S.offer = now(); persist(); G.show('offer'); G.st8('startgille_visad'); G.st8('erbjudande_visat'); return; }
   if (e?.res === 'great' && S.stats.great >= 3) happyMoment('storartat', S.days.length);
   else if (e?.chainDone) happyMoment('vecka', S.days.length);
+  else if (e?.curiosDone) happyMoment('kuriosa', S.days.length);
 };
 G.onBought = (k) => {
-  const icon = { guldnyckel: 'key', askkarta: 'map', bord3: 'guild', startgille: 'gift', hastar: 'horse' }[k] || 'star';
+  const icon = { guldnyckel: 'key', askkarta: 'map', bord3: 'guild', startgille: 'gift', hastar: 'horse', frostkarta: 'snow', lyktpaket: 'lantern' }[k] || 'star';
   const extra = {
     guldnyckel: ['Every region is open and every chest gives double gold.', 'Alla områden är öppna och varje kista ger dubbelt guld.'],
     askkarta: ['The Ashpeaks are open, and Brannoc the smith has joined the guild.', 'Askbergen är öppna, och smeden Brannoc har gått med i gillet.'],
     bord3: ['A new table stands by the fire. One more party can go out at once.', 'Ett nytt bord står vid brasan. En grupp till kan vara ute samtidigt.'],
     startgille: ['500 gold, an archer and an extra table are yours.', '500 guld, en bågskytt och ett extra bord är dina.'],
     hastar: ['Tap the horse on a party that is out to bring everyone home.', 'Tryck på hästen vid en grupp som är ute så kommer alla hem.'],
+    frostkarta: ['Frostfell is open, and Sigrun the Rune Skald has joined the guild.', 'Frostfjällen är öppna, och runskalden Sigrun har gått med i gillet.'],
+    lyktpaket: ['The Starry Night banner hangs over the fire and a Snow Owl has moved in.', 'Fanan Stjärnnatten hänger över brasan och en snöuggla har flyttat in.'],
   }[k];
   G.show('reward', { icon, title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (extra ? ' ' + L(extra) : '') });
 };
-const REG_MUSIC = ['vale', 'mistwood', 'saltcoast', 'ashpeaks'];
-const musicFor = (s) => (s === 'map' ? REG_MUSIC[Math.max(0, Math.min(3, topRegion()))] : s === 'watch' ? REG_MUSIC[S.parties.find((p) => p.id === G.data?.id)?.q.r | 0] : 'hall');
+const REG_MUSIC = ['vale', 'mistwood', 'saltcoast', 'ashpeaks', 'frostfell'];
+const musicFor = (s) => (s === 'map' ? REG_MUSIC[G.mapPage === 'frost' ? 4 : Math.max(0, Math.min(3, topRegion()))] : s === 'watch' ? REG_MUSIC[S.parties.find((p) => p.id === G.data?.id)?.q.r | 0] : 'hall');
 G.onScreen = (s) => {
   music(musicFor(s));
+  if (G.lastScreen === 'shop' && s !== 'shop' && !S.seen.shop11) { S.seen.shop11 = 1; persist(); }
+  G.lastScreen = s;
   if (s === 'shop') G.st8('butik_oppnad');
-  if (s === 'heroes') tipStep(4);
-  if (s === 'map') { tipStep(5); G.st8('karta_oppnad'); }
+  if (s === 'heroes') tipStep(5);
+  if (s === 'map') { tipStep(6); G.st8('karta_oppnad'); }
   if (s === 'friends') G.st8('vanner_oppnad');
 };
 // tipset om lappen följer med när rutan öppnas
 const show0 = G.show;
-G.show = (m, d) => { show0(m, d); if (m === 'quest') tipStep(1); if (m === 'more') loadMore(); };
+G.show = (m, d) => { show0(m, d); if (m === 'quest') tipStep(1); if (m === 'more') loadMore(); if (['daily', 'curios', 'decor', 'ach', 'fest', 'news'].includes(m)) G.st8('ruta_' + m); };
+G.onMapPage = (pg) => { if (pg === 'frost') { if (!S.seen.frost) { S.seen.frost = 1; persist(); } G.st8('frost_kartsida'); music(REG_MUSIC[4]); } };
+
+// 1.1: rutor och toast för det state.js och prestationerna har att säga (dagens uppgifter, nya prestationer)
+let achT = 0;
+function drainNews() {
+  while (pending.length) {
+    const n = pending.shift();
+    if (n.t === 'daily') { play('coins'); say1(L(['Daily task done: {0} (+{1} gold)', 'Dagens uppgift klar: {0} (+{1} guld)'], L(DAILY[n.k].t), n.gold)); G.st8('daglig'); }
+    if (n.t === 'dailyAll') { play('gift'); say1(L(['All three daily tasks done! +{0} gold and a potion', 'Alla tre dagens uppgifter klara! +{0} guld och en dryck'], n.gold)); G.st8('daglig_alla'); }
+  }
+  if (G.t - achT > 2) {
+    achT = G.t;
+    const got = checkAch();
+    if (got.length === 1) { const a = ACHS.find((x) => x.id === got[0].id); play('levelup', 0.7); say1(L(['Achievement: {0} (+{1} gold)', 'Prestation: {0} (+{1} guld)'], L(a.n), got[0].gold)); }
+    else if (got.length > 1) { play('levelup', 0.7); say1(L(['{0} achievements! +{1} gold', '{0} prestationer! +{1} guld'], got.length, got.reduce((t, g) => t + g.gold, 0))); }
+    if (got.length) { got.forEach((g) => G.st8('prestation_' + g.id)); gcCheck(); }
+  }
+}
+G.drainNews = drainNews;
 
 // tackguld från kompisar som lånat min hjälte
 async function thanks() {
@@ -133,6 +163,12 @@ function boot() {
   startShop((k) => { if (k) G.onBought(k); });
   startNotify((djup) => { if (G.modal !== 'result') G.go(djup === 'vanner' || djup === 'tack' ? 'friends' : 'guild'); if (djup === 'tack') thanks(); });
   if (isNew) G.st8('intro_start');
+  // 1.1: «Nytt i Bramblegate» en gång för den som spelat förut; nya spelare får guiden i stället
+  if (S.news !== '1.1') { const old = S.stats.quests > 0; S.news = '1.1'; persist(); if (old) setTimeout(() => { if (!G.modal) G.show('news'); }, 900); }
+  gcStart();
+  // händelsens datum kan styras från servern (grundregel G4)
+  fetch(SERVER + '/handelse', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j) setFestDates(j); }).catch(() => {});
+  if (festActive()) G.st8('fest_aktiv');
   thanks();
   loadMore();
   // djuplänk bramblegate://v/<kod> lägger till en kompis
@@ -151,6 +187,7 @@ function frame(t) {
   if (G.t - boardT > 5) { boardT = G.t; refreshBoard(); }
   ctx.imageSmoothingEnabled = false;
   begin();
+  drainNews();
   drawScreen(ctx, G.modal ? 0 : dt);
   if (G.modal) drawModal(ctx);
   drawTips(ctx);
