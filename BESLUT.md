@@ -1,5 +1,7 @@
 # Beslut – Bramblegate Guild (Carl frågas inte – rekommenderat val, en rad per beslut)
 
+**Apple ID 6847475240** (App Store Connect «Bramblegate Guild», App ID io.eightbitcat.bramblegate = 82JJ6Z54NT, skapat 2026-12-15 av ASC-agenten; se asc/BESLUT-ASC.md).
+
 ## 15 dec
 - 2026-12-15 Startsignal från Kontrolltornet (start-1797316413135.txt). Repo skapat först (6830277).
 - 2026-12-15 Appskalet tas från Sudsbury House (clean-rooms-pixel HEAD via git archive): köp (StoreKit 2), notiser, stats8, betygsfråga, kompisserver, självuppdatering, hemmabygge (ios-linux), ASC-verktyg med 15 språk. Konceptets motor (Pixel Pizza/Cafe Tycoon: timers, offlineintäkt, uppgraderingar, butik) används som förlaga för logiken; uppdragstavlan, hjältarna, utrustningen, kartan och berättelseloggen skrivs nya.

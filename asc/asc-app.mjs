@@ -1,6 +1,6 @@
 // Bramblegate Guild i App Store Connect via App Store Connect API – kopierad från
 // mobilfabriken/app/tools/asc-app.mjs 2026-12-13 och anpassad: en app, stående skärmbilder iPhone 6,9" + 6,5" + iPad 13",
-// kategori Games → Casual, Simulation (Bramblegate Guild 2026-12-14, Apple ID 6847179957). Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
+// kategori Games → Casual, Simulation (Bramblegate Guild 2026-12-14, Apple ID 6847475240). Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node asc/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node asc/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns 4+, namn/undertitel/integritets-URL
 //   node asc/asc-app.mjs version     copyright, släpps efter godkännande, beskrivning, nyckelord, promo, support-URL

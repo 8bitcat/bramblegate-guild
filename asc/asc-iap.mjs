@@ -14,7 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'app', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '0000000000';   // Bramblegate Guild
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847475240';   // Bramblegate Guild
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
 const REVIEW = 'The shop opens with the SHOP button in the tab bar at the bottom of the screen. Coin Jar (consumable): 800 coins. Starter Kit (non-consumable): 1,500 coins and the Steam Mop, which scrubs faster; always in the shop, and also offered once from the third session for 72 hours. Pro Tools (non-consumable): wide sponge, steam mop and the shine finder that points out the last spots. Style Collection (non-consumable): every premium wallpaper, rug and lamp style. Whole House (non-consumable, best value): Pro Tools + Style Collection + 10,000 coins + every room opened now. Purchases are never offered in the middle of cleaning a room, and every room can be opened without paying. Restore purchases is in the shop and under More.';
