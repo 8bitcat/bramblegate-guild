@@ -5,6 +5,13 @@
 - **TestFlight:** 1.1 (bygge 3) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (17:15).
 - **Repot:** master är pushad. Inget pågår i sessionen: timvakten är stoppad och inga bakgrundsskal körs.
 
+## Ljudfelet på iPhone (16 dec, LJUDFIX-16-DEC.md)
+- **Rättat:** `js/sound.js` godtar status 0 från Capacitors filserver (1f529b0 på master). Det var den enda ljudhämtningen i spelet.
+- **Prov:** `node tools/ljud-status0-prov.mjs` låtsas vara filservern. Gamla koden avkodar 0 av 23 ljud, och den rättade koden avkodar 23 av 23. Vid 404 spelas syntljudet.
+- **Spelaren märker ingen skillnad än:** `audio/` är tom, eftersom gpu:45 (AI-ljudet) är pausat i grafikkortskön. Både 1.0 (2) och 1.1 (3) spelar bara syntljud, som inte hämtar några filer. Därför görs inget nytt bygge och inget släpp nu.
+- **Gren `ljud-1.0.1`** = a105727 (1.0-koden) + rättningen + provet. **Självuppdateringen 1.0.1 med AI-ljudet ska släppas från den grenen**, inte från master och inte från a105727 utan rättningen. Annars blir ljudet tyst på iPhone.
+- **1.1:** bygge 3 saknar rättningen, men ljudfilerna kommer bara via självuppdatering, och paketet byter ut `js/sound.js`. Görs ett bygge 4 av 1.1 får det rättningen från master.
+
 ## Klart (1.1, Kontrolltornets «Bygg om»)
 - **Grundregler:**
   - Notiser, push och betyg fanns redan.
@@ -27,7 +34,7 @@
 
 ## Väntar
 1. **Apple** granskar 1.0 (2). Tornet väcker sessionen när läget ändras.
-2. **Grafikkortet:** gpu:45 (job-000119, AI-ljudet) körs fristående och står som QUEUED. Det startades av sessionen bramblegate-guild-94 och hänger inte på det här fönstret.
+2. **Grafikkortet:** gpu:45 (job-000119, AI-ljudet) står som ⏸ PAUSAD (ingen process) i KO.md (16 dec 09:25). Loggen `bg-ljud.log` slutar 04:28 på plats 5. Ljudet kommer först när jobbet har körts.
 
 ## Nästa steg när jag väcks
 - **När 1.0 är godkänd, skicka in 1.1:**
@@ -43,7 +50,7 @@
   - Höj `version.json` först då.
   - PPO (bonus 15): skriv `asc/asc-ppo.mjs`. Något verktyg finns inte i något av spelen.
 - **När gpu:45 är klart:**
-  - Självuppdateringen 1.0.1 byggs från 1.0-koden (`a105727`, egen gren) med bara ljudfilerna (`audio/music/`, `audio/sfx/`). Den byggs inte från master, där 1.1 redan finns.
+  - Självuppdateringen 1.0.1 byggs från grenen `ljud-1.0.1` (1.0-koden a105727 + ljudrättningen 1f529b0) med bara ljudfilerna (`audio/music/`, `audio/sfx/`). Den byggs inte från master, där 1.1 redan finns. Kör `node tools/ljud-status0-prov.mjs` före `slapp.mjs`. Texten är «Ljudet spelas nu på iPhone».
   - Samma ljud läggs in på master till 1.1. `frostfell` faller tillbaka på `ashpeaks` tills den finns.
 
 ## Öppna frågor
