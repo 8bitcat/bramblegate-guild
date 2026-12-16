@@ -1,5 +1,37 @@
 # Överlämning – Bramblegate Guild (2026-12-15, slutlig: 1.1 Frostfjällen i TestFlight)
 
+## ⚑ Först: ljudet ut till telefonerna (OTA 1.0.1 och 1.1), när gpu:45 är klart
+Starta inte om gpu:45 själv. Kön släpps i tur och ordning (App Store-läget 16 dec). Väck sessionen när jobbet är klart.
+
+**Bra att veta:** Pages publicerar från **master** (`/`), och appen läser `version.json` därifrån. Spelversionen
+(`VERSION` i `js/config.js`) är 1.0.0 i 1.0-binären och 1.1.0 i 1.1-binären. En `version.json` på 1.0.1 når alltså bara
+1.0, och 1.1 går aldrig bakåt. `tools/slapp.mjs` pushar med vanlig `git push` från den gren som är utcheckad. Det
+fungerar inte för 1.0.1, så den släpps för hand enligt stegen nedan.
+
+**OTA 1.0.1 (för 1.0, med texten «Ljudet spelas nu på iPhone»):**
+1. Lägg ljudet på master: `audio/music/*.m4a` och `audio/sfx/*.m4a` från bg_kedja.sh. Committa.
+2. `git switch ljud-1.0.1`, sedan `git checkout master -- audio/`.
+3. Prov: `node tools/ljud-status0-prov.mjs` (ska ge «inga fel») och `node tools/prov.mjs sv`.
+4. Sätt `VERSION = '1.0.1'` i `js/config.js` och kör `node app/paket.mjs`. Sista raden ger `{zip, sha256}`.
+5. Skriv `version.json` = `{"version":"1.0.1","title":"Ljudet spelas nu på iPhone","zip":"app-paket/bramblegate-1.0.1.zip","sha256":"…"}`.
+   Committa på `ljud-1.0.1` och tagga `v1.0.1`.
+6. `git switch master`, sedan `git checkout ljud-1.0.1 -- version.json app-paket/bramblegate-1.0.1.zip`. Committa och kör
+   `bash tools/push.sh origin master ljud-1.0.1 v1.0.1`.
+7. Kontrollera efter ungefär 1 minut:
+   - `curl -s https://8bitcat.github.io/bramblegate-guild/version.json` ska visa 1.0.1.
+   - `curl -sL …/app-paket/bramblegate-1.0.1.zip | sha256sum` ska ge samma sha256 som i `version.json`.
+8. Lyssna på musik och effekter på en telefon med 1.0, efter två starter. Skriv sedan i BESLUT.md och kör `klart.mjs --typ slappt`.
+   Är 1.0 inte ute än: gör steg 1–7 ändå. Paketet väntar då på Pages och hämtas vid första starten.
+
+**1.1 (ljudet till 1.1-spelarna):**
+- Är 1.1 inte inskickad: gör hellre bygge 4 från master (ljud + rättning ingår) via `_lock/BYGGKO.md`.
+  Kontrollera att Carl står som ACCEPTED eller INSTALLED i TestFlight, och koppla sedan bygge 4 i stället för 3 i
+  steg 4 under «Nästa steg» nedan.
+- Är 1.1 redan ute: kör `node tools/slapp.mjs 1.1.1 "Ljudet spelas nu på iPhone"` från master, efter
+  `node tools/ljud-status0-prov.mjs`. Det höjer `version.json` till 1.1.1, och då får även 1.0-telefoner 1.1-koden.
+  Det är tillåtet först när 1.1 är ute.
+- Kontrollera Pages och sha256 som i steg 7 ovan.
+
 ## Läge nu
 - **App Review:** 1.0 (bygge 2) har inskick d7878c3f, AFTER_APPROVAL, med alla fem köp. Den väntar på Apple och dras inte tillbaka.
 - **TestFlight:** 1.1 (bygge 3) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (17:15).
