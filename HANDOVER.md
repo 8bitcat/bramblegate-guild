@@ -1,10 +1,16 @@
-# Överlämning – Bramblegate Guild (2026-12-17: miljöljudet, 1.0 ute, 1.0.1 självuppdaterad, 1.1 bygge 4)
+# Överlämning – Bramblegate Guild (2026-12-17: riktiga ljudeffekter 1.0.2, miljöljudet, 1.0 ute, 1.1 bygge 4)
 
 ## Läge nu
 - **App Store:** 1.0 (bygge 2) är godkänd (d7878c3f, READY_FOR_DISTRIBUTION) med alla fem köp.
-- **Självuppdatering:** 1.0.1 «Miljöljud» ligger på Pages (version.json 1.0.1, sha256 11441679…f307 kontrollerad
-  17 dec). Den är byggd från grenen `ljud-1.0.1` (tagg v1.0.1) och innehåller 1.0-koden, status 0-rättningen,
-  miljöljudet och CC0-slingorna.
+- **Självuppdatering:** 1.0.2 «Riktiga ljudeffekter» ligger på Pages (version.json 1.0.2, sha256 189cf4af…e199
+  kontrollerad 17 dec). Den är byggd från grenen `ljud-1.0.1` (tagg v1.0.2): 1.0-koden, status 0-rättningen,
+  miljöljudet, CC0-reserven för landsbygden och branden och de 30 CC0-effekterna.
+- **Ljudeffekterna (17 dec, BESLUT.md):** `audio/sfx/` har 30 inspelade CC0-effekter ur ljudbiblioteket i stället för
+  syntljudet. Gör om dem med `python tools/effekter.py` (valen står i tabellen `E`, `--lista`). Prova med
+  `node tools/effekt-prov.mjs` och `node tools/miljo-niva.mjs`. AI-effekterna från gpu:45 behövs inte längre.
+  Från gpu:45 behövs bara musiken.
+  **När 1.1 är ute:** kör `node tools/slapp.mjs 1.1.1 "Riktiga ljudeffekter"` från master, så att 1.1 också får
+  effekterna (1.1-binären har VERSION 1.1.0 och tar inte 1.0.2). Gör ingen 1.0.3 efter det.
 - **1.1:** bygge 4 från master (miljöljud med alla fyra slingor och status 0-rättningen) är VALID. Det står som
   IN_BETA_TESTING, och Carl står som INSTALLED. **Inskick 82a6897f (17 dec 01:52), AFTER_APPROVAL, WAITING_FOR_REVIEW**,
   med köpen frostkarta och lyktpaket. Version 1.1 = 93223f65.
