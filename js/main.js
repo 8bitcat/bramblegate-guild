@@ -15,7 +15,7 @@ import { drawScreen, productName } from './screens.js';
 import * as ST from './state.js';
 import { drawModal, drawTips, tipStep } from './modals.js';
 import './strid.js';
-import { unlock, music, play, miljo, MILJO } from './sound.js';
+import { unlock, music, play, miljo } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk, tellServer } from './notify.js';
 import { happyMoment } from './rate.js';
@@ -111,12 +111,12 @@ const BRAND_QI = QUESTS.findIndex((q) => q[0][0] === 'A Bonfire Gone Wild');
 function miljoFor(s) {
   if (s === 'guild') {
     const hemma = ST.homeHeroes().length;
-    return { brasa: MILJO.brasa, tavern: hemma ? +(MILJO.tavern * (0.4 + 0.6 * Math.min(hemma, 6) / 6)).toFixed(3) : 0 };
+    return { brasa: 1, tavern: hemma ? +(0.4 + 0.6 * Math.min(hemma, 6) / 6).toFixed(2) : 0 };
   }
   if (s === 'watch') {
     const q = S.parties.find((p) => p.id === G.data?.id)?.q;
     if (!q || (q.r | 0) !== 0) return {};
-    return !q.chain && q.qi === BRAND_QI ? { brand: MILJO.brand, landsbygd: MILJO.landsbygd * 0.5 } : { landsbygd: MILJO.landsbygd };
+    return !q.chain && q.qi === BRAND_QI ? { brand: 1, landsbygd: 0.5 } : { landsbygd: 1 };
   }
   return {};
 }

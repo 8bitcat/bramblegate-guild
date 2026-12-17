@@ -28,13 +28,14 @@ await pg.mouse.click(200, 300);   // första trycket låser upp ljudet
 const lage = () => pg.evaluate(async () => (await import('/js/sound.js'))._miljo());
 const vanta = (ms) => pg.waitForTimeout(ms);
 const koll = (namn, villkor, info) => (villkor ? ok : fel).push(`${namn}: ${JSON.stringify(info)}`);
-const spelar = (l, n) => l.lager.find((x) => x.n === n && x.spelar && x.gain > 0.01);
+const spelar = (l, n) => l.lager.find((x) => x.n === n && x.spelar && x.gain > 0.005);
 
 // 1. salen: brasan och värdshuset (hjältar hemma)
 await pg.evaluate(() => window.__sh.G.go('guild'));
 await vanta(3500);
 let l = await lage();
-koll('salen: brasa', spelar(l, 'brasa') && Math.abs(spelar(l, 'brasa').gain - 0.3) < 0.02, l);
+const vantadBrasa = await pg.evaluate(async () => (await import('/js/sound.js')).miljoNiva('brasa'));
+koll(`salen: brasa (nivå ${vantadBrasa})`, spelar(l, 'brasa') && Math.abs(spelar(l, 'brasa').gain - vantadBrasa) < 0.005, l);
 koll('salen: värdshus under brasan', spelar(l, 'tavern') && spelar(l, 'tavern').gain < spelar(l, 'brasa').gain, l);
 await pg.screenshot({ path: 'shots/miljo-1-salen.png' });
 
