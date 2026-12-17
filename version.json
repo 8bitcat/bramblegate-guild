@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "title": "Miljöljud",
-  "zip": "app-paket/bramblegate-1.0.1.zip",
-  "sha256": "11441679e9400babea104e009d6a885942360bb1358902330fb7d677db15f307"
+  "version": "1.0.2",
+  "title": "Riktiga ljudeffekter",
+  "zip": "app-paket/bramblegate-1.0.2.zip",
+  "sha256": "189cf4af7cedbfa072a8948bf672cb888d74193b25100b9735dd66f5979be199"
 }
