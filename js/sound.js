@@ -33,6 +33,7 @@ async function loadBuf(path) {
     if ((!r.ok && r.status !== 0)) throw 0;
     const b = await ac.decodeAudioData(await r.arrayBuffer());
     bufs.set(path, b);
+    if (path === 'audio/sfx/tap.m4a' && lager.size) miljo(miljoVill);   // AI-effekterna kom: miljön till sin vanliga nivå
     return b;
   } catch { missing.add(path); return null; }
 }
@@ -111,20 +112,24 @@ export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain
 export function setSfx(on) { S.sfx = !!on; persist(); miljoOnOff(); if (ac) { ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); glideGain.gain.setTargetAtTime(on && loops.glide.src ? loops.glide.vol : 0, ac.currentTime, 0.1); } }
 
 // ---------- miljöljudet (slingorna Carl godkände 16 dec, BESLUT.md 2026-12-17) ----------
-// Flera lager samtidigt (brasan + värdshuset i salen, landsbygden + branden i uppdragsvyn). miljo({namn: nivå})
+// Flera lager samtidigt (brasan + värdshuset i salen, landsbygden + branden i uppdragsvyn). miljo({namn: andel})
 // tonar in lagren som nämns (2 s), tonar ut de andra (1,5 s) och ändrar nivån mjukt på de som redan spelar.
-// Filerna är -23 LUFS (tools/miljoljud.mjs). Nivåerna är uppmätta mot effekterna med tools/miljo-niva.mjs.
+// Filerna är -23 LUFS (tools/miljoljud.mjs). Nivån = andel × MILJO (AI-effekterna finns) eller MILJO_SYNT (bara
+// syntljud, som är 10–20 dB svagare). Uppmätt med tools/miljo-niva.mjs: miljön ska ligga 10–14 dB under effekterna.
 // Saknas en fil (t.ex. Sonniss-slingorna i webbläsaren, de finns bara i App Store-bygget) blir det tyst, utan syntljud.
 // Miljöljudet har en egen av-knapp (Mer → Miljöljud) och tystnar också när Ljud är av.
-export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.3, brand: 0.3 };
+export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.3, brand: 0.3 };              // mät om när gpu:45 kommit
+export const MILJO_SYNT = { brasa: 0.08, tavern: 0.04, landsbygd: 0.034, brand: 0.028 };   // 17 dec: salen −12, striden −10 dB
+const aiFx = () => bufs.has('audio/sfx/tap.m4a');
+export const miljoNiva = (n, ai = aiFx()) => (ai ? MILJO : MILJO_SYNT)[n] || 0;
 const MILJO_FIL = { brasa: 'brasa_oppen_spis', tavern: 'tavern_medeltid', landsbygd: 'landsbygd_gok', brand: 'brand_stor' };
 const lager = new Map();   // namn → { src, g, vol }
 let miljoVill = {};
 function miljoOnOff() { if (miljoBus) miljoBus.gain.setTargetAtTime(S.sfx && S.amb ? 1 : 0, ac.currentTime, 0.25); }
-export function miljo(vill = {}) {
-  miljoVill = vill;
+export function miljo(andel = {}) {
+  miljoVill = andel;
   if (!ac) return;      // före första trycket: unlock() spelar det som önskats
-  const t = ac.currentTime;
+  const t = ac.currentTime, vill = Object.fromEntries(Object.entries(andel).map(([n, k]) => [n, +(miljoNiva(n) * k).toFixed(4)]));
   for (const [n, L] of lager) {
     if (vill[n] > 0) continue;
     lager.delete(n);
