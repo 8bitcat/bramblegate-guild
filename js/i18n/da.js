@@ -407,6 +407,8 @@ export default {
   "Music: off": "Musik: fra",
   "Sounds: on": "Lyde: til",
   "Sounds: off": "Lyde: fra",
+  "Ambience: on": "Miljølyd: til",
+  "Ambience: off": "Miljølyd: fra",
   "Notifications: on": "Beskeder: til",
   "Notifications: off": "Beskeder: fra",
   "Language": "Sprog",

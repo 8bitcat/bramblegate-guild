@@ -407,6 +407,8 @@ export default {
   "Music: off": "Müzik: kapalı",
   "Sounds: on": "Sesler: açık",
   "Sounds: off": "Sesler: kapalı",
+  "Ambience: on": "Ortam sesi: açık",
+  "Ambience: off": "Ortam sesi: kapalı",
   "Notifications: on": "Bildirimler: açık",
   "Notifications: off": "Bildirimler: kapalı",
   "Language": "Dil",

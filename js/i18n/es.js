@@ -407,6 +407,8 @@ export default {
   "Music: off": "Música: no",
   "Sounds: on": "Sonidos: sí",
   "Sounds: off": "Sonidos: no",
+  "Ambience: on": "Ambiente: sí",
+  "Ambience: off": "Ambiente: no",
   "Notifications: on": "Avisos: sí",
   "Notifications: off": "Avisos: no",
   "Language": "Idioma",

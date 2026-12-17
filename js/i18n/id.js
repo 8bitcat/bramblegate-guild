@@ -407,6 +407,8 @@ export default {
   "Music: off": "Musik: mati",
   "Sounds: on": "Suara: nyala",
   "Sounds: off": "Suara: mati",
+  "Ambience: on": "Suasana: nyala",
+  "Ambience: off": "Suasana: mati",
   "Notifications: on": "Notifikasi: nyala",
   "Notifications: off": "Notifikasi: mati",
   "Language": "Bahasa",
