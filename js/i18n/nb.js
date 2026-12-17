@@ -286,6 +286,8 @@ export default {
   "Music: off": "Musikk: av",
   "Sounds: on": "Lyder: på",
   "Sounds: off": "Lyder: av",
+  "Ambience: on": "Miljølyd: på",
+  "Ambience: off": "Miljølyd: av",
   "Notifications: on": "Varsler: på",
   "Notifications: off": "Varsler: av",
   "Language": "Språk",

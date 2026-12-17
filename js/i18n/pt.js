@@ -286,6 +286,8 @@ export default {
   "Music: off": "Música: não",
   "Sounds: on": "Sons: sim",
   "Sounds: off": "Sons: não",
+  "Ambience: on": "Ambiente: sim",
+  "Ambience: off": "Ambiente: não",
   "Notifications: on": "Notificações: sim",
   "Notifications: off": "Notificações: não",
   "Language": "Idioma",

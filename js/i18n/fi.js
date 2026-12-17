@@ -286,6 +286,8 @@ export default {
   "Music: off": "Musa: pois",
   "Sounds: on": "Äänet: päällä",
   "Sounds: off": "Äänet: pois",
+  "Ambience: on": "Taustaäänet: päällä",
+  "Ambience: off": "Taustaäänet: pois",
   "Notifications: on": "Ilmoitukset: päällä",
   "Notifications: off": "Ilmoitukset: pois",
   "Language": "Kieli",

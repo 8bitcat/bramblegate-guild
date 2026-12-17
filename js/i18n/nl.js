@@ -286,6 +286,8 @@ export default {
   "Music: off": "Muziek: uit",
   "Sounds: on": "Geluid: aan",
   "Sounds: off": "Geluid: uit",
+  "Ambience: on": "Sfeer: aan",
+  "Ambience: off": "Sfeer: uit",
   "Notifications: on": "Meldingen: aan",
   "Notifications: off": "Meldingen: uit",
   "Language": "Taal",

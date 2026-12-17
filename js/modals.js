@@ -15,7 +15,7 @@ import {
 import { fmtTime, fmtMin, fmtN, fit, qTitle, clsName, regName, stars, heroFrame, chanceCol, productName, productDesc, doBuy, friends } from './screens.js';
 import { priceText, restore } from './shop.js';
 import { notisOn, setNotis, askOnce, declineAsk } from './notify.js';
-import { soundOn, musicOn, setSfx, setMusic, play } from './sound.js';
+import { soundOn, musicOn, ambOn, setSfx, setMusic, setAmb, play } from './sound.js';
 import { vanner } from './vanner.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { moreGames, loadMore, moreIcon, openStore } from './flerspel.js';
@@ -402,6 +402,7 @@ M.more = (c) => {
   const rows = [
     [musicOn() ? L(['Music: on', 'Musik: på']) : L(['Music: off', 'Musik: av']), 'music', () => setMusic(!musicOn())],
     [soundOn() ? L(['Sounds: on', 'Ljud: på']) : L(['Sounds: off', 'Ljud: av']), 'sound', () => setSfx(!soundOn())],
+    [ambOn() ? L(['Ambience: on', 'Miljöljud: på']) : L(['Ambience: off', 'Miljöljud: av']), 'lantern', () => setAmb(!ambOn())],
     [notisOn() ? L(['Notifications: on', 'Notiser: på']) : L(['Notifications: off', 'Notiser: av']), 'bell', () => setNotis(!notisOn())],
     [`${L(['Language', 'Språk'])}: ${langName(LANG)}`, 'globe', () => G.show('lang')],
     [L(['How to play', 'Så spelar du']), 'book', () => { G.guideStep = 0; G.close(); G.show('guide'); }],
@@ -410,7 +411,7 @@ M.more = (c) => {
     [L(['Rate Bramblegate Guild', 'Betygsätt Bramblegate Guild']), 'heart', () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`)],
     [L(['Privacy', 'Integritet']), 'lock', () => openUrl(WEB + 'privacy.html')],
   ];
-  rows.forEach(([lab, ic, fn], i) => button(c, r.x, r.y + 2 + i * 29, r.w, 24, lab, fn, { kind: i < 3 ? 'teal' : 'pap', icon: ic }));
+  rows.forEach(([lab, ic, fn], i) => button(c, r.x, r.y + 2 + i * 27, r.w, 23, lab, fn, { kind: i < 4 ? 'teal' : 'pap', icon: ic }));
   text(c, `Bramblegate Guild ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 8, { align: 'c', color: PAL.pap4 });
 };
 export function openUrl(u) { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { location.href = u; } }

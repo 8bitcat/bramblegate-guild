@@ -286,6 +286,8 @@ export default {
   "Music: off": "Musik: aus",
   "Sounds: on": "Töne: an",
   "Sounds: off": "Töne: aus",
+  "Ambience: on": "Umgebung: an",
+  "Ambience: off": "Umgebung: aus",
   "Notifications: on": "Mitteilungen: an",
   "Notifications: off": "Mitteilungen: aus",
   "Language": "Sprache",

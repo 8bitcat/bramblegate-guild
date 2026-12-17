@@ -8,12 +8,12 @@ import {
   S, isNew, persist, markDay, markSession, touch, bumpStreak, owns, today, ensureStart, refreshBoard, collect, partiesHome,
   partiesOut, useHorse, heroById, streakNow, topRegion, nick, skip, now,
 } from './state.js';
-import { CLASSES, BARKS } from './data.js';
+import { CLASSES, BARKS, QUESTS } from './data.js';
 import { drawScreen, productName } from './screens.js';
 import * as ST from './state.js';
 import { drawModal, drawTips, tipStep } from './modals.js';
 import './strid.js';
-import { unlock, music, play } from './sound.js';
+import { unlock, music, play, miljo, MILJO } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk, tellServer } from './notify.js';
 import { happyMoment } from './rate.js';
@@ -96,8 +96,26 @@ G.onBought = (k) => {
 };
 const REG_MUSIC = ['vale', 'mistwood', 'saltcoast', 'ashpeaks'];
 const musicFor = (s) => (s === 'map' ? REG_MUSIC[Math.max(0, Math.min(3, topRegion()))] : s === 'watch' ? REG_MUSIC[S.parties.find((p) => p.id === G.data?.id)?.q.r | 0] : 'hall');
+// miljöljudet (BESLUT.md 2026-12-17): brasan i salen hela tiden, värdshuset under den när hjältar är hemma (fler
+// hemma = högre), landsbygden i uppdragsvyn i Björnbärsdalen och branden under «En brasa som skenat».
+const BRAND_QI = QUESTS.findIndex((q) => q[0][0] === 'A Bonfire Gone Wild');
+function miljoFor(s) {
+  if (s === 'guild') {
+    const hemma = ST.homeHeroes().length;
+    return { brasa: MILJO.brasa, tavern: hemma ? +(MILJO.tavern * (0.4 + 0.6 * Math.min(hemma, 6) / 6)).toFixed(3) : 0 };
+  }
+  if (s === 'watch') {
+    const q = S.parties.find((p) => p.id === G.data?.id)?.q;
+    if (!q || (q.r | 0) !== 0) return {};
+    return !q.chain && q.qi === BRAND_QI ? { brand: MILJO.brand, landsbygd: MILJO.landsbygd * 0.5 } : { landsbygd: MILJO.landsbygd };
+  }
+  return {};
+}
+let miljoNu = '';
+function miljoTick() { const m = miljoFor(G.screen), k = JSON.stringify(m); if (k !== miljoNu) { miljoNu = k; miljo(m); } }
 G.onScreen = (s) => {
   music(musicFor(s));
+  miljoTick();
   if (s === 'shop') G.st8('butik_oppnad');
   if (s === 'heroes') tipStep(4);
   if (s === 'map') { tipStep(5); G.st8('karta_oppnad'); }
@@ -122,7 +140,7 @@ async function thanks() {
 let ready = false;
 resize(); initInput(cv);
 window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 200));
-const firstTouch = () => { unlock(); if (ready) music(musicFor(G.screen)); window.removeEventListener('pointerdown', firstTouch); };
+const firstTouch = () => { miljoNu = ''; miljoTick(); unlock(); if (ready) music(musicFor(G.screen)); window.removeEventListener('pointerdown', firstTouch); };
 window.addEventListener('pointerdown', firstTouch);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { markSession(); markDay(); refreshBoard(); thanks(); } else { touch(); persist(); } });
 
@@ -144,11 +162,12 @@ function boot() {
 }
 boot();
 
-let last = performance.now(), boardT = 0;
+let last = performance.now(), boardT = 0, miljoT = 0;
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 10 ? f : 1; } catch { return 1; } })();
 function frame(t) {
   const dt = Math.min(0.1, (t - last) / 1000) * (window.__fart || FART); last = t; G.t += dt;
   if (G.t - boardT > 5) { boardT = G.t; refreshBoard(); }
+  if (G.t - miljoT > 1) { miljoT = G.t; miljoTick(); }
   ctx.imageSmoothingEnabled = false;
   begin();
   drawScreen(ctx, G.modal ? 0 : dt);

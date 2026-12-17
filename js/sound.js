@@ -1,11 +1,11 @@
 // Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/bg_kedja.sh).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
 const KEY = 'bramblegate.ljud';
-const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
+const S = (() => { try { return { music: true, sfx: true, amb: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true, amb: true }; } })();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
-export const soundOn = () => S.sfx, musicOn = () => S.music;
+export const soundOn = () => S.sfx, musicOn = () => S.music, ambOn = () => S.amb;
 
-let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
+let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null, miljoBus = null;
 const bufs = new Map(), missing = new Set();
 const SFX = ['tap', 'note_tear', 'door', 'coins', 'chest', 'depart', 'return', 'levelup', 'equip', 'fail', 'success', 'unlock', 'buy', 'gift', 'board_new', 'quill', 'heal', 'bark_knight', 'bark_witch', 'bark_thief', 'bark_archer', 'bark_priest', 'bark_smith'];
 const MUSIC = ['hall', 'vale', 'mistwood', 'saltcoast', 'ashpeaks'];
@@ -18,6 +18,7 @@ function ctxOk() {
       musicGain = ac.createGain(); musicGain.gain.value = 0; musicGain.connect(ac.destination);
       ambGain = ac.createGain(); ambGain.gain.value = 0; ambGain.connect(ac.destination);
       glideGain = ac.createGain(); glideGain.gain.value = 0; glideGain.connect(ac.destination);
+      miljoBus = ac.createGain(); miljoBus.gain.value = S.sfx && S.amb ? 1 : 0; miljoBus.connect(ac.destination);
     } catch { return false; }
   }
   if (ac.state === 'suspended') ac.resume().catch(() => {});
@@ -107,8 +108,53 @@ export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
 export function loopOn(name, vol = 0.5) { loops.glide.vol = vol; setLoop('glide', name, `audio/sfx/${name}.m4a`); }
 export function loopOff() { setLoop('glide', null, null); }
 export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }
-export function setSfx(on) { S.sfx = !!on; persist(); if (ac) { ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); glideGain.gain.setTargetAtTime(on && loops.glide.src ? loops.glide.vol : 0, ac.currentTime, 0.1); } }
+export function setSfx(on) { S.sfx = !!on; persist(); miljoOnOff(); if (ac) { ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); glideGain.gain.setTargetAtTime(on && loops.glide.src ? loops.glide.vol : 0, ac.currentTime, 0.1); } }
+
+// ---------- miljöljudet (slingorna Carl godkände 16 dec, BESLUT.md 2026-12-17) ----------
+// Flera lager samtidigt (brasan + värdshuset i salen, landsbygden + branden i uppdragsvyn). miljo({namn: nivå})
+// tonar in lagren som nämns (2 s), tonar ut de andra (1,5 s) och ändrar nivån mjukt på de som redan spelar.
+// Filerna är -23 LUFS (tools/miljoljud.mjs). Nivåerna är uppmätta mot effekterna med tools/miljo-niva.mjs.
+// Saknas en fil (t.ex. Sonniss-slingorna i webbläsaren, de finns bara i App Store-bygget) blir det tyst, utan syntljud.
+// Miljöljudet har en egen av-knapp (Mer → Miljöljud) och tystnar också när Ljud är av.
+export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.3, brand: 0.3 };
+const MILJO_FIL = { brasa: 'brasa_oppen_spis', tavern: 'tavern_medeltid', landsbygd: 'landsbygd_gok', brand: 'brand_stor' };
+const lager = new Map();   // namn → { src, g, vol }
+let miljoVill = {};
+function miljoOnOff() { if (miljoBus) miljoBus.gain.setTargetAtTime(S.sfx && S.amb ? 1 : 0, ac.currentTime, 0.25); }
+export function miljo(vill = {}) {
+  miljoVill = vill;
+  if (!ac) return;      // före första trycket: unlock() spelar det som önskats
+  const t = ac.currentTime;
+  for (const [n, L] of lager) {
+    if (vill[n] > 0) continue;
+    lager.delete(n);
+    L.g.gain.cancelScheduledValues(t); L.g.gain.setValueAtTime(L.g.gain.value, t); L.g.gain.linearRampToValueAtTime(0, t + 1.5);
+    setTimeout(() => { try { L.src?.stop(); L.g.disconnect(); } catch { /* ok */ } }, 1700);
+  }
+  for (const [n, vol] of Object.entries(vill)) {
+    if (!(vol > 0) || !MILJO_FIL[n]) continue;
+    const L = lager.get(n);
+    if (L) {
+      if (Math.abs(L.vol - vol) > 0.001) { L.vol = vol; if (L.src) { L.g.gain.cancelScheduledValues(t); L.g.gain.setValueAtTime(L.g.gain.value, t); L.g.gain.linearRampToValueAtTime(vol, t + 1.5); } }
+      continue;
+    }
+    const nytt = { src: null, g: ac.createGain(), vol };
+    nytt.g.gain.value = 0; nytt.g.connect(miljoBus);
+    lager.set(n, nytt);
+    loadBuf(`audio/amb/${MILJO_FIL[n]}.m4a`).then((b) => {
+      if (!b || lager.get(n) !== nytt) { if (!b) lager.delete(n); return; }
+      const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.connect(nytt.g);
+      const t0 = ac.currentTime + 0.05;
+      src.start(t0, Math.random() * b.duration * 0.8);   // olika startläge, så att samma ställe inte hörs varje gång
+      nytt.src = src;
+      nytt.g.gain.setValueAtTime(0, t0); nytt.g.gain.linearRampToValueAtTime(nytt.vol, t0 + 2);
+    });
+  }
+}
+export function setAmb(on) { S.amb = !!on; persist(); miljoOnOff(); }
+export const _miljo = () => ({ bus: miljoBus ? miljoBus.gain.value : null, lager: [...lager].map(([n, L]) => ({ n, vol: L.vol, gain: L.g.gain.value, spelar: !!L.src })) });
+
 // iOS: ljudet får starta först efter ett tryck
-export function unlock() { if (ctxOk()) preload(); }
+export function unlock() { if (ctxOk()) { preload(); miljo(miljoVill); } }
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
-export const _sound = { SFX, MUSIC };
+export const _sound = { SFX, MUSIC, SYN };
