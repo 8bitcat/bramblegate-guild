@@ -165,6 +165,7 @@ const ICON = {
   heart(P) { P.rect(3, 4, 4, 5, ROD[1]); P.rect(9, 4, 4, 5, ROD[1]); P.rect(4, 9, 8, 2, ROD[1]); P.rect(6, 11, 4, 1, ROD[2]); P.rect(7, 12, 2, 1, ROD[2]); P.rect(6, 6, 4, 3, ROD[1]); P.rect(4, 4, 2, 2, ROD[0]); P.rect(12, 5, 1, 4, ROD[2]); },
   music(P) { P.rect(6, 3, 1, 8, K); P.rect(11, 2, 1, 8, K); P.rect(6, 2, 6, 2, TRA[3]); P.ellips(5, 11, 2, 2, TRA[3]); P.ellips(10, 10, 2, 2, TRA[3]); P.px(4, 10, TRA[1]); P.px(9, 9, TRA[1]); },
   sound(P) { P.rect(2, 6, 3, 4, STEN[2]); P.rect(5, 4, 2, 8, STEN[2]); P.rect(7, 2, 1, 12, STEN[2]); P.px(10, 6, STEN[3]); P.px(10, 9, STEN[3]); P.rect(11, 7, 1, 2, STEN[3]); P.rect(12, 4, 1, 8, STEN[3]); P.rect(3, 6, 1, 1, STEN[0]); },
+  lantern(P) { P.rect(6, 1, 4, 1, STEN[3]); P.rect(7, 2, 2, 1, STEN[3]); P.rect(4, 3, 8, 2, ROD[2]); P.rect(4, 5, 8, 7, GUL[1]); P.rect(5, 6, 3, 5, GUL[0]); P.rect(4, 5, 1, 7, ROD[1]); P.rect(11, 5, 1, 7, ROD[2]); P.rect(4, 12, 8, 2, ROD[2]); P.rect(7, 14, 2, 1, GUL[2]); },
   globe(P) { P.ellips(8, 8, 6, 6, VAT[2]); P.ellips(8, 8, 5, 5, VAT[1]); P.rect(5, 5, 3, 3, GRAS[2]); P.rect(9, 9, 3, 2, GRAS[2]); P.rect(4, 9, 2, 2, GRAS[3]); P.px(5, 4, VAT[0]); P.px(4, 5, VAT[0]); },
   plus(P) { P.rect(7, 3, 2, 10, GRAS[1]); P.rect(3, 7, 10, 2, GRAS[1]); P.px(7, 3, GRAS[0]); P.px(3, 7, GRAS[0]); },
   hammer(P) { for (let i = 0; i < 8; i++) P.rect(4 + i, 12 - i, 1, 1, TRA[2]); P.rect(9, 2, 5, 4, STEN[2]); P.rect(9, 2, 5, 1, STEN[1]); P.rect(13, 3, 1, 3, STEN[3]); },
