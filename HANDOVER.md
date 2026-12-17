@@ -1,41 +1,42 @@
-# Överlämning – Bramblegate Guild (2026-12-15, slutlig: 1.1 Frostfjällen i TestFlight)
-
-## ⚑ Först: ljudet ut till telefonerna (OTA 1.0.1 och 1.1), när gpu:45 är klart
-Starta inte om gpu:45 själv. Kön släpps i tur och ordning (App Store-läget 16 dec). Väck sessionen när jobbet är klart.
-
-**Bra att veta:** Pages publicerar från **master** (`/`), och appen läser `version.json` därifrån. Spelversionen
-(`VERSION` i `js/config.js`) är 1.0.0 i 1.0-binären och 1.1.0 i 1.1-binären. En `version.json` på 1.0.1 når alltså bara
-1.0, och 1.1 går aldrig bakåt. `tools/slapp.mjs` pushar med vanlig `git push` från den gren som är utcheckad. Det
-fungerar inte för 1.0.1, så den släpps för hand enligt stegen nedan.
-
-**OTA 1.0.1 (för 1.0, med texten «Ljudet spelas nu på iPhone»):**
-1. Lägg ljudet på master: `audio/music/*.m4a` och `audio/sfx/*.m4a` från bg_kedja.sh. Committa.
-2. `git switch ljud-1.0.1`, sedan `git checkout master -- audio/`.
-3. Prov: `node tools/ljud-status0-prov.mjs` (ska ge «inga fel») och `node tools/prov.mjs sv`.
-4. Sätt `VERSION = '1.0.1'` i `js/config.js` och kör `node app/paket.mjs`. Sista raden ger `{zip, sha256}`.
-5. Skriv `version.json` = `{"version":"1.0.1","title":"Ljudet spelas nu på iPhone","zip":"app-paket/bramblegate-1.0.1.zip","sha256":"…"}`.
-   Committa på `ljud-1.0.1` och tagga `v1.0.1`.
-6. `git switch master`, sedan `git checkout ljud-1.0.1 -- version.json app-paket/bramblegate-1.0.1.zip`. Committa och kör
-   `bash tools/push.sh origin master ljud-1.0.1 v1.0.1`.
-7. Kontrollera efter ungefär 1 minut:
-   - `curl -s https://8bitcat.github.io/bramblegate-guild/version.json` ska visa 1.0.1.
-   - `curl -sL …/app-paket/bramblegate-1.0.1.zip | sha256sum` ska ge samma sha256 som i `version.json`.
-8. Lyssna på musik och effekter på en telefon med 1.0, efter två starter. Skriv sedan i BESLUT.md och kör `klart.mjs --typ slappt`.
-   Är 1.0 inte ute än: gör steg 1–7 ändå. Paketet väntar då på Pages och hämtas vid första starten.
-
-**1.1 (ljudet till 1.1-spelarna):**
-- Är 1.1 inte inskickad: gör hellre bygge 4 från master (ljud + rättning ingår) via `_lock/BYGGKO.md`.
-  Kontrollera att Carl står som ACCEPTED eller INSTALLED i TestFlight, och koppla sedan bygge 4 i stället för 3 i
-  steg 4 under «Nästa steg» nedan.
-- Är 1.1 redan ute: kör `node tools/slapp.mjs 1.1.1 "Ljudet spelas nu på iPhone"` från master, efter
-  `node tools/ljud-status0-prov.mjs`. Det höjer `version.json` till 1.1.1, och då får även 1.0-telefoner 1.1-koden.
-  Det är tillåtet först när 1.1 är ute.
-- Kontrollera Pages och sha256 som i steg 7 ovan.
+# Överlämning – Bramblegate Guild (2026-12-17: miljöljudet, 1.0 ute, 1.0.1 självuppdaterad, 1.1 bygge 4)
 
 ## Läge nu
-- **App Review:** 1.0 (bygge 2) har inskick d7878c3f, AFTER_APPROVAL, med alla fem köp. Den väntar på Apple och dras inte tillbaka.
-- **TestFlight:** 1.1 (bygge 3) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (17:15).
-- **Repot:** master är pushad. Inget pågår i sessionen: timvakten är stoppad och inga bakgrundsskal körs.
+- **App Store:** 1.0 (bygge 2) är godkänd (d7878c3f, READY_FOR_DISTRIBUTION) med alla fem köp.
+- **Självuppdatering:** 1.0.1 «Miljöljud» ligger på Pages (version.json 1.0.1, sha256 11441679…f307 kontrollerad
+  17 dec). Den är byggd från grenen `ljud-1.0.1` (tagg v1.0.1) och innehåller 1.0-koden, status 0-rättningen,
+  miljöljudet och CC0-slingorna.
+- **1.1:** bygge 4 från master (miljöljud med alla fyra slingor och status 0-rättningen) byggs hemma, job-000202, logg
+  `bygg-1.1-4.log`. Bygge 3 ligger kvar i TestFlight. Se «Nästa steg» för inskicket.
+
+## Miljöljudet (17 dec, BESLUT.md 17 dec)
+- **Slingorna:** `audio/amb/` (CC0: brasa_oppen_spis, tavern_medeltid) och `ljud-app/amb/` (Sonniss: landsbygd_gok,
+  brand_stor). `ljud-app/` står i .gitignore. Båda görs om från ljudbiblioteket med `node tools/miljoljud.mjs [--om]`.
+- **Sonniss-regeln:** repot är publikt och Pages publicerar master.
+  - Sonniss-filerna committas aldrig.
+  - `app/build.mjs` tar med dem i App Store-bygget, och `build.mjs --ota` (som `app/paket.mjs` kör) tar bort dem.
+  - `paket.mjs` stoppar om de ändå hamnar i paketet.
+- **Koden:** `js/sound.js` (`miljo()`, `MILJO`, `MILJO_SYNT`, `setAmb`) och `js/main.js` (`miljoFor`). Knappen Mer → Miljöljud.
+- **Nivå:** medan spelet bara har syntljud gäller `MILJO_SYNT`, och miljön ligger 10–12 dB under effekterna.
+  När `audio/sfx/tap.m4a` finns byter spelet själv till `MILJO` (0,3). **Kör `node tools/miljo-niva.mjs` när gpu:45 är
+  klart** och justera `MILJO` så att skillnaden blir 10–14 dB.
+- **Prov:** `node tools/miljo-prov.mjs` (11 kontroller) och `node tools/miljo-niva.mjs`.
+- **Känd brist:** capgo byter ut hela webbpaketet vid självuppdatering. Sonniss-slingorna i 1.1 (4) försvinner alltså
+  vid första självuppdateringen av 1.1 (1.1.1 osv.), och spelet blir då tyst där, utan fel.
+  - Rekommenderat: byt dem mot CC0-slingor ur ljudbiblioteket, eller låt Carl bestämma.
+  - Alternativ: gör självuppdateringen till capgos manifestläge, som kopierar oförändrade filer från appen. Det
+    kräver att version.json/appupdate.js görs om och provas noga.
+
+## AI-ljudet (gpu:45, fortfarande ⏸ PAUSAD 17 dec)
+Starta inte om gpu:45 själv. Kön släpps i tur och ordning. **När jobbet är klart:**
+- **1.0:** gör självuppdateringen 1.0.2 «Ljudet spelas nu på iPhone» från grenen `ljud-1.0.1` på samma sätt som 1.0.1:
+  1. Lägg `audio/music` och `audio/sfx` på master och committa.
+  2. `git switch ljud-1.0.1` och `git checkout master -- audio/music audio/sfx`.
+  3. Kör proven (`ljud-status0-prov`, `prov sv`, `miljo-prov`).
+  4. Sätt `VERSION = '1.0.2'` och kör `node app/paket.mjs`. Skriv version.json, committa och tagga v1.0.2.
+  5. `git switch master` och `git checkout ljud-1.0.1 -- version.json app-paket/bramblegate-1.0.2.zip`. Committa.
+  6. `bash tools/push.sh origin master ljud-1.0.1 v1.0.2`, och kontrollera version.json och sha256 på Pages.
+  - Hoppa över 1.0.2 om 1.1 redan är ute. Kör då `node tools/slapp.mjs 1.1.1 "…"` från master.
+- **Nivån:** mät om miljöljudet med `tools/miljo-niva.mjs`.
 
 ## Ljudfelet på iPhone (16 dec, LJUDFIX-16-DEC.md)
 - **Rättat:** `js/sound.js` godtar status 0 från Capacitors filserver (1f529b0 på master). Det var den enda ljudhämtningen i spelet.
@@ -65,15 +66,15 @@ fungerar inte för 1.0.1, så den släpps för hand enligt stegen nedan.
 - **Framhävda köp (APPLE-FEL.md C):** inga finns, och inga ska läggas till eftersom spelet saknar hantering av PurchaseIntent.
 
 ## Väntar
-1. **Apple** granskar 1.0 (2). Tornet väcker sessionen när läget ändras.
+1. **Bygge 4** (job-000202): VALID, sedan TestFlight och inskick av 1.1 enligt «Nästa steg».
 2. **Grafikkortet:** gpu:45 (job-000119, AI-ljudet) står som ⏸ PAUSAD (ingen process) i KO.md (16 dec 09:25). Loggen `bg-ljud.log` slutar 04:28 på plats 5. Ljudet kommer först när jobbet har körts.
 
 ## Nästa steg när jag väcks
-- **När 1.0 är godkänd, skicka in 1.1:**
+- **1.0 är godkänd (17 dec). Skicka in 1.1 med bygge 4 när det är VALID och Carl står som ACCEPTED/INSTALLED:**
   1. `node asc/asc-ny-version.mjs 1.1` (svarar SKAPAD eller FINNS. VANTAR betyder att 1.0 inte är klar).
   2. `node asc/asc-app.mjs version` (texter och Nyheter i versionen på 15 språk).
   3. `node asc/asc-gamecenter.mjs koppla 1.1`.
-  4. `node asc/asc-app.mjs bygge` (koppla bygge 3), sedan `koll` och `skicka`. AFTER_APPROVAL, och frostkarta och lyktpaket följer med i samma reviewSubmission.
+  4. `node asc/asc-app.mjs bygge` (koppla bygge 4), sedan `koll` och `skicka`. AFTER_APPROVAL, och frostkarta och lyktpaket följer med i samma reviewSubmission.
   5. Skriv i BESLUT.md, committa och pusha med `bash tools/push.sh origin master`. Rapportera inskicks-id:t till appstore-oversikt-4e och kör `klart.mjs --typ slappt`.
   - Svarar ASC 429 (nyckeln delas): vänta och försök igen. Försök inte flera gånger i rad.
 - **När 1.0 avvisas:** läs avslaget med `node asc/asc-app.mjs inskick`. Rätta mot `D:\GamesProjects\APPLE-FEL.md` och skicka in 1.0 igen.
