@@ -5,8 +5,9 @@
 - **Självuppdatering:** 1.0.1 «Miljöljud» ligger på Pages (version.json 1.0.1, sha256 11441679…f307 kontrollerad
   17 dec). Den är byggd från grenen `ljud-1.0.1` (tagg v1.0.1) och innehåller 1.0-koden, status 0-rättningen,
   miljöljudet och CC0-slingorna.
-- **1.1:** bygge 4 från master (miljöljud med alla fyra slingor och status 0-rättningen) byggs hemma, job-000202, logg
-  `bygg-1.1-4.log`. Bygge 3 ligger kvar i TestFlight. Se «Nästa steg» för inskicket.
+- **1.1:** bygge 4 från master (miljöljud med alla fyra slingor och status 0-rättningen) är VALID. Det står som
+  IN_BETA_TESTING, och Carl står som INSTALLED. **Inskick 82a6897f (17 dec 01:52), AFTER_APPROVAL, WAITING_FOR_REVIEW**,
+  med köpen frostkarta och lyktpaket. Version 1.1 = 93223f65.
 
 ## Miljöljudet (17 dec, BESLUT.md 17 dec)
 - **Slingorna:** `audio/amb/` (CC0: brasa_oppen_spis, tavern_medeltid) och `ljud-app/amb/` (Sonniss: landsbygd_gok,
@@ -66,25 +67,18 @@ Starta inte om gpu:45 själv. Kön släpps i tur och ordning. **När jobbet är 
 - **Framhävda köp (APPLE-FEL.md C):** inga finns, och inga ska läggas till eftersom spelet saknar hantering av PurchaseIntent.
 
 ## Väntar
-1. **Bygge 4** (job-000202): VALID, sedan TestFlight och inskick av 1.1 enligt «Nästa steg».
-2. **Grafikkortet:** gpu:45 (job-000119, AI-ljudet) står som ⏸ PAUSAD (ingen process) i KO.md (16 dec 09:25). Loggen `bg-ljud.log` slutar 04:28 på plats 5. Ljudet kommer först när jobbet har körts.
+1. **Apple** granskar 1.1 (4), inskick 82a6897f. Tornet väcker sessionen när läget ändras.
+2. **Grafikkortet:** gpu:45 (job-000119, AI-ljudet) står som ⏸ PAUSAD i KO.md (17 dec). Se «AI-ljudet» ovan.
 
 ## Nästa steg när jag väcks
-- **1.0 är godkänd (17 dec). Skicka in 1.1 med bygge 4 när det är VALID och Carl står som ACCEPTED/INSTALLED:**
-  1. `node asc/asc-ny-version.mjs 1.1` (svarar SKAPAD eller FINNS. VANTAR betyder att 1.0 inte är klar).
-  2. `node asc/asc-app.mjs version` (texter och Nyheter i versionen på 15 språk).
-  3. `node asc/asc-gamecenter.mjs koppla 1.1`.
-  4. `node asc/asc-app.mjs bygge` (koppla bygge 4), sedan `koll` och `skicka`. AFTER_APPROVAL, och frostkarta och lyktpaket följer med i samma reviewSubmission.
-  5. Skriv i BESLUT.md, committa och pusha med `bash tools/push.sh origin master`. Rapportera inskicks-id:t till appstore-oversikt-4e och kör `klart.mjs --typ slappt`.
-  - Svarar ASC 429 (nyckeln delas): vänta och försök igen. Försök inte flera gånger i rad.
-- **När 1.0 avvisas:** läs avslaget med `node asc/asc-app.mjs inskick`. Rätta mot `D:\GamesProjects\APPLE-FEL.md` och skicka in 1.0 igen.
-- **När 1.1 är ute:**
-  - Händelsen: `node asc/asc-event.mjs skapa`, `bilder lyktfest app/store/event/lyktfest` och `skicka lyktfest`. Flytta tiderna i `EVENTS` om 20 dec har passerat; publicering får ske högst 14 dagar före start.
-  - Höj `version.json` först då.
-  - PPO (bonus 15): skriv `asc/asc-ppo.mjs`. Något verktyg finns inte i något av spelen.
-- **När gpu:45 är klart:**
-  - Självuppdateringen 1.0.1 byggs från grenen `ljud-1.0.1` (1.0-koden a105727 + ljudrättningen 1f529b0) med bara ljudfilerna (`audio/music/`, `audio/sfx/`). Den byggs inte från master, där 1.1 redan finns. Kör `node tools/ljud-status0-prov.mjs` före `slapp.mjs`. Texten är «Ljudet spelas nu på iPhone».
-  - Samma ljud läggs in på master till 1.1. `frostfell` faller tillbaka på `ashpeaks` tills den finns.
+- **1.1 avvisas:** läs avslaget med `node asc/asc-app.mjs inskick`. Rätta mot `D:\GamesProjects\APPLE-FEL.md` och skicka in igen
+  (`bygge`, `koll`, `skicka`).
+- **1.1 är ute:**
+  - Händelsen: `node asc/asc-event.mjs skapa`, `bilder lyktfest app/store/event/lyktfest` och `skicka lyktfest`.
+    Flytta tiderna i `EVENTS` om 20 dec har passerat. Publicering får ske högst 14 dagar före start.
+  - Höj `version.json` först då (`node tools/slapp.mjs 1.1.x "…"` från master). Tänk på att Sonniss-slingorna då
+    försvinner hos 1.1-spelarna (se «Känd brist» ovan) och bestäm det först.
+  - PPO (bonus 15): skriv `asc/asc-ppo.mjs`. Inget sådant verktyg finns i något av spelen.
 
 ## Öppna frågor
 Inga. Rekommenderade val togs och står i BESLUT.md.
