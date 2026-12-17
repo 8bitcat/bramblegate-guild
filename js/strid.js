@@ -244,13 +244,13 @@ function num(x, y, s, col) { B.nums.push({ x, y, s: String(s), col, t: 0 }); }
 function hitHero(h, d) {
   if (B.retreat) return;
   h.hp = Math.max(B.p.res === 'fail' && B.wave >= waves(B.p) ? 0 : Math.ceil(h.max * 0.2), h.hp - d); h.hurt = 0.35;
-  const [x, y] = heroPos(h); num(x + 9, y - 2, d, PAL.rod1); play('hit', 0.35, 0.8);
+  const [x, y] = heroPos(h); num(x + 9, y - 2, d, PAL.rod1); play('hit', 0.55, 0.8);
   if (B.p.res === 'fail' && B.wave >= waves(B.p) && B.heroes.some((x2) => x2.hp <= x2.max * 0.25)) { B.retreat = true; B.banner = { s: L(['Too strong! Retreat!', 'För starka! Reträtt!']), t: 0, col: PAL.rod1 }; play('fail', 0.6); }
 }
 function hitFoe(f, d, w) {
   if (f.dead) return;
   f.hp = Math.max(0, f.hp - d); f.hurt = 0.3;
-  const [x, y] = foePos(f, w); num(x + MON[f.type].w / 2, y - 2, d, PAL.gul0); play('hit', 0.4, 1.2);
+  const [x, y] = foePos(f, w); num(x + MON[f.type].w / 2, y - 2, d, PAL.gul0); play('hit', 0.6, 1.2);
   if (f.hp <= 0) f.dead = 0.01;
 }
 function act(a, isHero, w) {
@@ -263,7 +263,7 @@ function act(a, isHero, w) {
     const tgt = live[Math.floor(Math.random() * live.length)], [tx, ty] = foePos(tgt, w), m = MON[tgt.type];
     const d = Math.round((8 + a.pow * 0.8) * (0.85 + Math.random() * 0.3) * (B.p.res === 'great' ? 1.15 : 1));
     const [hx, hy] = heroPos(a), cx = tx + m.w / 2, cy = ty + m.h / 2;
-    if (a.cls === 'witch' || a.cls === 'archer' || (a.cls === 'priest')) { B.fx.push({ k: a.cls === 'archer' ? 'arrow' : a.cls === 'priest' ? 'water' : 'orb', x0: hx + 14, y0: hy + 14, x1: cx, y1: cy, t: 0, dur: 0.3, on: () => hitFoe(tgt, d, w) }); play(a.cls === 'archer' ? 'arrow' : 'zap', 0.35); }
+    if (a.cls === 'witch' || a.cls === 'archer' || (a.cls === 'priest')) { B.fx.push({ k: a.cls === 'archer' ? 'arrow' : a.cls === 'priest' ? 'water' : 'orb', x0: hx + 14, y0: hy + 14, x1: cx, y1: cy, t: 0, dur: 0.3, on: () => hitFoe(tgt, d, w) }); play(a.cls === 'archer' ? 'arrow' : 'zap', 0.5); }
     else { B.fx.push({ k: a.cls === 'smith' ? 'slam' : a.cls === 'thief' ? 'stab' : 'slash', x: cx, y: cy, t: 0 }); hitFoe(tgt, d, w); if (a.cls === 'thief') setTimeout(() => B && hitFoe(tgt, Math.round(d * 0.4), w), 140); if (a.cls === 'smith') B.shake = 0.25; }
   } else {
     const live = B.heroes.filter((h) => h.hp > 0);
