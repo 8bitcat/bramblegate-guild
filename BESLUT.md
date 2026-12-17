@@ -52,3 +52,28 @@
 - 2026-12-17 OBS: capgo byter ut hela webbpaketet vid en självuppdatering. Sonniss-slingorna i ett App Store-bygge försvinner därför efter nästa självuppdatering av den versionen (spelet blir då tyst där, utan fel). Rekommenderat: byt dem mot CC0-slingor ur biblioteket, eller gör självuppdateringen till capgos manifestläge (kopierar oförändrade filer från appen). Inget gjort än, och 1.1-bygget har dem.
 - 2026-12-17 1.1 bygge 4 hemma från master (job-000202, bygg-1.1-4.log): miljöljud med alla fyra slingor (Sonniss inbäddade i appen) + status 0-rättningen. VALID, inskickskoll utan fel och varningar, IN_BETA_TESTING, Carl INSTALLED. Version 1.1 skapad (93223f65), texter på 15 språk, Game Center kopplat, bygge 4 kopplat i stället för 3 (3 saknar ljudrättningen). Inskick 82a6897f med frostkarta och lyktpaket, AFTER_APPROVAL, WAITING_FOR_REVIEW. «Nyheter i versionen» nämner inte miljöljudet (texterna är oförändrade, rekommenderat val: ingen ny översättning nu).
 - 2026-12-17 Sonniss och självuppdateringen (beslut från App Store-läget, rekommenderat val): reservkedja i js/sound.js, appens egna filer (tillägget Miljo) → audio/amb/ → CC0. Reserverna är bondgard_djur (landsbygden) och lagereld (branden), båda CC0 och −23 LUFS, och ingår i självuppdateringen. Tillägget Miljo och res/miljo byggs in i nästa App Store-bygge enligt Hollowmeres recept (HANDOVER.md). Provat: miljo-prov lägena webb (404 → CC0) och app (låtsat tillägg, Sonniss aldrig ur audio/amb/).
+- 2026-12-17 **Ljudeffekterna** (Carl: «ljudeffekterna är fortfarande blip blopp»). AI-effekterna (gpu:45) kom aldrig, så alla effekter spelade syntljud. Nu är de 30 effekterna riktiga inspelningar ur ljudbiblioteket, alla CC0 (Kenney och OpenGameArt), så de får ligga i repot och i självuppdateringen. Inga Sonniss-effekter behövdes, så inget väntar på nästa App Store-bygge. `tools/effekter.py` gör om dem (`--lista` visar valen): mono, tystnaden i början bort, 3 ms intoning, kort uttoning, samma nivå (högsta 100 ms-RMS −16 dBFS, tap −20, quill −22, blip −24) och AAC 96 kbit/s, 292 kB totalt. Valen, som Carl kan byta på ljudbibliotekets sida (byt id:t i `E` och kör skriptet):
+  - tap = trä som knackas lätt (impactwood_light_000, 0,10 s). Varmt, inget klick.
+  - oppna/stang = en boksida vänds och en bok slås igen (bookflip3/bookclose). Rutorna spelade förut syntljud vid varje öppning.
+  - fel = en lädersäck som dunsar (dropleather), ett mjukt «nej».
+  - note_tear = papper som rivs (cards_pack_open_2). Biblioteket har ingen rivning av papper, och omslaget på en kortlek låter likadant.
+  - door = trädörr som knarrar (rpg dooropen_1). coins = en näve mynt (handlecoins2). buy = mynt som hälls upp (handlecoins).
+  - chest = kistans regel och locket som knarrar (metallatch + creak1 efter 0,12 s).
+  - depart, return, levelup, success, fail och unlock = Kenneys pizzicato-slingor, valda efter tonhöjden (inte efter namnet):
+    - depart pizzi04 (kliv uppåt)
+    - return pizzi15 (upp och landar)
+    - levelup pizzi02 (stigande skala)
+    - success pizzi10 (stigande)
+    - fail pizzi11 (fallande, snäll)
+    - unlock pizzi16 (upp en kvint)
+    Stråkar passar ett mysigt gille bättre än pip.
+  - equip = läder och spänne (handlesmallleather2). gift = magiskt glitter (magi_glitter_2, 1,4 s). heal = mjuk besvärjelse (magical_6_0).
+  - board_new = liten klocka (bell_02). Den spelas för nya lappar och när det står «Monster framför!».
+  - quill = kort rasp (interface scratch_001) när sagan skrivs fram. Den spelas högst var 110:e ms, eftersom spelet anropar den varje bildruta.
+  - Replikerna: knight = svärd som dras (drawknife1), witch = trollformel (trollspo, första sekunden), thief = kniv (knifeslice), archer = bågsträng som spänns (creak3), priest = liten kyrkklocka (bell_01, 0,9 s), smith = hammare mot städ (impactbell_heavy_004).
+  - Striden: hit = svärdsslag (3 melee sounds, sword_sound), zap = kort trolldomsglitter (magi_glitter, 0,42 s), arrow = pil som susar (sfx100v2_air_03). play() varierar tonhöjden lite (±4–12 %) på täta effekter, så att samma inspelning inte hörs om och om igen.
+  - blip() (textmumlet) = en stavelse på 85 ms ur en kvinnoröst (voiceover_pack_1_female), med tonhöjd efter figuren och slumpad ±12 %, i stället för fyrkantvåg. Obs: blip() anropas inte någonstans i spelet i dag. Sagan använder quill.
+- 2026-12-17 play() spelar inte längre syntljud medan en fil laddas, bara vid 404. Förut spelade det första trycket efter starten syntljud. Filen spelas när den kommit om det tar under 350 ms, och klick = tap.
+- 2026-12-17 Nivån (tools/miljo-niva.mjs, som nu räknar med spelets egna volymer i play()): striden blev för stark mot effekterna (bara 3–4 dB). Slag, trolldom och pilar höjs därför i strid.js (hit 0,35/0,4 → 0,55/0,6, zap/arrow 0,35 → 0,5), och miljön i uppdragsvyn sänks (MILJO landsbygd och brand 0,3 → 0,17). Uppmätt: salen 12,0 dB, striden 12,6 dB, branden 11,5 dB under effekterna (målet 10–14).
+- 2026-12-17 Prov: `node tools/effekt-prov.mjs` visar att alla 30 laddas från fil, ingen ligger i `missing`, ingen fil ger 404, 0 oscillatorer (inget syntljud) när alla spelas och när spelet öppnar och stänger rutor, och alla är ≤ 1,5 s (tap ≤ 0,15 s) med ≤ 15 ms tystnad i början. miljo-prov, ljud-status0-prov (32 av 32), prov sv och stridprov gav inga fel.
+- 2026-12-17 Släpp: 1.1 väntar fortfarande på granskning (WAITING_FOR_REVIEW), och version.json kan bara peka på ett paket. Därför går effekterna ut som självuppdatering 1.0.2 från grenen ljud-1.0.1 (1.0-koden), så att alla med 1.0 får dem nu. 1.1-binären har VERSION 1.1.0 och tar inte 1.0.2. Effekterna når 1.1 som 1.1.1 från master så fort 1.1 är ute.

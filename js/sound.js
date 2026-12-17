@@ -1,5 +1,6 @@
-// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/bg_kedja.sh).
-// Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
+// Ljudet. Effekterna i audio/sfx är inspelade CC0-ljud ur ljudbiblioteket (tools/effekter.py, valen i BESLUT.md 17 dec).
+// Musiken i audio/music görs av vår lokala AI (gpu:45). Saknas en fil (404) spelas en enkel syntton i stället, så att
+// varje tryck alltid hörs. Medan en fil fortfarande laddas spelas den när den kommit, inte syntljudet.
 const KEY = 'bramblegate.ljud';
 const S = (() => { try { return { music: true, sfx: true, amb: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true, amb: true }; } })();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
@@ -7,7 +8,7 @@ export const soundOn = () => S.sfx, musicOn = () => S.music, ambOn = () => S.amb
 
 let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null, miljoBus = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['tap', 'note_tear', 'door', 'coins', 'chest', 'depart', 'return', 'levelup', 'equip', 'fail', 'success', 'unlock', 'buy', 'gift', 'board_new', 'quill', 'heal', 'bark_knight', 'bark_witch', 'bark_thief', 'bark_archer', 'bark_priest', 'bark_smith'];
+const SFX = ['tap', 'oppna', 'stang', 'fel', 'hit', 'zap', 'arrow', 'blip', 'note_tear', 'door', 'coins', 'chest', 'depart', 'return', 'levelup', 'equip', 'fail', 'success', 'unlock', 'buy', 'gift', 'board_new', 'quill', 'heal', 'bark_knight', 'bark_witch', 'bark_thief', 'bark_archer', 'bark_priest', 'bark_smith'];
 const MUSIC = ['hall', 'vale', 'mistwood', 'saltcoast', 'ashpeaks'];
 
 function ctxOk() {
@@ -49,7 +50,7 @@ const SYN = {
   bark_knight: ['square', [180, 150], 0.08, 0.05], bark_witch: ['sine', [500, 400, 300], 0.1, 0.05], bark_thief: ['square', [600, 700, 600], 0.05, 0.04], bark_archer: ['sine', [1200, 1600], 0.07, 0.05], bark_priest: ['sine', [330, 392], 0.15, 0.05], bark_smith: ['square', [140, 0, 140], 0.06, 0.06],
 };
 SYN.klick = SYN.tap;
-// striden (bara syntljud, inga filer): slag, trolldom, pil
+// striden: slag, trolldom, pil (reserv om filerna saknas)
 SYN.hit = ['square', [220, 140], 0.04, 0.03]; SYN.zap = ['triangle', [880, 1320, 1760], 0.03, 0.035]; SYN.arrow = ['sawtooth', [1400, 700], 0.02, 0.03];
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;
@@ -62,24 +63,42 @@ function synth(name, vol) {
     o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + len * 2);
   });
 }
-export function play(name, vol = 1, rate = 1) {
-  if (!S.sfx || !ctxOk()) return;
-  const b = bufs.get(`audio/sfx/${name}.m4a`);
-  if (!b) { loadBuf(`audio/sfx/${name}.m4a`); synth(name, vol); return; }
+// samma effekt tätare än så här spelas inte igen (quill anropas varje bildruta medan sagan skrivs fram)
+const GAP = { quill: 110, tap: 40, hit: 60, zap: 60, arrow: 60 }, senast = new Map();
+// små tonhöjdsskillnader så att täta effekter inte låter som samma inspelning om och om igen
+const VARIERA = { tap: 0.06, quill: 0.12, hit: 0.08, zap: 0.06, arrow: 0.08, coins: 0.05, equip: 0.05, bark_smith: 0.04 };
+function spela(b, vol, rate) {
   const src = ac.createBufferSource(), g = ac.createGain();
   src.buffer = b; src.playbackRate.value = rate; g.gain.value = vol;
   src.connect(g); g.connect(master); src.start();
 }
-// figurens röst när texten skrivs fram: ett kort mummel i figurens tonläge
+export function play(name, vol = 1, rate = 1) {
+  if (!S.sfx || !ctxOk()) return;
+  if (name === 'klick') name = 'tap';
+  const now = performance.now();
+  if (now - (senast.get(name) || -1e9) < (GAP[name] || 25)) return;
+  senast.set(name, now);
+  if (VARIERA[name]) rate *= 1 + (Math.random() * 2 - 1) * VARIERA[name];
+  const path = `audio/sfx/${name}.m4a`, b = bufs.get(path);
+  if (b) { spela(b, vol, rate); return; }
+  if (missing.has(path)) { synth(name, vol); return; }
+  // filen laddas fortfarande (första trycket): spela den när den kommit, om det går fort, annars syntljudet vid 404
+  loadBuf(path).then((b2) => { if (b2) { if (performance.now() - now < 350) spela(b2, vol, rate); } else synth(name, vol); });
+}
+// figurens röst när texten skrivs fram: en kort stavelse ur en röst (audio/sfx/blip.m4a) i figurens tonläge, med
+// slumpad tonhöjd så att det blir ett mjukt mummel. Syntljud bara om filen saknas.
 let lastBlip = 0;
 export function blip(pitch = 'mellan') {
   if (!S.sfx || !ctxOk()) return;
   const now = performance.now();
   if (now - lastBlip < 70) return;
   lastBlip = now;
+  const b = bufs.get('audio/sfx/blip.m4a');
+  if (b) { spela(b, 0.8, (({ lag: 0.75, mellan: 1, hog: 1.3 })[pitch] || 1) * (0.88 + Math.random() * 0.24)); return; }
+  if (!missing.has('audio/sfx/blip.m4a')) { loadBuf('audio/sfx/blip.m4a'); return; }
   const f = ({ lag: 150, mellan: 250, hog: 380 })[pitch] || 250;
   const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
-  o.type = 'square'; o.frequency.value = f * (0.9 + Math.random() * 0.25);
+  o.type = 'triangle'; o.frequency.value = f * (0.9 + Math.random() * 0.25);
   g.gain.setValueAtTime(0.028, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
   o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.06);
 }
@@ -120,7 +139,7 @@ export function setSfx(on) { S.sfx = !!on; persist(); miljoOnOff(); if (ac) { am
 // syntljud, som är 10–20 dB svagare). Uppmätt med tools/miljo-niva.mjs: miljön ska ligga 10–14 dB under effekterna.
 // Saknas en fil (t.ex. Sonniss-slingorna i webbläsaren, de finns bara i App Store-bygget) blir det tyst, utan syntljud.
 // Miljöljudet har en egen av-knapp (Mer → Miljöljud) och tystnar också när Ljud är av.
-export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.3, brand: 0.3 };              // mät om när gpu:45 kommit
+export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.17, brand: 0.17 };            // 17 dec, med effektfilerna
 export const MILJO_SYNT = { brasa: 0.08, tavern: 0.04, landsbygd: 0.034, brand: 0.028 };   // 17 dec: salen −12, striden −10 dB
 const aiFx = () => bufs.has('audio/sfx/tap.m4a');
 export const miljoNiva = (n, ai = aiFx()) => (ai ? MILJO : MILJO_SYNT)[n] || 0;
@@ -185,4 +204,4 @@ export const _miljo = () => ({ bus: miljoBus ? miljoBus.gain.value : null, lager
 // iOS: ljudet får starta först efter ett tryck
 export function unlock() { if (ctxOk()) { preload(); miljo(miljoVill); } }
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
-export const _sound = { SFX, MUSIC, SYN };
+export const _sound = { SFX, MUSIC, SYN, bufs, missing };

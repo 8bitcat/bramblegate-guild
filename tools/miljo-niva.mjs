@@ -2,7 +2,7 @@
 // med spelets egna nivåer (master 0,9, MILJO i js/sound.js) och mäter med ffmpeg ebur128.
 //   salen   : tryck, lappar, mynt, kistor, hemkomster + brasan och värdshuset (3 hjältar hemma)
 //   striden : slag, trolldom, pilar, seger + landsbygden (och «En brasa som skenat»: branden + landsbygden)
-// Effekterna är AI-filerna i audio/sfx/ om de finns (gpu:45), annars spelets syntljud. Kör om när AI-ljudet kommit.
+// Effekterna är filerna i audio/sfx/ (tools/effekter.py) med spelets egna volymer, annars spelets syntljud.
 //   node tools/miljo-niva.mjs     → tabell, och shots/miljo-niva-*.wav
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
@@ -15,9 +15,10 @@ const pg = await b.newPage();
 await pg.route('**/audio/amb/{landsbygd_gok,brand_stor}.m4a', (r) => r.fulfill({ status: 200, contentType: 'audio/mp4', body: fs.readFileSync(`ljud-app/amb/${r.request().url().split('/').pop()}`) }));
 await pg.goto('http://127.0.0.1:8988/privacy.html');
 const LAGEN = {
-  salen: { fx: [[0.6, 'tap'], [2.5, 'tap'], [3, 'note_tear'], [5, 'tap'], [6, 'depart'], [9, 'tap'], [12, 'coins'], [15, 'tap'], [18, 'door'], [21, 'tap'], [24, 'return'], [25.5, 'chest'], [27, 'coins'], [30, 'tap'], [33, 'equip'], [36, 'tap'], [39, 'quill'], [42, 'tap'], [45, 'board_new'], [48, 'tap'], [51, 'levelup'], [54, 'tap'], [57, 'coins']], amb: { brasa: 1, tavern: 0.4 + 0.6 * 3 / 6 } },
-  striden: { fx: (() => { const a = []; for (let t = 1; t < 56; t += 0.45) a.push([t, ['hit', 'zap', 'arrow', 'hit'][Math.round(t * 20) % 4]]); a.push([57, 'success']); return a; })(), amb: { landsbygd: 1 } },
-  brand: { fx: (() => { const a = []; for (let t = 1; t < 56; t += 0.45) a.push([t, ['hit', 'zap', 'arrow', 'hit'][Math.round(t * 20) % 4]]); return a; })(), amb: { brand: 1, landsbygd: 0.5 } },
+  // [tid, effekt, volym som spelet anropar play() med (main.js, modals.js, screens.js, strid.js)]
+  salen: { fx: [[0.6, 'tap', 1], [2.5, 'tap', 1], [3, 'note_tear', 0.7], [5, 'tap', 1], [6, 'depart', 1], [9, 'tap', 1], [12, 'coins', 1], [15, 'tap', 1], [18, 'oppna', 1], [21, 'tap', 1], [24, 'return', 1], [25.5, 'chest', 1], [26, 'success', 0.8], [27, 'coins', 1], [30, 'tap', 1], [33, 'equip', 0.5], [36, 'tap', 1], [39, 'quill', 0.25], [42, 'tap', 1], [45, 'stang', 0.6], [48, 'tap', 1], [51, 'levelup', 1], [54, 'tap', 1], [57, 'coins', 1]], amb: { brasa: 1, tavern: 0.4 + 0.6 * 3 / 6 } },
+  striden: { fx: (() => { const a = []; for (let t = 1; t < 56; t += 0.45) { const n = ['hit', 'zap', 'arrow', 'hit'][Math.round(t * 20) % 4]; a.push([t, n, n === 'hit' ? 0.6 : 0.5]); } a.push([57, 'success', 0.5]); return a; })(), amb: { landsbygd: 1 } },
+  brand: { fx: (() => { const a = []; for (let t = 1; t < 56; t += 0.45) { const n = ['hit', 'zap', 'arrow', 'hit'][Math.round(t * 20) % 4]; a.push([t, n, n === 'hit' ? 0.6 : 0.5]); } return a; })(), amb: { brand: 1, landsbygd: 0.5 } },
 };
 const res = await pg.evaluate(async (LAGEN) => {
   const { _sound, miljoNiva } = await import('/js/sound.js');
@@ -39,18 +40,18 @@ const res = await pg.evaluate(async (LAGEN) => {
     // effekterna
     const fx = new OfflineAudioContext(2, SR * LEN, SR), m = fx.createGain(); m.gain.value = 0.9; m.connect(fx.destination);
     let filer = 0;
-    for (const [t, n] of L.fx) {
+    for (const [t, n, v = 1] of L.fx) {
       const fb = await hamta(`/audio/sfx/${n}.m4a`);
-      if (fb) { filer++; const s = fx.createBufferSource(); s.buffer = fb; s.connect(m); s.start(t); continue; }
+      if (fb) { filer++; const s = fx.createBufferSource(), sg = fx.createGain(); sg.gain.value = v; s.buffer = fb; s.connect(sg); sg.connect(m); s.start(t); continue; }
       const d = _sound.SYN[n]; if (!d) continue;
       const [type, freqs, len, gain] = d;
-      freqs.forEach((f, i) => { if (!f) return; const o = fx.createOscillator(), g = fx.createGain(), t0 = t + i * len; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gain, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0008, t0 + len * 1.8); o.connect(g); g.connect(m); o.start(t0); o.stop(t0 + len * 2); });
+      freqs.forEach((f, i) => { if (!f) return; const o = fx.createOscillator(), g = fx.createGain(), t0 = t + i * len; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gain * v, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0008, t0 + len * 1.8); o.connect(g); g.connect(m); o.start(t0); o.stop(t0 + len * 2); });
     }
     // miljön (nivån efter vilka effekter som finns, som i spelet)
     const filerFinns = filer > 0;
     const am = new OfflineAudioContext(2, SR * LEN, SR);
     for (const [n, k] of Object.entries(L.amb)) { const ab = await hamta(`/audio/amb/${FIL[n]}.m4a`); if (!ab) continue; const s = am.createBufferSource(), g = am.createGain(); s.buffer = ab; s.loop = true; g.gain.value = miljoNiva(n, filerFinns) * k; s.connect(g); g.connect(am.destination); s.start(0); }
-    ut[lage] = { fx: wav(await fx.startRendering()), amb: wav(await am.startRendering()), kalla: filer ? `${filer} AI-filer` : 'syntljud', gain: Object.fromEntries(Object.entries(L.amb).map(([n, k]) => [n, +(miljoNiva(n, filerFinns) * k).toFixed(3)])) };
+    ut[lage] = { fx: wav(await fx.startRendering()), amb: wav(await am.startRendering()), kalla: filer ? `${filer} filer` : 'syntljud', gain: Object.fromEntries(Object.entries(L.amb).map(([n, k]) => [n, +(miljoNiva(n, filerFinns) * k).toFixed(3)])) };
   }
   return ut;
 }, LAGEN);
