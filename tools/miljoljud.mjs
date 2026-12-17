@@ -19,6 +19,9 @@ export const SLINGOR = [
   { namn: 'tavern_medeltid', fil: 'fantasi/tavern_medeltid.m4a', licens: 'CC0 1.0' },
   { namn: 'landsbygd_gok', fil: 'ambient/landsbygd_gok.m4a', licens: 'Sonniss GameAudioGDC', sonniss: true },
   { namn: 'brand_stor', fil: 'eld/brand_stor.m4a', licens: 'Sonniss GameAudioGDC', sonniss: true },
+  // CC0-reserven när en Sonniss-fil saknas (webben, självuppdatering efter 1.1): App Store-läget 17 dec
+  { namn: 'bondgard_djur', fil: 'natur/bondgard_djur.m4a', licens: 'CC0 1.0' },
+  { namn: 'lagereld', fil: 'eld/lagereld.m4a', licens: 'CC0 1.0' },
 ];
 export const SONNISS = SLINGOR.filter((s) => s.sonniss).map((s) => s.namn);
 export const mal = (s) => path.join(ROOT, s.sonniss ? 'ljud-app' : 'audio', 'amb', `${s.namn}.m4a`);

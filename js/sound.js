@@ -124,7 +124,28 @@ export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.3, brand: 0.3 };  
 export const MILJO_SYNT = { brasa: 0.08, tavern: 0.04, landsbygd: 0.034, brand: 0.028 };   // 17 dec: salen −12, striden −10 dB
 const aiFx = () => bufs.has('audio/sfx/tap.m4a');
 export const miljoNiva = (n, ai = aiFx()) => (ai ? MILJO : MILJO_SYNT)[n] || 0;
-const MILJO_FIL = { brasa: 'brasa_oppen_spis', tavern: 'tavern_medeltid', landsbygd: 'landsbygd_gok', brand: 'brand_stor' };
+// Kandidater i tur och ordning. Sonniss-filer (s: 1) får inte ligga på webben/i självuppdateringen: de läses först ur
+// appens egna filer (tillägget Miljo, res/miljo i app-skalet, från nästa App Store-bygge), sedan ur audio/amb/ (finns i
+// 1.1 bygge 4:s inbyggda paket) och annars spelas CC0-reserven, så att en självuppdatering ger CC0-ljud och inte tystnad.
+const MILJO_FIL = {
+  brasa: [{ f: 'brasa_oppen_spis' }], tavern: [{ f: 'tavern_medeltid' }],
+  landsbygd: [{ f: 'landsbygd_gok', s: 1 }, { f: 'bondgard_djur' }], brand: [{ f: 'brand_stor', s: 1 }, { f: 'lagereld' }],
+};
+let miljoSokvag;   // undefined = inte frågat än, null = tillägget finns inte
+async function appFil(f) {
+  if (miljoSokvag === undefined) {
+    miljoSokvag = null;
+    try { const M = window.Capacitor?.Plugins?.Miljo; if (M?.sokvag) { const r = await M.sokvag(); if (r?.sokvag) miljoSokvag = String(r.sokvag).replace(/\/?$/, '/'); } } catch { /* ok */ }
+  }
+  return miljoSokvag ? window.Capacitor.convertFileSrc('file://' + miljoSokvag + f + '.m4a') : null;
+}
+async function miljoBuf(n) {
+  for (const k of MILJO_FIL[n] || []) {
+    const app = k.s ? await appFil(k.f) : null;
+    for (const u of [app, `audio/amb/${k.f}.m4a`]) { const b = u && await loadBuf(u); if (b) return [b, u]; }
+  }
+  return [null, null];
+}
 const lager = new Map();   // namn → { src, g, vol }
 let miljoVill = {};
 function miljoOnOff() { if (miljoBus) miljoBus.gain.setTargetAtTime(S.sfx && S.amb ? 1 : 0, ac.currentTime, 0.25); }
@@ -148,18 +169,18 @@ export function miljo(andel = {}) {
     const nytt = { src: null, g: ac.createGain(), vol };
     nytt.g.gain.value = 0; nytt.g.connect(miljoBus);
     lager.set(n, nytt);
-    loadBuf(`audio/amb/${MILJO_FIL[n]}.m4a`).then((b) => {
+    miljoBuf(n).then(([b, fil]) => {
       if (!b || lager.get(n) !== nytt) { if (!b) lager.delete(n); return; }
       const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.connect(nytt.g);
       const t0 = ac.currentTime + 0.05;
       src.start(t0, Math.random() * b.duration * 0.8);   // olika startläge, så att samma ställe inte hörs varje gång
-      nytt.src = src;
+      nytt.src = src; nytt.fil = fil;
       nytt.g.gain.setValueAtTime(0, t0); nytt.g.gain.linearRampToValueAtTime(nytt.vol, t0 + 2);
     });
   }
 }
 export function setAmb(on) { S.amb = !!on; persist(); miljoOnOff(); }
-export const _miljo = () => ({ bus: miljoBus ? miljoBus.gain.value : null, lager: [...lager].map(([n, L]) => ({ n, vol: L.vol, gain: L.g.gain.value, spelar: !!L.src })) });
+export const _miljo = () => ({ bus: miljoBus ? miljoBus.gain.value : null, lager: [...lager].map(([n, L]) => ({ n, vol: L.vol, gain: L.g.gain.value, spelar: !!L.src, fil: L.fil })) });
 
 // iOS: ljudet får starta först efter ett tryck
 export function unlock() { if (ctxOk()) { preload(); miljo(miljoVill); } }

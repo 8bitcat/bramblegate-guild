@@ -21,11 +21,25 @@
   När `audio/sfx/tap.m4a` finns byter spelet själv till `MILJO` (0,3). **Kör `node tools/miljo-niva.mjs` när gpu:45 är
   klart** och justera `MILJO` så att skillnaden blir 10–14 dB.
 - **Prov:** `node tools/miljo-prov.mjs` (11 kontroller) och `node tools/miljo-niva.mjs`.
-- **Känd brist:** capgo byter ut hela webbpaketet vid självuppdatering. Sonniss-slingorna i 1.1 (4) försvinner alltså
-  vid första självuppdateringen av 1.1 (1.1.1 osv.), och spelet blir då tyst där, utan fel.
-  - Rekommenderat: byt dem mot CC0-slingor ur ljudbiblioteket, eller låt Carl bestämma.
-  - Alternativ: gör självuppdateringen till capgos manifestläge, som kopierar oförändrade filer från appen. Det
-    kräver att version.json/appupdate.js görs om och provas noga.
+- **Sonniss och självuppdateringen (beslut från App Store-läget 17 dec, rekommenderat val, Carl behöver inte välja):**
+  capgo byter ut hela webbpaketet. Sonniss-filer som bara ligger i `public/` försvinner därför vid första
+  självuppdateringen efter ett bygge.
+  - **Klart nu (master):** `js/sound.js` har en reservkedja per lager: först appens egna filer (tillägget `Miljo`),
+    sedan `audio/amb/`, sedan CC0. Landsbygden faller tillbaka på **bondgard_djur** och branden på **lagereld**
+    (båda CC0, −23 LUFS, i `audio/amb/`, följer med självuppdateringen). En självuppdatering efter 1.1 ger alltså
+    CC0-ljud och inte tystnad. Provat i `tools/miljo-prov.mjs`, lägena «webb» och «app».
+  - **I nästa App Store-bygge** (bygg inget nytt bara för detta), som Hollowmeres «Inför nästa bygge» (d83ef27):
+    1. `ios-linux/forbered.sh`: kopiera `ljud-app/amb/landsbygd_gok.m4a` och `brand_stor.m4a` till `res/miljo/`, och
+       lägg `res/miljo` under `resources:` i `ios-linux/mall/xtool.yml`.
+    2. `app/build.mjs`: sluta kopiera Sonniss till `www/audio/amb/` (de ska inte ligga dubbelt i `public/`).
+    3. Ett eget tillägg `MiljoPlugin` (som `ios-linux/mall/GameCenterPlugin.swift`), jsName `Miljo`, med metoden
+       `sokvag()` som svarar `{ sokvag: Bundle.main.resourceURL + "miljo/" }`. Lägg till det i `XtoolPluginer.swift` och
+       i packageClassList i forbered.sh. JS-sidan finns redan: `appFil()` i `js/sound.js` laddar
+       `Capacitor.convertFileSrc('file://' + sokvag + fil + '.m4a')`.
+    4. Prov: `node tools/miljo-prov.mjs`. `unzip -l` på självuppdateringspaketet ska sakna Sonniss. På TestFlight:
+       landsbygden och branden ska höras efter en självuppdatering (starta två gånger).
+  - **1.0.1** (redan ute) har ingen reserv: landsbygden och branden är tysta där. 1.1 ersätter 1.0, så ingen 1.0.2
+    görs bara för det.
 
 ## AI-ljudet (gpu:45, fortfarande ⏸ PAUSAD 17 dec)
 Starta inte om gpu:45 själv. Kön släpps i tur och ordning. **När jobbet är klart:**
