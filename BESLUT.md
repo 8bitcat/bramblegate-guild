@@ -95,3 +95,4 @@
   - Rykte i rätt takt (m8): ett uppdrag ger svårighet + område + 1 rykte, veckouppdragen +4 och festlappen +3.
   - a1 Hjältarna vänder sig åt hållet de går, i salen och på hemvägen. a2 Riddare, tjuv och smed springer fram till monstret och slår. a3 Strid N kommer när tiden når dit, med «Vilar inför nästa strid» emellan. Hemvägen rensar striden. a4 Ett misslyckat uppdrag springer hem med dammoln. a6 En ny nivå firas med ett hoppande porträtt och stjärnor. a7 Nyheterna (dagens uppgift, prestationer) står i kö och väntar tills ingen ruta eller guide är öppen.
   - s1 «Skicka igen»: samma grupp till nästa lapp i samma område direkt från resultatet (visas inte under guiden).
+- 2026-12-18 1.1.2 släppt som självuppdatering (d3d9ee5, tagg v1.1.2): version.json och sha256 62cb34be…9dcd stämmer på Pages, paketet har 0 Sonniss-filer (89 filer). Framsteg 26/40. Nästa omgång: a5, a8, a9, s2–s6, p6 och s7. Sedan App Store 1.2: p4 nytt namn, p5, p7 och s8.
