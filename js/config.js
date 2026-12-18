@@ -1,5 +1,5 @@
 // Spelversionen (webben och självuppdateringen i appen läser den här). Släpp: node tools/slapp.mjs X.Y.Z "…"
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 export const WEB = 'https://8bitcat.github.io/bramblegate-guild/';
 export const APP_STORE_ID = '6847475240';
 export const STATS_APP = 'bramblegate';
