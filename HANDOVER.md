@@ -46,16 +46,12 @@
     96a7a77 / dc5ceb1).
 - **Nya miljöslingor eller ny musik** får bara gå ut om Carl har godkänt dem i biblioteket (App Store-läget 17 dec).
 
-## Inför nästa App Store-bygge (bygg inget bara för detta)
-Gör som Hollowmeres «Inför nästa bygge» (d83ef27):
-1. `ios-linux/forbered.sh`: kopiera `ljud-app/amb/landsbygd_gok.m4a` och `brand_stor.m4a` till `res/miljo/`.
-   Lägg `res/miljo` under `resources:` i `ios-linux/mall/xtool.yml`.
-2. `app/build.mjs`: sluta kopiera Sonniss till `www/audio/amb/`.
-3. Gör tillägget `MiljoPlugin` (jsName `Miljo`, metoden `sokvag()` → `Bundle.main.resourceURL + "miljo/"`).
-   Lägg till det i `XtoolPluginer.swift` och i packageClassList.
-   JS-sidan (`appFil()` i `js/sound.js`) finns redan.
-4. Prov: `node tools/miljo-prov.mjs`, och `unzip -l` på självuppdateringspaketet ska sakna Sonniss.
-   På TestFlight ska landsbygden höras efter en självuppdatering.
+## App Store 1.2 (inskickad 18 dec)
+- 1.2 bygge 6 ligger hos App Review (inskick 73e3fb86, AFTER_APPROVAL), tillsammans med köpen festpass, hjalte3 och varpaket.
+  Appen heter «Hero Guild Manager: Idle RPG» i butiken och «Hero Guild» under ikonen.
+- Tillägget MiljoPlugin är byggt: Sonniss-slingorna ligger i appskalet (`res/miljo`) och aldrig i självuppdateringen.
+  På TestFlight ska landsbygden höras även efter en självuppdatering.
+- Blir 1.2 avslagen: läs mejlet, rätta och kör `node asc/asc-app.mjs skicka` igen (det skickar om det avslagna inskicket).
 
 ## Verktyg
 - **Effekter:**
