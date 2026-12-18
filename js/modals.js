@@ -550,11 +550,11 @@ M.more = (c) => {
     [L(['Achievements', 'Prestationer']), 'medal', () => { G.close(); G.show('ach'); }],
     [L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'star', () => { G.close(); G.show('flerspel'); }],
     [L(['Restore purchases', 'Återställ köp']), 'bag', async () => { const n = await restore(); say1(n === 'web' ? L(['Purchases work in the app.', 'Köp fungerar i appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : L(['Purchases restored.', 'Köpen är återställda.'])); }],
-    [L(['Rate Bramblegate Guild', 'Betygsätt Bramblegate Guild']), 'heart', () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`)],
+    [L(['Rate Hero Guild Manager', 'Betygsätt Hero Guild Manager']), 'heart', () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`)],
     [L(['Privacy', 'Integritet']), 'lock', () => openUrl(WEB + 'privacy.html')],
   ];
   rows.forEach(([lab, ic, fn], i) => button(c, r.x, r.y + 2 + i * 27, r.w, 23, lab, fn, { kind: i < 4 ? 'teal' : 'pap', icon: ic }));
-  text(c, `Bramblegate Guild ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 8, { align: 'c', color: PAL.pap4 });
+  text(c, `Hero Guild Manager ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 8, { align: 'c', color: PAL.pap4 });
 };
 export function openUrl(u) { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { location.href = u; } }
 M.lang = (c) => {

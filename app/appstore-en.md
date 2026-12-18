@@ -58,7 +58,7 @@ Available in 15 languages.
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-bramblegate,cozy,quest,adventure,party,knight,witch,thief,archer,fantasy,pixel,tavern,mission,recruit
+bramblegate,cozy,quest,adventure,party,knight,witch,thief,archer,fantasy,tavern,mission,recruit,loot
 ```
 
 **What's New** (only used from the first update on)

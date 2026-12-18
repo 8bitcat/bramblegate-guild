@@ -49,6 +49,6 @@ export function openStore(g) { try { window.stats8?.h('flerspel_tryck'); } catch
 // «Bjud in»: delar appens riktiga App Store-länk, med gilleskoden i texten
 export async function shareGame(kod) {
   if (!window.flerspel8) return 'avbruten';
-  const text = kod ? L(['Run an adventurers’ guild with me in Bramblegate Guild! Add my guild code {0} and we can borrow each other’s heroes.', 'Driv ett äventyrargille med mig i Bramblegate Guild! Lägg till min gilleskod {0}, så kan vi låna varandras hjältar.'], kod.slice(0, 3) + ' ' + kod.slice(3)) : L(['Run an adventurers’ guild with me in Bramblegate Guild!', 'Driv ett äventyrargille med mig i Bramblegate Guild!']);
-  return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Bramblegate Guild', text });
+  const text = kod ? L(['Run an adventurers’ guild with me in Hero Guild Manager! Add my guild code {0} and we can borrow each other’s heroes.', 'Driv ett äventyrargille med mig i Hero Guild Manager! Lägg till min gilleskod {0}, så kan vi låna varandras hjältar.'], kod.slice(0, 3) + ' ' + kod.slice(3)) : L(['Run an adventurers’ guild with me in Hero Guild Manager!', 'Driv ett äventyrargille med mig i Hero Guild Manager!']);
+  return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Hero Guild Manager', text });
 }

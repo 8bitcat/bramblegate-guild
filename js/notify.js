@@ -49,8 +49,8 @@ export function plan(t = Date.now()) {
   // 1.1 (E6): den som inte sett den nya världen får höra om den
   if (!S.seen?.frost) out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(['A new world is open! Frostfell waits beyond the northern pass.', 'En ny värld är öppen! Frostfjällen väntar bortom norra passet.']) });
   else out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: nu ? L(['The road to {0} is waiting. Your heroes are getting restless by the fire.', 'Vägen till {0} väntar. Hjältarna blir rastlösa vid brasan.'], L(REGIONS[nu.r].name)) : L(['The heroes miss you. The quest board is full.', 'Hjältarna saknar dig. Uppdragstavlan är full.']) });
-  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['The fire in Bramblegate Guild is burning low. Come back and send out a party!', 'Brasan i Bramblegate Guild brinner lågt. Kom tillbaka och skicka ut en grupp!']) });
-  for (const n of out) { if (!n.free) n.t = allowed(n.t); n.title = 'Bramblegate Guild'; }
+  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['The fire in Bramblegate is burning low. Come back and send out a party!', 'Brasan i Bramblegate brinner lågt. Kom tillbaka och skicka ut en grupp!']) });
+  for (const n of out) { if (!n.free) n.t = allowed(n.t); n.title = 'Hero Guild Manager'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { if (n.free) { keep.push(n); continue; } const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
   return keep.filter((n) => n.t > t && n.t < t + 14 * DAY).sort((a, b) => a.t - b.t);
