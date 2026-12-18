@@ -20,13 +20,10 @@ const OTA = process.argv.includes('--ota');
 const { SLINGOR, SONNISS, mal, gorMiljoljud } = await import(new URL('../tools/miljoljud.mjs', import.meta.url));
 if (!OTA) {
   if (SLINGOR.some((s) => !fs.existsSync(mal(s)))) { try { gorMiljoljud({ tyst: true }); } catch (e) { console.warn(`⚠ miljöljudet kunde inte göras: ${e.message}`); } }
-  for (const s of SLINGOR.filter((x) => x.sonniss)) {
-    if (fs.existsSync(mal(s))) { fs.mkdirSync(path.join(WWW, 'audio', 'amb'), { recursive: true }); fs.copyFileSync(mal(s), path.join(WWW, 'audio', 'amb', `${s.namn}.m4a`)); }
-    else console.warn(`⚠ App Store-bygget saknar miljöljudet ${s.namn} (kör node tools/miljoljud.mjs)`);
-  }
-} else {
-  for (const n of SONNISS) fs.rmSync(path.join(WWW, 'audio', 'amb', `${n}.m4a`), { force: true });
+  // 1.2: Sonniss-slingorna läggs i appskalet (ios-linux/forbered.sh → res/miljo, tillägget Miljo), aldrig i www
+  for (const s of SLINGOR.filter((x) => x.sonniss)) if (!fs.existsSync(mal(s))) console.warn(`⚠ App Store-bygget saknar miljöljudet ${s.namn} (kör node tools/miljoljud.mjs)`);
 }
+for (const n of SONNISS) fs.rmSync(path.join(WWW, 'audio', 'amb', `${n}.m4a`), { force: true });
 if (fs.existsSync(path.join(ROOT, 'privacy.html'))) fs.copyFileSync(path.join(ROOT, 'privacy.html'), path.join(WWW, 'privacy.html'));
 
 // appikonen och startbilden (assets/ui/, renderade av tools/ikon.mjs, RGB utan alfa) in i Xcode-katalogen

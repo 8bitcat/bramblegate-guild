@@ -37,6 +37,8 @@ grep -q 'XtoolPluginer.klasser' "$UT/Sources/$APPNAMN/AppDelegate.swift" || { ec
 cp "$MALL/XtoolPluginer.swift" "$UT/Sources/$APPNAMN/"
 # Game Center (1.1): eget plugin i appens modul (som Hollowmere), så det läggs till i packageClassList här nedan
 tr -d '\r' < "$MALL/GameCenterPlugin.swift" > "$UT/Sources/$APPNAMN/GameCenterPlugin.swift"
+# Miljo (1.2): Sonniss-miljöljudet läses ur appskalet (res/miljo), inte ur webbpaketet som självuppdateringen byter
+tr -d '\r' < "$MALL/MiljoPlugin.swift" > "$UT/Sources/$APPNAMN/MiljoPlugin.swift"
 tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/$APPNAMN/SceneDelegate.swift"
 
 mkdir -p "$UT/plugins"
@@ -52,6 +54,12 @@ done
 
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
+# Sonniss-slingorna (ljud-app/amb, gitignored) → res/miljo; de får aldrig ligga i public (webbpaketet)
+mkdir -p "$UT/res/miljo"
+for f in landsbygd_gok brand_stor; do
+  if [ -f "$REPO/ljud-app/amb/$f.m4a" ]; then cp "$REPO/ljud-app/amb/$f.m4a" "$UT/res/miljo/"; else echo "VARNING: saknar ljud-app/amb/$f.m4a (CC0-reserven spelas)"; fi
+done
+rm -rf "$UT/res/public/audio/amb/landsbygd_gok.m4a" "$UT/res/public/audio/amb/brand_stor.m4a"
 # cap sync skriver packageClassList ur npm-pluginerna; Game Center-pluginet finns bara i appen, så det läggs till här
 python3 - "$UT/res/capacitor.config.json" <<'PY'
 import json, sys
@@ -59,7 +67,9 @@ p = sys.argv[1]
 c = json.load(open(p))
 l = c.setdefault('packageClassList', [])
 if 'GameCenterPlugin' not in l: l.append('GameCenterPlugin')
+if 'MiljoPlugin' not in l: l.append('MiljoPlugin')
 json.dump(c, open(p, 'w'), indent='\t')
 PY
 grep -q '"GameCenterPlugin"' "$UT/res/capacitor.config.json" || { echo "GameCenterPlugin kom inte med i packageClassList"; exit 1; }
+grep -q '"MiljoPlugin"' "$UT/res/capacitor.config.json" || { echo "MiljoPlugin kom inte med i packageClassList"; exit 1; }
 echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"
