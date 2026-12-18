@@ -7,12 +7,12 @@ button names and screens are final, then runs `node asc/asc-app.mjs version` and
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Send heroes on cozy quests
+Cozy pixel fantasy quests
 ```
 
 **Promotional Text** (max 170)
@@ -58,18 +58,20 @@ Available in 15 languages.
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-idle,rpg,adventure,party,knight,witch,thief,archer,fantasy,pixel,tavern,mission,manager,recruit
+bramblegate,cozy,quest,adventure,party,knight,witch,thief,archer,fantasy,pixel,tavern,mission,recruit
 ```
 
 **What's New** (only used from the first update on)
 ```
-A NEW WORLD: FROSTFELL
-• A snowy world beyond the northern pass, with 12 quests and two new week tales
-• The Rune Skald, yetis, snowmen, frost wyrms and frost gear
-• The Curio Shelf: two odd treasures hide in every region
-• Banners and pets for the guild hall
-• Three daily tasks, 16 achievements and leaderboards in Game Center
-• The Frost Lantern Festival, December 20 to January 10
+NEW NAME, MORE TO DO
+• Bramblegate Guild is now Hero Guild Manager
+• Festival Pass: eight steps of rewards each festival, free for all
+• The Forge turns three items into one better
+• Beast of the Week: the whole guild hunts it together
+• Overnight expeditions with bigger loot
+• Heroes have stars and traits, and their gear shows
+• Gifts and a leaderboard with friends
+• The Spring Festival in March and a Rare Hero in the shop
 ```
 
 **Support URL**

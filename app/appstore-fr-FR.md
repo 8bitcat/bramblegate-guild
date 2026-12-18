@@ -4,12 +4,12 @@ Traduit depuis `app/appstore-en.md`. Lu par `node asc/asc-app.mjs` (les blocs de
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Envoie des héros en quête
+Quêtes fantasy en pixel art
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,guilde,aventure,chevalier,sorcière,voleur,archer,fantasy,pixel,taverne
 
 **What's New** (seulement à partir de la première mise à jour)
 ```
-UN NOUVEAU MONDE : GIVREMONT
-• Un monde enneigé au-delà du col du nord, avec 12 quêtes et deux nouvelles histoires de la semaine
-• Le Scalde runique, des yétis, des bonshommes de neige, des dragons de givre et de l’équipement de givre
-• La vitrine : deux trésors étranges se cachent dans chaque région
-• Des bannières et des animaux pour la salle de la guilde
-• Trois tâches du jour, 16 exploits et des classements dans Game Center
-• La Fête des lanternes de givre, du 20 décembre au 10 janvier
+NOUVEAU NOM, PLUS À FAIRE
+• Bramblegate Guild s'appelle désormais Hero Guild Manager
+• Pass de fête : huit paliers de récompenses à chaque fête, gratuit pour tous
+• La Forge transforme trois objets en un meilleur
+• Bête de la semaine : toute la guilde la chasse ensemble
+• Expéditions de nuit avec plus de butin
+• Les héros ont des étoiles et des traits, et leur équipement se voit
+• Cadeaux et classement entre amis
+• La Fête du Printemps en mars et une héroïne rare dans la boutique
 ```
 
 **Support URL**

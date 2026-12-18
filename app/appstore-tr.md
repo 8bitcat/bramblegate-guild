@@ -4,12 +4,12 @@ Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Kahramanlarla sıcak maceralar
+Sıcak piksel fantezi görevleri
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,şövalye,cadı,hırsız,okçu,fantastik,piksel,lonca,görev,ekip,strat
 
 **What's New** (only used from the first update on)
 ```
-YENİ BİR DÜNYA: BUZ DAĞLARI
-• Kuzey geçidinin ötesinde karlı bir dünya: 12 görev ve iki yeni hafta masalı
-• Rün Ozanı, yetiler, kardan adamlar, buz ejderleri ve buz teçhizatı
-• Biblo Rafı: her bölgede iki tuhaf hazine saklı
-• Lonca salonu için sancaklar ve evcil hayvanlar
-• Günün üç işi, 16 başarım ve Game Center’da liderlik tabloları
-• Ayaz Fener Şenliği, 20 Aralık – 10 Ocak
+YENİ AD, DAHA FAZLA İÇERİK
+• Bramblegate Guild'in yeni adı Hero Guild Manager
+• Şenlik Kartı: her şenlikte sekiz basamak ödül, herkese ücretsiz
+• Demirhane üç eşyayı daha iyi bir eşyaya dönüştürür
+• Haftanın canavarı: tüm lonca onu birlikte avlar
+• Daha büyük ganimetli gece seferleri
+• Kahramanların yıldızları ve özellikleri var, teçhizatları görünür
+• Arkadaşlarla hediyeler ve sıralama
+• Mart'ta Bahar Şenliği ve dükkânda Nadir Kahraman
 ```
 
 **Support URL**

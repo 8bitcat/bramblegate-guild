@@ -4,12 +4,12 @@ Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Kodikkaita sankariseikkailuja
+Kodikkaita pikseliseikkailuja
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,seikkailu,ritari,noita,varas,jousimies,fantasia,pikseli,kilta,tehtävä
 
 **What's New** (only used from the first update on)
 ```
-UUSI MAAILMA: HALLATUNTURI
-• Lumimaailma pohjoisen solan takana: 12 tehtävää ja kaksi uutta viikkotarinaa
-• Riimulaulaja, jetit, lumiukot, hallalohikäärmeet ja huurrevarusteet
-• Kummajaishylly: joka alueella piilee kaksi outoa aarretta
-• Viirejä ja lemmikkejä kiltasaliin
-• Kolme päivän puuhaa, 16 saavutusta ja tulostaulukot Game Centerissä
-• Pakkaslyhtyjen juhla 20. joulukuuta – 10. tammikuuta
+UUSI NIMI, LISÄÄ TEKEMISTÄ
+• Bramblegate Guild on nyt Hero Guild Manager
+• Juhlapassi: kahdeksan palkintoporrasta joka juhlassa, ilmainen kaikille
+• Paja tekee kolmesta esineestä yhden paremman
+• Viikon peto: koko kilta jahtaa sitä yhdessä
+• Yön yli kestävät retkikunnat ja isompi saalis
+• Sankareilla on tähdet ja ominaisuudet, ja varusteet näkyvät
+• Lahjat ja kärkilista ystävien kanssa
+• Kevätjuhla maaliskuussa ja harvinainen sankari kaupassa
 ```
 
 **Support URL**

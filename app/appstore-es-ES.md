@@ -4,12 +4,12 @@ Traducida de `app/appstore-en.md`. La lee `node asc/asc-app.mjs` (los bloques de
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Envía héroes a misiones
+Misiones de fantasía pixel
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,gremio,aventura,caballero,bruja,ladrón,arquera,fantasía,pixel,gestió
 
 **What's New** (solo a partir de la primera actualización)
 ```
-UN MUNDO NUEVO: MONTEHIELO
-• Un mundo nevado más allá del paso del norte, con 12 misiones y dos nuevas historias semanales
-• El Bardo rúnico, yetis, muñecos de nieve, dragones de escarcha y equipo de escarcha
-• La vitrina: dos tesoros curiosos se esconden en cada región
-• Estandartes y mascotas para la sala del gremio
-• Tres tareas diarias, 16 logros y clasificaciones en Game Center
-• La Fiesta de Farolillos de Escarcha, del 20 de diciembre al 10 de enero
+NUEVO NOMBRE, MÁS QUE HACER
+• Bramblegate Guild ahora se llama Hero Guild Manager
+• Pase de fiesta: ocho niveles de premios en cada fiesta, gratis para todos
+• La Forja convierte tres objetos en uno mejor
+• Bestia de la semana: todo el gremio la caza junto
+• Expediciones nocturnas con más botín
+• Los héroes tienen estrellas y rasgos, y se ve su equipo
+• Regalos y clasificación con amigos
+• La Fiesta de Primavera en marzo y una heroína rara en la tienda
 ```
 
 **Support URL**

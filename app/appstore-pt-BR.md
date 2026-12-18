@@ -4,12 +4,12 @@ Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Envie heróis em missões fofas
+Missões de fantasia em pixel
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,aventura,grupo,cavaleiro,bruxa,ladrão,arqueiro,fantasia,pixel,taverna,
 
 **What's New**
 ```
-UM MUNDO NOVO: SERRA FRIA
-• Um mundo nevado além do passo do norte, com 12 missões e duas novas histórias da semana
-• O Bardo Rúnico, yetis, bonecos de neve, dragões de gelo e equipamento de gelo
-• Curiosidades: dois tesouros estranhos se escondem em cada região
-• Estandartes e bichinhos para o salão da guilda
-• Três tarefas do dia, 16 conquistas e placares no Game Center
-• A Festa das Lanternas, de 20 de dezembro a 10 de janeiro
+NOVO NOME, MAIS PARA FAZER
+• Bramblegate Guild agora se chama Hero Guild Manager
+• Passe da festa: oito degraus de prêmios em cada festa, grátis para todos
+• A Forja transforma três itens em um melhor
+• Fera da semana: a guilda inteira a caça junta
+• Expedições noturnas com mais saque
+• Os heróis têm estrelas e traços, e o equipamento aparece
+• Presentes e ranking com amigos
+• A Festa da Primavera em março e uma heroína rara na loja
 ```
 
 **Support URL**

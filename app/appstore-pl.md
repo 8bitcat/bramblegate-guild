@@ -4,12 +4,12 @@ Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Przytulne wyprawy bohaterów
+Przytulne pikselowe przygody
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,przygoda,rycerz,wiedźma,złodziej,łucznik,fantasy,pixel,gildia,karczm
 
 **What's New** (only used from the first update on)
 ```
-NOWY ŚWIAT: MROŹNE HALE
-• Śnieżny świat za północną przełęczą, z 12 zadaniami i dwiema nowymi opowieściami tygodnia
-• Skald Run, yeti, bałwany, mroźne smoki i mroźny ekwipunek
-• Półka dziwów: w każdej krainie kryją się dwa dziwne skarby
-• Sztandary i zwierzaki do sali gildii
-• Trzy cele dnia, 16 osiągnięć i rankingi w Game Center
-• Święto Mroźnych Lampionów, od 20 grudnia do 10 stycznia
+NOWA NAZWA, WIĘCEJ DO ROBOTY
+• Bramblegate Guild nazywa się teraz Hero Guild Manager
+• Przepustka święta: osiem stopni nagród w każde święto, za darmo dla wszystkich
+• Kuźnia zamienia trzy przedmioty w jeden lepszy
+• Bestia tygodnia: cała gildia poluje na nią razem
+• Nocne wyprawy z większym łupem
+• Bohaterowie mają gwiazdki i cechy, a ich ekwipunek widać
+• Prezenty i ranking ze znajomymi
+• Święto Wiosny w marcu i rzadka bohaterka w sklepie
 ```
 
 **Support URL**

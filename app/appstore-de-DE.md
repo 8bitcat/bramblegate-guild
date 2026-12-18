@@ -4,12 +4,12 @@
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Schick Helden auf Abenteuer
+Gemütliche Pixel-Abenteuer
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,gilde,ritter,hexe,dieb,fantasy,pixel,taverne,quest,manager,rekrutieren,
 
 **What's New** (erst ab dem ersten Update)
 ```
-EINE NEUE WELT: FROSTFJELL
-• Eine Schneewelt hinter dem Nordpass, mit 12 Aufträgen und zwei neuen Wochengeschichten
-• Der Runenskalde, Yetis, Schneemänner, Frostdrachen und Frostausrüstung
-• Das Raritätenregal: In jedem Gebiet verstecken sich zwei seltsame Schätze
-• Banner und Haustiere für die Gildenhalle
-• Drei Tagesaufgaben, 16 Erfolge und Bestenlisten im Game Center
-• Das Frostlaternenfest, vom 20. Dezember bis 10. Januar
+NEUER NAME, MEHR ZU TUN
+• Bramblegate Guild heißt jetzt Hero Guild Manager
+• Festpass: acht Stufen mit Belohnungen pro Fest, für alle gratis
+• Die Schmiede macht aus drei Gegenständen einen besseren
+• Ungeheuer der Woche: die ganze Gilde jagt es gemeinsam
+• Expeditionen über Nacht mit mehr Beute
+• Helden haben Sterne und Eigenschaften, ihre Ausrüstung ist sichtbar
+• Geschenke und Bestenliste mit Freunden
+• Das Frühlingsfest im März und eine seltene Heldin im Laden
 ```
 
 **Support URL**

@@ -4,12 +4,12 @@ Tradotta da `app/appstore-en.md`. Letta da `node asc/asc-app.mjs` (i blocchi di 
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Manda gli eroi in missione
+Missioni fantasy in pixel art
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,gilda,avventura,cavaliere,strega,ladro,arciera,fantasy,pixel,taverna,ge
 
 **What's New** (solo dal primo aggiornamento)
 ```
-UN NUOVO MONDO: MONTEGELO
-• Un mondo innevato oltre il passo del nord, con 12 missioni e due nuove storie settimanali
-• Il Bardo runico, yeti, pupazzi di neve, draghi di ghiaccio ed equipaggiamento di gelo
-• Le curiosità: due strani tesori si nascondono in ogni regione
-• Stendardi e animaletti per la sala della gilda
-• Tre sfide giornaliere, 16 obiettivi e classifiche in Game Center
-• La Festa delle Lanterne, dal 20 dicembre al 10 gennaio
+NUOVO NOME, PIÙ COSE DA FARE
+• Bramblegate Guild ora si chiama Hero Guild Manager
+• Pass della festa: otto gradini di premi a ogni festa, gratis per tutti
+• La Forgia trasforma tre oggetti in uno migliore
+• Bestia della settimana: tutta la gilda la caccia insieme
+• Spedizioni notturne con un bottino più grande
+• Gli eroi hanno stelle e tratti, e l'equipaggiamento si vede
+• Regali e classifica con gli amici
+• La Festa di Primavera a marzo e un'eroina rara nel negozio
 ```
 
 **Support URL**

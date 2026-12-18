@@ -4,12 +4,12 @@ Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Kirim pahlawan ke misi santai
+Misi fantasi piksel santai
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,petualangan,ksatria,penyihir,pencuri,pemanah,fantasi,piksel,serikat,reg
 
 **What's New** (only used from the first update on)
 ```
-DUNIA BARU: BUKIT BEKU
-• Dunia salju di balik celah utara, dengan 12 misi dan dua kisah mingguan baru
-• Pujangga Rune, yeti, manusia salju, naga es, dan perlengkapan es
-• Rak Barang Unik: dua harta aneh tersembunyi di setiap wilayah
-• Panji dan hewan peliharaan untuk aula serikat
-• Tiga tugas harian, 16 pencapaian, dan papan peringkat di Game Center
-• Festival Lentera Beku, 20 Desember sampai 10 Januari
+NAMA BARU, LEBIH BANYAK KEGIATAN
+• Bramblegate Guild sekarang bernama Hero Guild Manager
+• Pas Festival: delapan tingkat hadiah tiap festival, gratis untuk semua
+• Tempat Tempa mengubah tiga barang jadi satu yang lebih baik
+• Monster minggu ini: seluruh guild memburunya bersama
+• Ekspedisi semalam dengan jarahan lebih besar
+• Pahlawan punya bintang dan sifat, dan perlengkapannya terlihat
+• Hadiah dan papan peringkat bersama teman
+• Festival Musim Semi di bulan Maret dan Pahlawan Langka di toko
 ```
 
 **Support URL**

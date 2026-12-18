@@ -4,12 +4,12 @@ Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Hantar wira ke misi santai
+Misi fantasi piksel santai
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,pengembaraan,kesatria,sihir,pencuri,pemanah,fantasi,piksel,persatuan,pa
 
 **What's New** (only used from the first update on)
 ```
-DUNIA BAHARU: BUKIT BEKU
-• Dunia salji di sebalik genting utara, dengan 12 misi dan dua kisah mingguan baharu
-• Penyair Rune, yeti, orang salji, naga ais dan kelengkapan ais
-• Rak Barang Pelik: dua harta pelik tersembunyi di setiap kawasan
-• Panji dan haiwan peliharaan untuk dewan persatuan
-• Tiga tugas harian, 16 pencapaian dan papan pendahulu di Game Center
-• Pesta Tanglung Beku, 20 Disember hingga 10 Januari
+NAMA BAHARU, LEBIH BANYAK AKTIVITI
+• Bramblegate Guild kini bernama Hero Guild Manager
+• Pas Pesta: lapan tingkat ganjaran setiap pesta, percuma untuk semua
+• Bengkel Tempa menjadikan tiga barang satu yang lebih baik
+• Raksasa minggu ini: seluruh persatuan memburunya bersama
+• Ekspedisi semalaman dengan rampasan lebih besar
+• Wira ada bintang dan sifat, dan kelengkapan mereka kelihatan
+• Hadiah dan papan pendahulu bersama rakan
+• Pesta Musim Bunga pada Mac dan Wira Jarang di kedai
 ```
 
 **Support URL**

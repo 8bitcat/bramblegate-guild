@@ -6,12 +6,12 @@ rättar områdes-, klass- och fliknamnen om spelets svenska blir andra, och kör
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Skicka hjältar på uppdrag
+Mysiga pixeläventyr i fantasy
 ```
 
 **Promotional Text** (max 170)
@@ -62,13 +62,15 @@ idle,rpg,äventyr,rollspel,riddare,häxa,tjuv,bågskytt,fantasy,pixel,gille,grup
 
 **What's New** (används först från första uppdateringen)
 ```
-EN NY VÄRLD: FROSTFJÄLLEN
-• En snövärld bortom norra passet, med 12 uppdrag och två nya veckosagor
-• Runskalden, jetier, snögubbar, frostdrakar och frostutrustning
-• Kuriosahyllan: två konstiga skatter gömmer sig i varje område
-• Fanor och husdjur till gillesalen
-• Tre dagliga uppgifter, 16 prestationer och topplistor i Game Center
-• Frostlyktefesten, 20 december till 10 januari
+NYTT NAMN, MER ATT GÖRA
+• Bramblegate Guild heter nu Hero Guild Manager
+• Festpasset: åtta steg med belöningar varje fest, gratis för alla
+• Smedjan gör tre föremål till ett bättre
+• Veckans odjur: hela gillet jagar det tillsammans
+• Expeditioner över natten med större byte
+• Hjältarna har stjärnor och egenskaper, och utrustningen syns
+• Gåvor och topplista med vänner
+• Vårfesten i mars och en sällsynt hjälte i butiken
 ```
 
 **Support URL**

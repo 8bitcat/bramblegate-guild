@@ -4,12 +4,12 @@ Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Gezellige heldenavonturen
+Gezellige pixel-fantasyquests
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,ridder,heks,dief,boogschutter,fantasy,pixel,taverne,gilde,opdracht,miss
 
 **What's New**
 ```
-EEN NIEUWE WERELD: VORSTLAND
-• Een sneeuwwereld achter de noordelijke pas, met 12 opdrachten en twee nieuwe weekverhalen
-• De Runenzanger, yeti’s, sneeuwpoppen, vorstdraken en vorstuitrusting
-• De rariteitenplank: in elk gebied liggen twee vreemde schatten verstopt
-• Vaandels en huisdieren voor de gildezaal
-• Drie dagtaken, 16 prestaties en ranglijsten in Game Center
-• Het Vorstlantaarnfeest, van 20 december tot 10 januari
+NIEUWE NAAM, MEER TE DOEN
+• Bramblegate Guild heet nu Hero Guild Manager
+• Feestpas: acht treden met beloningen per feest, gratis voor iedereen
+• De Smidse maakt van drie voorwerpen één beter
+• Beest van de week: het hele gilde jaagt er samen op
+• Nachtelijke expedities met meer buit
+• Helden hebben sterren en eigenschappen, en hun uitrusting is te zien
+• Cadeaus en een ranglijst met vrienden
+• Het Lentefeest in maart en een zeldzame held in de winkel
 ```
 
 **Support URL**

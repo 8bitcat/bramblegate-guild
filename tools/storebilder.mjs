@@ -2,8 +2,8 @@
 //   node tools/storebilder.mjs [en|sv|de,fr,…] [iphone69|iphone65|ipad]   (utan språk: alla 15)
 //   → app/store/skarmbilder/<språk>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
 //   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
-// Bilderna: 1 gillesalen med två grupper ute, 2 lappen med en vald grupp och chansen, 3 kistan och berättelsen,
-// 4 kartan med grupper på väg, 5 hjältarna med utrustning.
+// Bilderna (1.2): 1 striden, 2 gillesalen med två grupper ute, 3 lappen med en vald grupp och chansen, 4 kistan och
+// berättelsen, 5 kartan med grupper på väg, 6 hjältarna med utrustning.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +42,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     mk('priest', 3, 'Orla', 4, 4, { w: '', a: 'a2a', t: 't2a' });
     mk('knight', 2, 'Tobin', 2, 3, { w: 'w0b', a: '', t: '' });
     Object.assign(S, { gold: 1240, rep: 74, potions: 3, horses: 0, inv: ['t1b', 'w2a'], trophies: ['beast', 'ghost', 'sneak', 'sea', 'fetch'], up: { board: 1, stable: 1, yard: 1, infirmary: 0, barracks: 0 } });
-    Object.assign(S, { gift: { i: 5, last: DAG }, streak: { n: 6, last: DAG, best: 6, freeze: '' }, days: [DAG], sessions: 9, seen: { guide: 99 }, offer: 1, hardWin: true, nick: 'Merry Badger' });
+    Object.assign(S, { gift: { i: 5, last: DAG }, streak: { n: 6, last: DAG, best: 6, freeze: '' }, days: [DAG], sessions: 9, seen: { guide: 99, barTip: 1, mapTab: 1, shop11: 1, shop12: 1 }, offer: 1, hardWin: true, nick: 'Merry Badger' });
     S.stats = { quests: 23, great: 9, fails: 2, today: { d: DAG, n: 2 } };
     S.board = { day: '', notes: [], refill: [] }; S.qn = 3;
     ST.refreshBoard();
@@ -54,7 +54,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     S.board.refill = []; ST.refreshBoard();
     ST.persist(); G.go('guild');
   }, DAG);
-  await pg.waitForTimeout(900);
+  await pg.waitForTimeout(IAP ? 900 : 5000);   // prestationsnotiserna hinner gå förbi innan första bilden
   const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
   fs.mkdirSync(mapp, { recursive: true });
   if (IAP) {
@@ -64,7 +64,11 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   }
   let n = 0;
   const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
-  // 1. gillesalen
+  // 1. striden (1.2, apprapporten p4: första bilden visar striden): riddaren, häxan och tjuven mitt i en strid i Saltkusten
+  await ev(() => { const { S, ST, G } = window.__sh; const q = S.board.notes.filter((x) => !x.chain && !x.fest && !x.exp).sort((a, b) => b.r * 10 + b.d - a.r * 10 - a.d)[0]; const t = ST.now(); const p = { id: 'b1', q, heroes: [1, 2, 3], guest: null, t0: t - 4 * 60e3, t1: t + 6 * 60e3, res: 'great', seed: 777 }; S.parties.push(p); G.watch(p, 'guild'); });
+  await bild(2600);
+  // 2. gillesalen (två grupper ute)
+  await ev(() => { const { G, S } = window.__sh; S.parties = S.parties.filter((x) => x.id !== 'b1'); G.go('guild'); });
   await bild(1500);
   // 2. lappen: riddaren, häxan och tjuven valda mot ett svårare uppdrag
   await ev(() => { const { S, G } = window.__sh; const q = S.board.notes.filter((x) => !x.chain).sort((a, b) => b.d * 10 + b.r - a.d * 10 - a.r)[0]; G.show('quest', { q, ids: [1, 2, 3], guest: null }); });

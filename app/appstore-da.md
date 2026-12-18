@@ -4,12 +4,12 @@ Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the
 
 **Name** (max 30)
 ```
-Bramblegate Guild
+Hero Guild Manager: Idle RPG
 ```
 
 **Subtitle** (max 30)
 ```
-Hyggelige eventyr for helte
+Hyggelige pixeleventyr
 ```
 
 **Promotional Text** (max 170)
@@ -60,13 +60,15 @@ idle,rpg,ridder,heks,tyv,bueskytte,fantasy,pixel,kro,laug,opgave,mission,hold,hv
 
 **What's New**
 ```
-EN NY VERDEN: FROSTFJELD
-• En snedækket verden bag det nordlige pas, med 12 opgaver og to nye ugefortællinger
-• Runeskjalden, yetier, snemænd, frostdrager og frostudstyr
-• Raritetshylden: to sære skatte gemmer sig i hvert område
-• Bannere og kæledyr til laugshallen
-• Tre daglige ærinder, 16 præstationer og ranglister i Game Center
-• Frostlygtefesten, 20. december til 10. januar
+NYT NAVN, MERE AT LAVE
+• Bramblegate Guild hedder nu Hero Guild Manager
+• Festpas: otte trin med belønninger hver fest, gratis for alle
+• Smedjen gør tre ting til én bedre
+• Ugens uhyre: hele lauget jager det sammen
+• Ekspeditioner natten over med større bytte
+• Helte har stjerner og egenskaber, og udstyret ses
+• Gaver og topliste med venner
+• Forårsfesten i marts og en sjælden helt i butikken
 ```
 
 **Support URL**
