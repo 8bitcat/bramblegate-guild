@@ -6,13 +6,14 @@ import { hit, button, iconButton, modal, scroll, endScroll, focusOnly } from './
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import * as A from './art.js';
-import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEM, SLOTS, TRAITS, STORIES, GIFTS, UPGRADES, UP_ORDER, CLIENTS, BARKS, FROST, CURIOS, CURIO_REWARD, BANNERS, PETS, HOW, DAILY, DAILY_GOLD, DAILY_BONUS, ACHS, FEST, FEST_NAME } from './data.js';
+import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEM, SLOTS, TRAITS, STORIES, GIFTS, UPGRADES, UP_ORDER, CLIENTS, BARKS, FROST, CURIOS, CURIO_REWARD, BANNERS, PETS, HOW, DAILY, DAILY_GOLD, DAILY_BONUS, ACHS, FEST, FEST_NAME, PASS } from './data.js';
 import {
   S, now, persist, heroById, heroState, power, xpNeed, chance, needPower, partyPower, travelMin, send, freeTables, homeHeroes,
   equip, unequip, heal, healCost, dismiss, recruits, recruitCost, hire, maxHeroes, upCost, upgrade, takeGift, giftReady, streakNow,
   regionOpen, owns, goldKey, offerLeft, tables, partiesOut, sellItem, sellPrice, guestUsed, nextUnlock,
   backIn, bestFor, canImprove, horsesOk, forgeGroups, forgeResult, forge, beast, weekDaysLeft, equipBest, bestHeroFor, partyOfHero, questsToNext,
   dailyList, festActive, festDaysLeft, festNote, festGiftReady, takeFestGift, bannerOwned, petOwned, banner, pet, setBanner, setPet, curioCount, topRegion,
+  festNow, productOn, PRODUCTS, passPts, passCan, passTaken, passReached, passTake, passGold, passReady,
 } from './state.js';
 import { achDone, achCount, seeAch } from './mal.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
@@ -254,7 +255,12 @@ M.result = (c) => {
   });
   if (e.chainDone) { text(c, L(['The week quest is complete!', 'Veckouppdraget är klart!']), r.x, y + 1, { color: PAL.glod2 }); y += 14; }
   if (e.curio) { const cu = CURIOS.find((x) => x.id === e.curio); blit(c, A.curioSpr(e.curio), r.x + 1, y - 3); text(c, fit(L(['A curio for the shelf: {0}', 'Kuriosa till hyllan: {0}'], L(cu.n)), r.w - 20), r.x + 18, y + 1, { color: PAL.lila2 }); y += 16; }
-  if (e.festN) { A.icon(c, 'lantern', r.x, y - 3); text(c, fit(e.festN >= FEST.notes ? L(['Festival notes {0}/{1}: the Lantern banner is yours!', 'Festlappar {0}/{1}: Lyktfanan är din!'], Math.min(e.festN, FEST.notes), FEST.notes) : L(['Festival notes {0}/{1}', 'Festlappar {0}/{1}'], Math.min(e.festN, FEST.notes), FEST.notes), r.w - 20), r.x + 18, y + 1, { color: PAL.glod2 }); y += 14; }
+  if (e.festN) {
+    const F = festNow() || FEST, spring = F.id === 'varfest-2027', n = Math.min(e.festN, F.notes);
+    const t = e.festN >= F.notes ? (spring ? L(['Spring notes {0}/{1}: the Blossom banner is yours!', 'Vårlappar {0}/{1}: Blomfanan är din!'], n, F.notes) : L(['Festival notes {0}/{1}: the Lantern banner is yours!', 'Festlappar {0}/{1}: Lyktfanan är din!'], n, F.notes))
+      : (spring ? L(['Spring notes {0}/{1}', 'Vårlappar {0}/{1}'], n, F.notes) : L(['Festival notes {0}/{1}', 'Festlappar {0}/{1}'], n, F.notes));
+    A.icon(c, F.icon, r.x, y - 3); text(c, fit(t, r.w - 20), r.x + 18, y + 1, { color: PAL.glod2 }); y += 14;
+  }
   if (e.beastHit) { A.icon(c, e.beastDown ? 'medal' : 'sword', r.x, y - 3); text(c, fit(e.beastDown ? L(['The beast is beaten! +15 reputation and {0}', 'Odjuret är besegrat! +15 rykte och {0}'], L(ITEM[e.beastDown].n)) : L(['Beast of the week: -{0} life ({1} left)', 'Veckans odjur: -{0} liv ({1} kvar)'], e.beastHit, e.beastLeft), r.w - 20), r.x + 18, y + 1, { color: e.beastDown ? PAL.glod2 : PAL.rod2 }); y += 14; }
   // vem som vilar och hur länge (m6)
   if (rest.length) { A.icon(c, 'heart', r.x, y - 3); text(c, fit(rest.map((h) => `${h.name} ${short(h.hurt - now())}`).join(' · '), r.w - 20), r.x + 18, y + 1, { color: PAL.rod2 }); y += 14; }
@@ -647,22 +653,23 @@ M.decor = (c) => {
   text(c, L(['Banner over the fire', 'Fanan över brasan']), r.x, r.y + 2, { color: PAL.ink });
   const cw = Math.floor(r.w / 3);
   BANNERS.forEach((b, i) => {
-    const x = r.x + (i % 3) * cw, y = r.y + 14 + Math.floor(i / 3) * 50, own = bannerOwned(b.id), on = banner() === b.id;
-    panel(c, x + 1, y, cw - 3, 46, on ? 'gold' : own ? 'pap' : 'note');
+    const x = r.x + (i % 3) * cw, y = r.y + 14 + Math.floor(i / 3) * 47, own = bannerOwned(b.id), on = banner() === b.id;
+    panel(c, x + 1, y, cw - 3, 44, on ? 'gold' : own ? 'pap' : 'note');
     if (own) blit(c, A.bannerIcon(b.id), x + cw / 2 - 8, y + 4); else { c.save(); c.globalAlpha = 0.35; blit(c, A.bannerIcon(b.id), x + cw / 2 - 8, y + 4); c.restore(); A.icon(c, 'lock', x + cw / 2 - 8, y + 6, { alpha: 0.8 }); }
     cellLabel(c, own ? L(b.n) : L(HOW[b.how]), x, y, cw, own);
-    hit(x + 1, y, cw - 3, 46, () => { if (setBanner(b.id)) { play('equip', 0.6); G.st8('fana_' + b.id); } else say1(L(HOW[b.how]), 'bad'); });
+    hit(x + 1, y, cw - 3, 44, () => { if (setBanner(b.id)) { play('equip', 0.6); G.st8('fana_' + b.id); } else say1(L(HOW[b.how]), 'bad'); });
   });
-  const py = r.y + 120;
+  const py = r.y + 14 + Math.ceil(BANNERS.length / 3) * 47 + 3;
   text(c, L(['A pet by the fire', 'Ett husdjur vid brasan']), r.x, py, { color: PAL.ink });
   PETS.forEach((pp, i) => {
-    const x = r.x + (i % 3) * cw, y = py + 12 + Math.floor(i / 3) * 50, own = petOwned(pp.id), on = pet() === pp.id;
-    panel(c, x + 1, y, cw - 3, 46, on ? 'gold' : own ? 'pap' : 'note');
+    const x = r.x + (i % 3) * cw, y = py + 12 + Math.floor(i / 3) * 47, own = petOwned(pp.id), on = pet() === pp.id;
+    panel(c, x + 1, y, cw - 3, 44, on ? 'gold' : own ? 'pap' : 'note');
     if (own) blit(c, A.petSpr(pp.id, 0), x + cw / 2 - 8, y + 6); else { c.save(); c.globalAlpha = 0.3; blit(c, A.petSpr(pp.id, 0), x + cw / 2 - 8, y + 6); c.restore(); A.icon(c, 'lock', x + cw / 2 - 8, y + 4, { alpha: 0.8 }); }
     cellLabel(c, own ? L(pp.n) : L(HOW[pp.how]), x, y, cw, own);
-    hit(x + 1, y, cw - 3, 46, () => { if (on) { setPet(''); return; } if (setPet(pp.id)) { play('equip', 0.6); G.st8('djur_' + pp.id); } else say1(L(HOW[pp.how]), 'bad'); });
+    hit(x + 1, y, cw - 3, 44, () => { if (on) { setPet(''); return; } if (setPet(pp.id)) { play('equip', 0.6); G.st8('djur_' + pp.id); } else say1(L(HOW[pp.how]), 'bad'); });
   });
-  if (!owns('lyktpaket') && hasProduct('lyktpaket')) button(c, r.x + 6, r.y + r.h - 24, r.w - 12, 22, `${productName('lyktpaket')}  ${priceText('lyktpaket')}`, async () => { G.st8('erbjudande_visat'); await doBuy('lyktpaket'); }, { kind: 'gold', icon: 'lantern' });
+  const pk = festNow()?.pkg || 'lyktpaket';
+  if (!owns(pk) && hasProduct(pk) && productOn(pk)) button(c, r.x + 6, r.y + r.h - 24, r.w - 12, 22, `${productName(pk)}  ${priceText(pk)}`, async () => { G.st8('erbjudande_visat'); await doBuy(pk); }, { kind: 'gold', icon: PRODUCTS[pk].icon });
   else button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, 'OK', close, { kind: 'go' });
 };
 
@@ -685,19 +692,71 @@ M.ach = (c) => {
   if (gc) button(c, r.x + 20, r.y + r.h - 24, r.w - 40, 22, 'Game Center', async () => { const res = await gcShow(); if (res === 'login') say1(L(['Sign in to Game Center in Settings.', 'Logga in i Game Center under Inställningar.']), 'bad'); }, { kind: 'teal', icon: 'medal' });
 };
 
-// ---------- Frostlyktefesten (händelsen som lanserar 1.1) ----------
+// ---------- festerna: Frostlyktefesten (1.1) och Vårfesten (1.2, s8) ----------
+const FEST_T = {
+  'lyktfest-2026': {
+    intro: ['Lanterns light up the guild for {0} more days! Every day there is a festival note with extra gold and a gift by the fire. Finish {1} festival notes for the Lantern banner.', 'Lyktor lyser upp gillet i {0} dagar till! Varje dag finns en festlapp med extra guld och en gåva vid brasan. Klara {1} festlappar så får du Lyktfanan.'],
+    count: ['Festival notes {0}/{1}', 'Festlappar {0}/{1}'], today: ['Today’s festival note', 'Dagens festlapp'],
+    out: ['Today’s festival note is out on the road.', 'Dagens festlapp är ute på vägen.'], done: ['Today’s festival note is done. New one tomorrow!', 'Dagens festlapp är klar. En ny i morgon!'],
+  },
+  'varfest-2027': {
+    intro: ['Blossoms fill the guild for {0} more days! Every day there is a spring note with extra gold and a gift by the fire. Finish {1} spring notes for the Blossom banner.', 'Blommor fyller gillet i {0} dagar till! Varje dag finns en vårlapp med extra guld och en gåva vid brasan. Klara {1} vårlappar så får du Blomfanan.'],
+    count: ['Spring notes {0}/{1}', 'Vårlappar {0}/{1}'], today: ['Today’s spring note', 'Dagens vårlapp'],
+    out: ['Today’s spring note is out on the road.', 'Dagens vårlapp är ute på vägen.'], done: ['Today’s spring note is done. New one tomorrow!', 'Dagens vårlapp är klar. En ny i morgon!'],
+  },
+};
 M.fest = (c) => {
-  const r = modal(c, 222, 262, L(FEST_NAME), close);
-  if (!festActive()) { para(c, L(['The festival is over. Thank you for the lanterns!', 'Festen är slut. Tack för lyktorna!']), r.x, r.y + 20, r.w, { color: PAL.ink, align: 'c' }); button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, 'OK', close, { kind: 'go' }); return; }
-  A.icon(c, 'lantern', r.x + r.w / 2 - 8, r.y + 2);
-  para(c, L(['Lanterns light up the guild for {0} more days! Every day there is a festival note with extra gold and a gift by the fire. Finish {1} festival notes for the Lantern banner.', 'Lyktor lyser upp gillet i {0} dagar till! Varje dag finns en festlapp med extra guld och en gåva vid brasan. Klara {1} festlappar så får du Lyktfanan.'], festDaysLeft(), FEST.notes), r.x, r.y + 22, r.w, { color: PAL.ink, align: 'c' });
+  const F = festNow();
+  const r = modal(c, 222, 296, L(F ? F.name : FEST_NAME), close);
+  if (!F) { para(c, L(['The festival is over. Thank you for the lanterns!', 'Festen är slut. Tack för lyktorna!']), r.x, r.y + 20, r.w, { color: PAL.ink, align: 'c' }); button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, 'OK', close, { kind: 'go' }); return; }
+  const T = FEST_T[F.id] || FEST_T[FEST.id];
+  A.icon(c, F.icon, r.x + r.w / 2 - 8, r.y + 2);
+  para(c, L(T.intro, festDaysLeft(), F.notes), r.x, r.y + 22, r.w, { color: PAL.ink, align: 'c' });
   const y = r.y + 104;
-  text(c, L(['Festival notes {0}/{1}', 'Festlappar {0}/{1}'], Math.min(S.fest.n, FEST.notes), FEST.notes), r.x, y, { color: PAL.ink });
-  for (let i = 0; i < FEST.notes; i++) { const on = i < S.fest.n; rect(c, r.x + i * 18, y + 12, 15, 15, on ? PAL.gul1 : PAL.pap2); A.icon(c, 'lantern', r.x + i * 18 - 1, y + 12, { alpha: on ? 1 : 0.3 }); }
+  text(c, L(T.count, Math.min(S.fest.n, F.notes), F.notes), r.x, y, { color: PAL.ink });
+  for (let i = 0; i < F.notes; i++) { const on = i < S.fest.n; rect(c, r.x + i * 18, y + 12, 15, 15, on ? PAL.gul1 : PAL.pap2); A.icon(c, F.icon, r.x + i * 18 - 1, y + 12, { alpha: on ? 1 : 0.3 }); }
   const fn = festNote();
-  if (fn) button(c, r.x, y + 34, r.w, 22, L(['Today’s festival note', 'Dagens festlapp']), () => { G.close(); openQuest(fn); }, { kind: 'gold', icon: 'note' });
-  else text(c, S.parties.some((p) => p.q.fest) ? L(['Today’s festival note is out on the road.', 'Dagens festlapp är ute på vägen.']) : L(['Today’s festival note is done. New one tomorrow!', 'Dagens festlapp är klar. En ny i morgon!']), r.x + r.w / 2, y + 40, { align: 'c', color: PAL.gras4 });
+  if (fn) button(c, r.x, y + 34, r.w, 22, L(T.today), () => { G.close(); openQuest(fn); }, { kind: 'gold', icon: 'note' });
+  else text(c, S.parties.some((p) => p.q.fest) ? L(T.out) : L(T.done), r.x + r.w / 2, y + 40, { align: 'c', color: PAL.gras4 });
+  // p7: festpasset
+  button(c, r.x, y + 64, r.w, 22, L(['Festival Pass · {0} points', 'Festpasset · {0} poäng'], passPts()), () => G.over('pass'), { kind: 'teal', icon: 'medal', dot: passReady() });
+  G.rects.festpass = { x: r.x, y: y + 64, w: r.w, h: 22 };
   button(c, r.x + 20, r.y + r.h - 24, r.w - 40, 22, festGiftReady() ? L(['Open the festival gift', 'Öppna festgåvan']) : L(['Gift opened today', 'Gåvan öppnad i dag']), () => { const g = takeFestGift(); if (g) { play('gift'); say1(L(['+{0} gold and a potion!', '+{0} guld och en dryck!'], g.gold)); G.st8('festgava'); } }, { kind: 'go', icon: 'gift', disabled: !festGiftReady(), onDisabled: () => say1(L(['Come back tomorrow.', 'Kom tillbaka i morgon.'])) });
+};
+// p7: festpasset – åtta steg, en gratis belöning och en i passet på varje
+const passIcon = (w) => (w.g ? 'coin' : w.p ? 'potion' : w.h ? 'horse' : 'bag');
+const passLabel = (w) => (w.g ? fmtN(passGold(w.g)) : `×${w.p || w.h || w.i}`);
+M.pass = (c) => {
+  const F = festNow();
+  const r = modal(c, 232, 344, L(['Festival Pass', 'Festpasset']), close, 'gold');
+  if (!F) { para(c, L(['The festival is over.', 'Festen är slut.']), r.x, r.y + 20, r.w, { color: PAL.ink, align: 'c' }); button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, 'OK', close, { kind: 'go' }); return; }
+  const pts = passPts();
+  para(c, L(['Every quest that comes home during the festival gives 1 point, the festival note 5 and an expedition 3.', 'Varje uppdrag som kommer hem under festen ger 1 poäng, festlappen 5 och en expedition 3.']), r.x, r.y + 1, r.w, { color: PAL.ink2 });
+  let y = r.y + 32;
+  const cx = r.x + 40, cw = 90, px = cx + cw + 6, pw = r.w - (px - r.x);
+  text(c, L(['{0} points', '{0} poäng'], pts), r.x, y, { color: PAL.ink });
+  text(c, L(['Free', 'Gratis']), cx + cw / 2, y, { align: 'c', color: PAL.ink2 });
+  text(c, L(['Pass', 'Passet']), px + pw / 2, y, { align: 'c', color: S.fest.pass ? PAL.glod2 : PAL.ink2 });
+  y += 13;
+  PASS.steps.forEach((need, i) => {
+    const got = passReached(i);
+    panel(c, r.x, y, r.w, 24, got ? 'note' : 'pap');
+    A.icon(c, got ? 'star' : 'lock', r.x + 2, y + 4, got ? {} : { alpha: 0.5 });
+    text(c, `${need}`, r.x + 20, y + 8, { color: got ? PAL.ink : PAL.pap4 });
+    for (const paid of [false, true]) {
+      const w = (paid ? PASS.paid : PASS.free)[i], x = paid ? px : cx, ww = paid ? pw - 3 : cw;
+      if (passTaken(i, paid)) { A.icon(c, 'check', x + 2, y + 4); text(c, passLabel(w), x + 20, y + 8, { color: PAL.gras4 }); continue; }
+      const can = passCan(i, paid);
+      button(c, x, y + 3, ww, 18, passLabel(w), () => {
+        const o = passTake(i, paid);
+        if (o) { play(o.gold ? 'coins' : 'equip'); G.st8(paid ? 'pass_ta_betald' : 'pass_ta'); say1(o.gold ? L(['+{0} gold', '+{0} guld'], o.gold) : o.potions ? L(['+{0} potions', '+{0} drycker'], o.potions) : o.horses ? L(['+{0} Swift Horses', '+{0} snabba hästar'], o.horses) : L(['{0} is in the chest', '{0} ligger i kistan'], o.items.map((id) => L(ITEM[id].n)).join(', '))); }
+      }, { kind: can ? (paid ? 'go' : 'gold') : 'pap', icon: paid && !S.fest.pass ? 'lock' : passIcon(w), disabled: !can, onDisabled: () => say1(!got ? L(['{0} points are needed.', 'Det behövs {0} poäng.'], need) : L(['Unlock the pass first.', 'Lås upp passet först.'])) });
+      if (paid && i === 0) G.rects.pass_paid0 = { x, y: y + 3, w: ww, h: 18 };
+    }
+    y += 26;
+  });
+  if (S.fest.pass) text(c, L(['The pass is yours for this festival!', 'Passet är ditt under den här festen!']), r.x + r.w / 2, r.y + r.h - 18, { align: 'c', color: PAL.gras4 });
+  else if (hasProduct('festpass')) { button(c, r.x + 10, r.y + r.h - 24, r.w - 20, 22, L(['Unlock the pass · {0}', 'Lås upp passet · {0}'], priceText('festpass')), () => doBuy('festpass'), { kind: 'go', icon: 'medal' }); G.rects.passbuy = { x: r.x + 10, y: r.y + r.h - 24, w: r.w - 20, h: 22 }; }
 };
 
 // ---------- nytt i 1.1 (visas en gång efter uppdateringen) ----------

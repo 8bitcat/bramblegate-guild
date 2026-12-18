@@ -2,7 +2,7 @@
 // spelet (rutan Prestationer). En ny prestation ger guld (poängen × 3) en gång och syns som en ruta. Topplistorna
 // (bramblegate.lb.<id>) får gillets rykte, antal klarade uppdrag och antal storartade lyckanden.
 import { ACHS, CURIOS, FEST, FROST } from './data.js';
-import { S, persist, regionOpen, streakNow } from './state.js';
+import { S, persist, regionOpen, streakNow, festNotesOf } from './state.js';
 
 const DONE = {
   first_quest: () => S.stats.quests >= 1,
@@ -19,7 +19,7 @@ const DONE = {
   hero_lv10: () => S.heroes.some((h) => h.lvl >= 10),
   full_guild: () => S.heroes.length >= 10,
   streak_7: () => Math.max(S.streak.best | 0, streakNow()) >= 7,
-  festival: () => S.fest.n >= FEST.notes,
+  festival: () => festNotesOf(FEST.id) >= FEST.notes,
   daily_all: () => (S.stats.dailyAll | 0) >= 1,
 };
 export const achDone = (id) => !!DONE[id]?.();

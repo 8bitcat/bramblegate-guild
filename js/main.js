@@ -127,7 +127,7 @@ function miljoTick() { const m = miljoFor(G.screen), k = JSON.stringify(m); if (
 G.onScreen = (s) => {
   music(musicFor(s));
   miljoTick();
-  if (G.lastScreen === 'shop' && s !== 'shop' && !S.seen.shop11) { S.seen.shop11 = 1; persist(); }
+  if (G.lastScreen === 'shop' && s !== 'shop' && (!S.seen.shop11 || !S.seen.shop12)) { S.seen.shop11 = 1; S.seen.shop12 = 1; persist(); }
   G.lastScreen = s;
   if (s === 'shop') G.st8('butik_oppnad');
   if (s === 'heroes') tipStep(5);

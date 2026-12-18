@@ -1,7 +1,7 @@
 // Sparläget (bramblegate.save) och köpen (bramblegate.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor spelets regler: hjältarna, uppdragstavlan, grupperna på riktiga timers, chansen, bytet och berättelsen,
 // rykte och områden, uppgraderingar, rekryter, marknaden, veckouppdraget, sviten och dagens gåva.
-import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEMS, ITEM, STORIES, NAMES, STARTERS, GIFTS, UPGRADES, NICK_A, NICK_B, FROST, CURIOS, CURIO_REWARD, BANNERS, PETS, DAILY, DAILY_GOLD, DAILY_BONUS, FEST, TRAIT_ORDER, BEASTS } from './data.js';
+import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEMS, ITEM, STORIES, NAMES, STARTERS, GIFTS, UPGRADES, NICK_A, NICK_B, FROST, CURIOS, CURIO_REWARD, BANNERS, PETS, DAILY, DAILY_GOLD, DAILY_BONUS, FEST, FESTS, PASS, TRAIT_ORDER, BEASTS } from './data.js';
 
 const KEY = 'bramblegate.save', KOP_KEY = 'bramblegate.kop';
 const MIN = 60e3, H = 60 * MIN, DAY = 24 * H;
@@ -16,6 +16,8 @@ const fresh = () => ({
   curios: {}, cos: { banner: 'teal', pet: '' }, daily: { day: '', list: [], prog: {}, done: [], bonus: false }, fest: { n: 0, day: '', gift: '' }, ach: [], news: '',
   // 1.1.3
   exp: { day: '' }, beast: { week: '', dmg: 0, done: false },
+  // 1.2
+  festDone: {}, passBank: 0,
 });
 function read() {
   try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.up = { ...fresh().up, ...s.up }; s.stats = { ...fresh().stats, ...s.stats }; return s; }
@@ -53,9 +55,15 @@ export const PRODUCTS = {
   hastar: { once: false, usd: '$0.99', icon: 'horse' },
   // 1.1 (nya köp för utbyggnaden; de gamla har samma pris som förut)
   frostkarta: { once: true, usd: '$4.99', icon: 'snow', nytt: true },
-  lyktpaket: { once: true, usd: '$1.99', icon: 'lantern', nytt: true },
+  lyktpaket: { once: true, usd: '$1.99', icon: 'lantern', nytt: true, fest: 'lyktfest-2026' },
+  // 1.2: sällsynt hjälte (p5), festpasset (p7, ett per fest) och Vårpaketet (s8)
+  hjalte3: { once: true, usd: '$2.99', icon: 'star2', nytt: true },
+  festpass: { once: false, usd: '$2.99', icon: 'medal', nytt: true, pass: true },
+  varpaket: { once: true, usd: '$1.99', icon: 'blossom', nytt: true, fest: 'varfest-2027' },
 };
-export const ORDER = ['guldnyckel', 'frostkarta', 'bord3', 'askkarta', 'lyktpaket', 'startgille', 'hastar'];
+export const ORDER = ['guldnyckel', 'frostkarta', 'bord3', 'festpass', 'hjalte3', 'askkarta', 'varpaket', 'lyktpaket', 'startgille', 'hastar'];
+// ett festköp visas under sin fest (och när det redan är köpt); festpasset bara medan en fest pågår och passet inte är köpt
+export const productOn = (k) => { const p = PRODUCTS[k]; if (!p) return false; if (p.pass) return !!festNow() && !S.fest.pass; if (p.fest) return owns(k) || festNow()?.id === p.fest || (p.fest === 'lyktfest-2026' && !festNow()); return true; };
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
@@ -71,6 +79,9 @@ export function grantProduct(k) {
   if (k === 'askkarta' && !S.heroes.some((h) => h.cls === 'smith')) addHero('smith', Math.max(3, avgLevel()), S.heroes.some((h) => h.name === 'Brannoc') ? undefined : 'Brannoc');
   if (k === 'frostkarta' && !S.heroes.some((h) => h.cls === 'skald')) addHero('skald', Math.max(5, avgLevel()), S.heroes.some((h) => h.name === 'Sigrun') ? undefined : 'Sigrun');
   if (k === 'lyktpaket') { S.gold += 300; S.cos.banner = 'star'; S.cos.pet = 'owl'; }
+  if (k === 'varpaket') { S.gold += 300; S.cos.banner = 'sun'; S.cos.pet = 'hare'; }
+  if (k === 'hjalte3') rareHero();
+  if (k === 'festpass') { if (festNow() && !S.fest.pass) S.fest.pass = true; else S.passBank = (S.passBank | 0) + 1; }
   if (k === 'guldnyckel') S.gold += 0;
   persist(); persistKop();
   return true;
@@ -100,7 +111,7 @@ export const maxHeroes = () => 6 + 2 * S.up.barracks;
 export const heroById = (id) => S.heroes.find((h) => h.id === id);
 export const xpNeed = (lvl) => 10 + lvl * lvl * 6;
 export const gearPower = (h) => ['w', 'a', 't'].reduce((a, s) => a + (h.gear[s] ? ITEM[h.gear[s]].p : 0), 0);
-export const power = (h) => CLASSES[h.cls].base + (h.lvl - 1) * 2 + gearPower(h) + ((h.stars || 1) - 1) * 2;
+export const power = (h) => CLASSES[h.cls].base + (h.lvl - 1) * 2 + gearPower(h) + ((h.stars || 1) - 1) * 2 + (h.trait === 'chosen' ? 4 : 0);
 export const avgLevel = () => S.heroes.length ? Math.round(S.heroes.reduce((a, h) => a + h.lvl, 0) / S.heroes.length) : 1;
 export function heroState(h) {
   if (S.parties.some((p) => p.heroes.includes(h.id) && p.t1 > now())) return 'out';
@@ -253,7 +264,7 @@ export function collect(p) {
   const ok = p.res !== 'fail', great = p.res === 'great';
   let gold = Math.round(q.gold * (great ? 1.5 : ok ? 1 : 0.25) * (goldKey() ? 2 : 1) * (hs.some((h) => h.trait === 'lucky') ? 1.1 : 1));
   let rep = ok ? q.rep + (great ? 1 : 0) : 0;
-  const xp = Math.round(q.xp * (ok ? 1 : 0.5) * (1 + 0.25 * S.up.yard));
+  const xp = Math.round(q.xp * (ok ? 1 : 0.5) * (1 + 0.25 * S.up.yard) * (hs.some((h) => h.trait === 'chosen') ? 1.1 : 1));
   S.gold += gold; S.rep += rep;
   const ups = [];
   for (const h of hs) {
@@ -282,7 +293,10 @@ export function collect(p) {
   const curiosDone = !!curio && CURIOS.every((x) => S.curios[x.id]);
   if (curiosDone) { S.gold += CURIO_REWARD; gold += CURIO_REWARD; S.cos.pet = 'fox'; }
   let fest = 0;
-  if (q.fest && ok && S.fest.day !== today()) { S.fest.n++; S.fest.day = today(); fest = S.fest.n; if (fest === FEST.notes) S.cos.banner = 'lantern'; }
+  const F = festNow();
+  if (q.fest && ok && F && S.fest.day !== today()) { S.fest.n++; S.fest.day = today(); fest = S.fest.n; if (fest === F.notes) S.cos.banner = F.banner; }
+  let passPts = 0;
+  if (F) { passPts = 1 + (q.fest ? 4 : 0) + (q.exp ? 2 : 0); S.fest.pts = (S.fest.pts | 0) + passPts; }
   if (ok && q.r === FROST) { S.stats.frost++; bumpDaily('frost1'); }
   bumpDaily('chest2');
   if (great) bumpDaily('great1');
@@ -298,7 +312,7 @@ export function collect(p) {
   const names = hs.map((h) => h.name).concat(p.guest ? [p.guest.namn] : []);
   while (names.length < 3) names.push(names[names.length - 1] || '?');
   const list = STORIES[p.res], si = Math.floor(r() * list.length);
-  const entry = { repAfter: S.rep, t: now(), qi: q.qi, chain: q.chain || null, fest: q.fest ? 1 : 0, r: q.r, d: q.d, res: p.res, si, names, gold, rep, item, rest: hs.filter((h) => h.hurt > now()).map((h) => h.id), potion, trophy, ups, chainDone, curio, curiosDone, festN: fest, heroes: p.heroes.slice(), guest: p.guest, beastHit, beastDown, beastLeft: beastHit ? beast().hp - S.beast.dmg : 0 };
+  const entry = { repAfter: S.rep, t: now(), qi: q.qi, chain: q.chain || null, fest: q.fest ? 1 : 0, r: q.r, d: q.d, res: p.res, si, names, gold, rep, item, rest: hs.filter((h) => h.hurt > now()).map((h) => h.id), potion, trophy, ups, chainDone, curio, curiosDone, festN: fest, passPts, heroes: p.heroes.slice(), guest: p.guest, beastHit, beastDown, beastLeft: beastHit ? beast().hp - S.beast.dmg : 0 };
   S.log.unshift(entry); if (S.log.length > 60) S.log.pop();
   S.stats.quests++; if (great) S.stats.great++; if (!ok) S.stats.fails++;
   if (S.stats.today.d !== today()) S.stats.today = { d: today(), n: 0 };
@@ -410,12 +424,29 @@ export function bumpDaily(k, n = 1) {
 }
 export const dailyLeft = () => { dailyList(); return S.daily.list.length - S.daily.done.length; };
 
-// ---------- Frostlyktefesten (datumen kan bytas från servern: setFestDates) ----------
-let festD = { start: FEST.start, end: FEST.end };
-export function setFestDates(o) { if (o && /^\d{4}-\d\d-\d\d$/.test(o.start || '') && /^\d{4}-\d\d-\d\d$/.test(o.end || '')) festD = { start: o.start, end: o.end }; }
-export const festDates = () => festD;
-export const festActive = () => { const t = today(); return t >= festD.start && t <= festD.end; };
-export const festDaysLeft = () => Math.max(0, dayNum(festD.end) - dayNum(today()) + 1);
+// ---------- festerna (1.1 Frostlyktefesten, 1.2 Vårfesten). Datumen kan bytas från servern: setFestDates ----------
+const festD = Object.fromEntries(FESTS.map((f) => [f.id, { start: f.start, end: f.end }]));
+const okD = (x) => /^\d{4}-\d\d-\d\d$/.test(x || '');
+// {start, end} gäller Frostlyktefesten (som förut), {id, start, end} en viss fest och {fester: [...]} flera
+export function setFestDates(o) {
+  if (!o) return;
+  for (const x of Array.isArray(o.fester) ? o.fester : [o]) { const id = x.id || FEST.id; if (festD[id] && okD(x.start) && okD(x.end)) festD[id] = { start: x.start, end: x.end }; }
+}
+export const festDates = (id) => festD[id || festNow()?.id || FEST.id];
+// festen som pågår i dag (eller null). Byts festen nollställs lapparna och passet; den gamla festens lappar sparas.
+export function festNow() {
+  const t = today(), f = FESTS.find((x) => t >= festD[x.id].start && t <= festD[x.id].end) || null;
+  if (f && S.fest.id !== f.id) {
+    if (S.fest.id) S.festDone[S.fest.id] = Math.max(S.festDone[S.fest.id] | 0, S.fest.n | 0);
+    S.fest = { id: f.id, n: 0, day: '', gift: S.fest.gift || '', pts: 0, pass: false, got: [] };
+    if (S.passBank > 0) { S.passBank--; S.fest.pass = true; }
+    persist();
+  }
+  return f;
+}
+export const festActive = () => !!festNow();
+export const festDaysLeft = () => { const f = festNow(); return f ? Math.max(0, dayNum(festD[f.id].end) - dayNum(today()) + 1) : 0; };
+export const festNotesOf = (id) => Math.max(S.festDone[id] | 0, S.fest.id === id ? S.fest.n | 0 : 0);
 // en festlapp om dagen, från det högsta öppna området
 // s6: en expedition över natten (8 h) om dagen från femte uppdraget: större byte och ett föremål säkert
 export function expNote() {
@@ -439,7 +470,7 @@ export function festNote() {
 export const festGiftReady = () => festActive() && S.fest.gift !== today();
 export function takeFestGift() {
   if (!festGiftReady()) return null;
-  const gold = Math.round(FEST.gift * (1 + topRegion() * 0.5));
+  const gold = Math.round((festNow()?.gift || FEST.gift) * (1 + topRegion() * 0.5));
   S.gold += gold; S.potions++; S.fest.gift = today(); persist();
   return { gold, potion: 1 };
 }
@@ -450,8 +481,10 @@ function howOk(how) {
     case 'start': return true;
     case 'great10': return S.stats.great >= 10;
     case 'frost': return regionOpen(FROST);
-    case 'festival': return S.fest.n >= FEST.notes;
+    case 'festival': return festNotesOf('lyktfest-2026') >= FEST.notes;
     case 'lyktpaket': return owns('lyktpaket');
+    case 'varfest': return festNotesOf('varfest-2027') >= 5;
+    case 'varpaket': return owns('varpaket');
     case 'guldnyckel': return goldKey();
     case 'quests25': return S.stats.quests >= 25;
     case 'days7': return S.days.length >= 7;
@@ -537,3 +570,33 @@ export function beast() {
   return { r, ...BEASTS[r], hp: 40 + r * 15, dmg: S.beast.dmg, done: S.beast.done, item: 'tb' + r };
 }
 export function weekDaysLeft() { const d = new Date(today() + 'T12:00:00'); return 7 - ((d.getDay() + 6) % 7); }
+
+// ======================================================================= 1.2
+// gamla sparfiler: festen utan id är Frostlyktefesten
+if (!S.fest.id) S.fest.id = FEST.id;
+if (!Array.isArray(S.fest.got)) S.fest.got = [];
+if (!S.festDone || typeof S.festDone !== 'object') S.festDone = {};
+// p5: den sällsynta hjälten. Tre stjärnor och egenskapen Utvald. Klassen är en öppen klass gillet saknar
+// (annars den högsta öppna), och nivån som gillets snitt (minst 3). Får gå över platserna i salen.
+export function rareHero() {
+  const open = CLS_ORDER.filter(classOpen), missing = open.filter((c) => !S.heroes.some((h) => h.cls === c));
+  const cls = missing.length ? missing[missing.length - 1] : open[open.length - 1];
+  return addHero(cls, Math.max(3, avgLevel()), S.heroes.some((h) => h.name === 'Aurelia') ? undefined : 'Aurelia', { trait: 'chosen', stars: 3, skin: 1, hair: 1 });
+}
+// p7: festpasset. Steg i är nått när festpoängen räcker; den gratis belöningen kan alla ta, den i passet kräver passet.
+export const passPts = () => (festNow() ? S.fest.pts | 0 : 0);
+export const passReached = (i) => passPts() >= PASS.steps[i];
+export const passTaken = (i, paid) => S.fest.got.includes((paid ? 'p' : 'f') + i);
+export const passCan = (i, paid) => !!festNow() && passReached(i) && !passTaken(i, paid) && (!paid || !!S.fest.pass);
+export const passReady = () => PASS.steps.some((_, i) => passCan(i, false) || passCan(i, true));
+export function passGold(n) { return Math.round(n * (1 + topRegion() * 0.5)); }
+export function passTake(i, paid) {
+  if (!passCan(i, paid)) return null;
+  const w = (paid ? PASS.paid : PASS.free)[i], out = { gold: 0, potions: 0, horses: 0, items: [] };
+  if (w.g) { out.gold = passGold(w.g); S.gold += out.gold; }
+  if (w.p) { out.potions = w.p; S.potions += w.p; }
+  if (w.h) { out.horses = w.h; S.horses += w.h; }
+  if (w.i) { const r = rng(now() % 1e9), top = Math.min(4, topRegion()); for (let n = 0; n < w.i; n++) { const pool = ITEMS.filter((x) => x.t === top); const it = pool[Math.floor(r() * pool.length)].id; S.inv.push(it); out.items.push(it); } }
+  S.fest.got.push((paid ? 'p' : 'f') + i); persist();
+  return out;
+}

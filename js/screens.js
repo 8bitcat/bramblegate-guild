@@ -12,6 +12,7 @@ import {
   refreshBoard, chainNote, nextRefill, partiesOut, partiesHome, freeTables, travelMin, needPower, recruitCost,
   market, itemPrice, buyItem, PRODUCTS, ORDER, owns, offerLeft, goldKey, giftReady, heal, healCost, nick,
   festNote, expNote, festActive, festGiftReady, dailyList, dailyLeft, banner, pet, curioCount, horsesOk, questsToNext, canImprove, forgeGroups, forgeReady, beast, beastOn,
+  festNow, productOn, passReady,
 } from './state.js';
 import { priceText, buy, restore, canBuy, hasProduct } from './shop.js';
 import { achCount, achUnseen } from './mal.js';
@@ -32,7 +33,7 @@ export function fmtTime(ms) {
 export const fmtMin = (min) => (min >= 60 ? (min % 60 ? `${Math.floor(min / 60)}${L(['h', 'h'])} ${Math.round(min % 60)}${L(['m', 'm'])}` : `${min / 60}${L(['h', 'h'])}`) : `${Math.round(min)} ${L(['min', 'min'])}`);
 export const fmtN = (n) => { const s = String(Math.round(n)); return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : s; };
 export function fit(s, w) { s = String(s); if (textW(s) <= w) return s; while (s.length > 1 && textW(s + '…') > w) s = s.slice(0, -1); return s + '…'; }
-export const qTitle = (q) => (q.exp ? L(['Expedition: {0}', 'Expedition: {0}'], L(QUESTS[q.qi][0])) : q.chain ? L(CHAINS[q.chain.c].parts[q.chain.p]) : q.fest ? L(FEST_NOTE, L(QUESTS[q.qi][0])) : L(QUESTS[q.qi][0]));
+export const qTitle = (q) => (q.exp ? L(['Expedition: {0}', 'Expedition: {0}'], L(QUESTS[q.qi][0])) : q.chain ? L(CHAINS[q.chain.c].parts[q.chain.p]) : q.fest ? L(festNow()?.note || FEST_NOTE, L(QUESTS[q.qi][0])) : L(QUESTS[q.qi][0]));
 export const specialNotes = () => [chainNote(), festNote(), expNote()].filter(Boolean);
 // «NY» på det som kom i 1.1 tills spelaren har sett det
 export function newBadge(c, x, y) { const lab = L(['NEW', 'NY']), tw = textW(lab) + 6; rect(c, x, y, tw, 10, PAL.kontur); rect(c, x + 1, y + 1, tw - 2, 8, PAL.rod1); text(c, lab, x + 3, y + 1, { color: PAL.vit }); return tw; }
@@ -144,9 +145,11 @@ SCR.guild = (c, dt) => {
   rect(c, 0, a.y, V.W, a.h, PAL.plum0);
   blit(c, A.hallBg(w), 0, y0);
   // fanan (1.1: utseende) och festlyktorna
-  const bs = banner() !== 'teal' && A.bannerSpr(banner());
-  if (bs) blit(c, bs, lay.fire.x + 12 - 1, y0 + 10 - 1);
-  if (festActive()) blit(c, A.garlandSpr(w, Math.floor(G.t * 1.5) % 4), 0, y0 + 6);
+  // fanan över brasan (1.2: alltid ritad här, knapparna Bygg och Logg sitter under den så att den syns)
+  const bx = lay.fire.x + 11;
+  rect(c, bx - 1, y0 + 7, 30, 2, PAL.tra3);
+  blit(c, A.bannerSpr(banner()), bx, y0 + 8);
+  if (festActive()) blit(c, A.garlandSpr(w, Math.floor(G.t * 1.5) % 4, festNow().icon), 0, y0 + 6);
   // eld och sken
   const F = lay.fire;
   blit(c, A.fireSpr(Math.floor(G.t * 7) % 3), F.x + 14, y0 + F.y + F.h - 19);
@@ -188,11 +191,11 @@ SCR.guild = (c, dt) => {
   if (S.up.stable) blit(c, A.shoeSpr(), D.x - 12, y0 + D.y + 4);
   hallHeroes(c, { y: y0, w, x0: 0, doorX: D.x + D.w / 2 }, dt);
   // knappar i salen: uppgraderingar, loggen, dagens gåva
-  iconButton(c, V.cx + 4, y0 + 12, 'hammer', () => G.show('upgrades'), { size: 20, kind: 'pap' });
-  iconButton(c, V.cx + 4, y0 + 36, 'book', () => G.show('log'), { size: 20, kind: 'pap', dot: S.log.length && S.log[0].t > (S.seen.log || 0) });
-  hallTag(c, V.cx + 26, y0 + 17, L(['Build', 'Bygg']), () => G.show('upgrades'));
-  hallTag(c, V.cx + 26, y0 + 41, L(['Log', 'Logg']), () => G.show('log'));
-  G.rects.hammer = { x: V.cx + 1, y: y0 + 9, w: 26, h: 26 };
+  iconButton(c, V.cx + 4, y0 + 40, 'hammer', () => G.show('upgrades'), { size: 20, kind: 'pap' });
+  iconButton(c, V.cx + 4, y0 + 63, 'book', () => G.show('log'), { size: 20, kind: 'pap', dot: S.log.length && S.log[0].t > (S.seen.log || 0) });
+  hallTag(c, V.cx + 26, y0 + 45, L(['Build', 'Bygg']), () => G.show('upgrades'));
+  hallTag(c, V.cx + 26, y0 + 68, L(['Log', 'Logg']), () => G.show('log'));
+  G.rects.hammer = { x: V.cx + 1, y: y0 + 37, w: 26, h: 26 };
   if (giftReady() && S.stats.quests > 0) iconButton(c, V.cx + V.cw - 26, y0 + 12, 'gift', () => G.show('gift'), { size: 22, on: true, dot: true });
   // 1.1: raden med dagens uppgifter, kuriosa, utseende, prestationer och festen
   drawHallBar(c, y0 + A.HALL_H);
@@ -215,7 +218,7 @@ function drawHallBar(c, y) {
     ['banner', '', () => G.show('decor'), !S.seen.decor, 'decor', ['Looks', 'Utseende']],
     ['medal', `${achCount()}/${ACHS.length}`, () => G.show('ach'), achUnseen() > 0, 'ach', ['Goals', 'Mål']],
   ];
-  if (festActive()) items.push(['lantern', '', () => G.show('fest'), festGiftReady() || (!!festNote() && !S.parties.some((p) => p.q.fest)), 'fest', ['Festival', 'Fest']]);
+  if (festActive()) items.push([festNow().icon, '', () => G.show('fest'), festGiftReady() || passReady() || (!!festNote() && !S.parties.some((p) => p.q.fest)), 'fest', ['Festival', 'Fest']]);
   const bw = Math.floor((V.cw - 4) / items.length);
   items.forEach(([ic, lab, fn, dot, id, name], i) => {
     const x = V.cx + 2 + i * bw;
@@ -298,7 +301,7 @@ function drawParty(c, p, x, y, w, first) {
 }
 function drawNote(c, q, x, y, w, first) {
   panel(c, x, y, w, 27, q.chain || q.fest || q.exp ? 'gold' : 'note');
-  A.icon(c, q.fest ? 'lantern' : q.exp ? 'moon' : 'note', x + 3, y + 5);
+  A.icon(c, q.fest ? festNow()?.icon || 'lantern' : q.exp ? 'moon' : 'note', x + 3, y + 5);
   const tx = x + 22;
   const title = q.chain ? L(['Week quest {0}/3', 'Veckouppdrag {0}/3'], q.chain.p + 1) + ': ' + qTitle(q) : qTitle(q);
   text(c, fit(title, w - 26 - 46), tx, y + 4, { color: PAL.ink });
@@ -489,6 +492,9 @@ const PNAME = {
   hastar: [['Swift Horses', 'Snabba hästar'], ['Every party that is out comes home right now.', 'Alla grupper som är ute kommer hem direkt.']],
   frostkarta: [['Frostfell Expedition', 'Frostfjällsexpeditionen'], ['Opens Frostfell, the new world, right now, and a Rune Skald joins the guild.', 'Öppnar Frostfjällen, den nya världen, direkt, och en runskald går med i gillet.']],
   lyktpaket: [['Lantern Pack', 'Lyktpaketet'], ['The Starry Night banner, a Snow Owl by the fire and 300 gold.', 'Fanan Stjärnnatten, en snöuggla vid brasan och 300 guld.']],
+  hjalte3: [['Rare Hero', 'Sällsynt hjälte'], ['Aurelia joins the guild: three stars and the Chosen trait, +4 strength on every quest.', 'Aurelia går med i gillet: tre stjärnor och egenskapen Utvald, +4 styrka på alla uppdrag.']],
+  festpass: [['Festival Pass', 'Festpasset'], ['A second prize on every step of this festival: more gold, horses and gear.', 'En extra belöning på varje steg under den här festen: mer guld, hästar och utrustning.']],
+  varpaket: [['Spring Pack', 'Vårpaketet'], ['The Spring Sun banner, a Spring Hare by the fire and 300 gold.', 'Fanan Vårsolen, en vårhare vid brasan och 300 guld.']],
 };
 export const productName = (k) => L(PNAME[k][0]);
 export const productDesc = (k) => L(PNAME[k][1]);
@@ -504,7 +510,7 @@ SCR.shop = (c) => {
   const a = area();
   rect(c, 0, a.y, V.W, a.h, PAL.tra4);
   const x = a.x + 4, w = a.w - 8, mk = market(), offerOn = offerLeft() > 0 && !owns('startgille');
-  const list = (offerOn ? ['startgille', ...ORDER.filter((k) => k !== 'startgille')] : ORDER).filter(hasProduct);
+  const list = (offerOn ? ['startgille', ...ORDER.filter((k) => k !== 'startgille')] : ORDER).filter((k) => hasProduct(k) && productOn(k));
   const hOf = (k) => Math.max(50, 15 + wrap(productDesc(k), w - 108).length * LINE + (k === 'startgille' && offerLeft() > 0 ? 22 : 12));
   const total = list.reduce((t, k) => t + hOf(k), 0) + 24 + mk.length * 32 + 40;
   const off = scroll(c, 'shop', a.x, a.y + 2, a.w, a.h - 2, total);
@@ -515,7 +521,7 @@ SCR.shop = (c) => {
     rect(c, x + 5, y + 8, 26, 26, PAL.tra3); rect(c, x + 6, y + 9, 24, 24, PAL.pap2); A.icon(c, PRODUCTS[k].icon, x + 10, y + 13);
     text(c, fit(productName(k), w - 110), x + 37, y + 5, { color: PAL.ink });
     para(c, productDesc(k), x + 37, y + 15, w - 108, { color: PAL.ink2 });
-    if (PRODUCTS[k].nytt && !own && !S.seen.shop11) newBadge(c, x + 4, y - 4);
+    if (PRODUCTS[k].nytt && !own && !S.seen[['hjalte3', 'festpass', 'varpaket'].includes(k) ? 'shop12' : 'shop11']) newBadge(c, x + 4, y - 4);
     if (best || pop || offer) { const lab = offer ? L(['Offer', 'Erbjudande']) : best ? L(['Best value', 'Bäst värde']) : L(['Most popular', 'Populärast']), tw = textW(lab) + 8; rect(c, x + w - tw - 4, y - 4, tw, 11, PAL.rod2); text(c, lab, x + w - 8, y - 3, { align: 'r', color: PAL.vit }); }
     if (k === 'startgille' && offerLeft() > 0 && !own) text(c, L(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], fmtTime(offerLeft())), x + 37, y + rowH - 16, { color: PAL.rod2 });
     if (own) text(c, L(['Owned', 'Köpt']), x + w - 10, y + 16, { align: 'r', color: PAL.gras4 });

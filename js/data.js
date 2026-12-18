@@ -142,6 +142,8 @@ export const TRAITS = {
   swift: { n: ['Swift', 'Snabbfotad'], d: ['The party travels 10% faster.', 'Gruppen reser 10 % fortare.'] },
   tough: { n: ['Tough', 'Seg'], d: ['Wounds heal twice as fast.', 'Sår läker dubbelt så fort.'] },
   clumsy: { n: ['Clumsy', 'Klumpig'], d: ['Trips a lot but learns fast: 25% more XP.', 'Snubblar ofta men lär sig fort: 25 % mer erfarenhet.'] },
+  // 1.2 (p5): bara den sällsynta hjälten i butiken har den
+  chosen: { n: ['Chosen', 'Utvald'], d: ['Stronger on every quest (+4), and the whole party learns 10% faster.', 'Starkare på alla uppdrag (+4), och hela gruppen lär sig 10 % fortare.'] },
 };
 export const TRAIT_ORDER = ['brave', 'owl', 'lucky', 'swift', 'tough', 'clumsy'];
 
@@ -230,6 +232,9 @@ export const BANNERS = [
   { id: 'lantern', n: ['Festival Lantern', 'Festlyktan'], how: 'festival' },
   { id: 'star', n: ['Starry Night', 'Stjärnnatten'], how: 'lyktpaket' },
   { id: 'gold', n: ['Golden Shield', 'Guldskölden'], how: 'guldnyckel' },
+  // 1.2: Vårfesten (s8)
+  { id: 'blossom', n: ['Blossom Banner', 'Blomfanan'], how: 'varfest' },
+  { id: 'sun', n: ['Spring Sun', 'Vårsolen'], how: 'varpaket' },
 ];
 export const PETS = [
   { id: 'cat', n: ['Guild Cat', 'Gilleskatten'], how: 'quests25' },
@@ -237,6 +242,7 @@ export const PETS = [
   { id: 'pup', n: ['Snow Pup', 'Snövalpen'], how: 'frost10' },
   { id: 'fox', n: ['Snow Fox', 'Snöräven'], how: 'curios' },
   { id: 'owl', n: ['Snow Owl', 'Snöugglan'], how: 'lyktpaket' },
+  { id: 'hare', n: ['Spring Hare', 'Vårharen'], how: 'varpaket' },
 ];
 export const HOW = {
   start: ['From the start', 'Från början'],
@@ -249,6 +255,8 @@ export const HOW = {
   days7: ['Play on 7 different days', 'Spela 7 olika dagar'],
   frost10: ['10 quests in Frostfell', '10 uppdrag i Frostfjällen'],
   curios: ['Fill the Curio Shelf', 'Fyll kuriosahyllan'],
+  varfest: ['Finish 5 spring notes', 'Klara 5 vårlappar'],
+  varpaket: ['In the Spring Pack', 'I Vårpaketet'],
 };
 
 // ---------- dagens uppgifter: tre om dagen, 60 guld var och en dryck + 100 guld för alla tre ----------
@@ -286,6 +294,20 @@ export const ACHS = [
 ];
 
 // ---------- händelsen som lanserar utbyggnaden: Frostlyktefesten (datum kan styras från servern, /handelse) ----------
-export const FEST = { id: 'lyktfest-2026', start: '2026-12-20', end: '2027-01-10', notes: 5, gift: 150 };
-export const FEST_NAME = ['Frost Lantern Festival', 'Frostlyktefesten'];
-export const FEST_NOTE = ['Festival note: {0}', 'Festlapp: {0}'];
+// 1.2: flera fester efter varandra (s8 Vårfesten). FEST är den första och finns kvar för äldre kod.
+export const FESTS = [
+  { id: 'lyktfest-2026', start: '2026-12-20', end: '2027-01-10', notes: 5, gift: 150, icon: 'lantern', banner: 'lantern', pkg: 'lyktpaket',
+    name: ['Frost Lantern Festival', 'Frostlyktefesten'], note: ['Festival note: {0}', 'Festlapp: {0}'] },
+  { id: 'varfest-2027', start: '2027-03-20', end: '2027-04-05', notes: 5, gift: 150, icon: 'blossom', banner: 'blossom', pkg: 'varpaket',
+    name: ['Spring Festival', 'Vårfesten'], note: ['Spring note: {0}', 'Vårlapp: {0}'] },
+];
+export const FEST = FESTS[0];
+export const FEST_NAME = FEST.name;
+export const FEST_NOTE = FEST.note;
+// 1.2 (p7): festpasset. Varje uppdrag som kommer hem under festen ger 1 poäng, festlappen 5 och expeditionen 3.
+// Varje steg har en gratis belöning och en i passet (g = guld gånger områdets faktor, p = drycker, h = hästar, i = föremål).
+export const PASS = {
+  steps: [3, 8, 15, 25, 40, 60, 85, 115],
+  free: [{ g: 60 }, { p: 1 }, { g: 120 }, { h: 1 }, { g: 200 }, { p: 2 }, { g: 320 }, { h: 2 }],
+  paid: [{ g: 200 }, { h: 2 }, { g: 400 }, { i: 1 }, { g: 650 }, { h: 3 }, { g: 1000 }, { i: 2 }],
+};
