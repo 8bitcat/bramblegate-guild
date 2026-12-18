@@ -51,6 +51,7 @@
   Appen heter «Hero Guild Manager: Idle RPG» i butiken och «Hero Guild» under ikonen.
 - Tillägget MiljoPlugin är byggt: Sonniss-slingorna ligger i appskalet (`res/miljo`) och aldrig i självuppdateringen.
   På TestFlight ska landsbygden höras även efter en självuppdatering.
+- Master har appens nya namn i texterna (dela, betygsätt, notisen). Släpp nästa självuppdatering först när 1.2 är godkänd, så att texterna stämmer med butiksnamnet.
 - Blir 1.2 avslagen: läs mejlet, rätta och kör `node asc/asc-app.mjs skicka` igen (det skickar om det avslagna inskicket).
 
 ## Verktyg
