@@ -36,9 +36,9 @@ const LOC = { sv: 'sv', en: 'en-US' };
 // text per språk: [namn ≤30, kort ≤50, lång ≤120] – Apple tillåter inga emojier
 export const EVENTS = {
   // 1.1: Frostfjällen och Frostlyktefesten (js/data.js FEST, 20 dec–10 jan; servern /handelse kan flytta datumen i spelet).
-  // Spelet har ingen egen länk (URL-schema), så händelsen öppnar appen. Tiderna sätts när 1.1 är ute (publish ≤ 14 dagar före start).
+  // Apple kräver en djuplänk: bramblegate://handelse öppnar appen (schemat finns i ios-linux/variant.sh, sökvägen gör inget mer). Tiderna sätts när 1.1 är ute (publish ≤ 14 dagar före start).
   lyktfest: {
-    ref: 'Frostlyktefesten 2026', lank: null, badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    ref: 'Frostlyktefesten 2026', lank: 'bramblegate://handelse', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
     publish: '2026-12-19T08:00:00Z', start: '2026-12-20T06:00:00Z', slut: '2027-01-10T22:00:00Z',
     text: {
       sv: ['Frostlyktefesten', 'En ny snövärld och lyktor i gillet', 'Frostfjällen öppnar bortom norra passet. Klara festlappar, öppna festgåvan och vinn Lyktfanan.'],
