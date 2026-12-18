@@ -1,82 +1,72 @@
-# Överlämning – Bramblegate Guild (2026-12-17 kväll: 1.0.2 riktiga ljudeffekter ute, 1.1 hos Apple)
+# Överlämning – Bramblegate Guild / Hero Guild Manager (2026-12-18 morgon: 1.2 hos Apple)
 
 ## Läge nu
-- **App Store:** 1.0 (bygge 2) är ute (d7878c3f, READY_FOR_DISTRIBUTION) med alla fem köpen.
-- **1.1 (bygge 4)** från master: miljöljud, status 0-rättningen och E1–E6.
-  - Inskick 82a6897f (17 dec 01:52), AFTER_APPROVAL, **WAITING_FOR_REVIEW**. Version 1.1 = 93223f65.
-  - Köpen frostkarta och lyktpaket följer med inskicket.
-  - Bygget är VALID och IN_BETA_TESTING, och Carl står som INSTALLED i TestFlight.
-- **Självuppdatering:** **1.0.2 «Riktiga ljudeffekter»** ligger på Pages (version.json 1.0.2, sha256
-  189cf4af7cedbfa072a8948bf672cb888d74193b25100b9735dd66f5979be199, kontrollerad 17 dec).
-  - Byggd från grenen `ljud-1.0.1` (dc5ceb1, tagg v1.0.2): 1.0-koden, status 0-rättningen, miljöljudet,
-    CC0-reserven och de 30 CC0-effekterna.
-  - Paketet har 0 Sonniss-filer (`unzip -l`). Ljudfilerna svarar 200 på Pages och Sonniss-slingan 404, som den ska.
-- **Ljudeffekterna (Carl 17 dec: «fortfarande blip blopp»):** klart.
-  - `audio/sfx/` har 30 inspelade CC0-effekter ur ljudbiblioteket (Kenney, OpenGameArt CC0, magi/trollspö) i stället
-    för syntljudet. Det gäller även striden (hit, zap, arrow), modalerna (oppna, stang, fel) och `blip()`, som nu är ett mjukt mummel.
-  - Alla effekter är CC0, inga Sonniss. Valet per effekt och skälen står i BESLUT.md (17 dec).
-  - Nivån mot miljöljudet är salen 12,0 dB, striden 12,6 dB och branden 11,5 dB (målet var 10–14).
-  - AI-effekterna från gpu:45 behövs inte längre. Därifrån behövs bara musiken (`audio/music/`, saknas fortfarande).
-- Inget jobb körs i den här sessionen. Ingen vakt, loop eller kö körs heller i bakgrunden.
+- **App Store:** 1.1 är ute (READY_FOR_SALE).
+- **1.2 (bygge 6) ligger hos App Review.** Inskick 73e3fb86-8d32-408f-87e2-6bf95630c19b, WAITING_FOR_REVIEW, AFTER_APPROVAL.
+  - Köpen festpass (6848961778), hjalte3 (6848961828) och varpaket (6848962029) ligger i samma inskick.
+  - Butiksnamnet blir «Hero Guild Manager: Idle RPG», med undertiteln «Cozy pixel fantasy quests», på alla 15 språk (NAMNVAL).
+    Namnet under ikonen blir «Hero Guild», eftersom Apple 2.3.8 vill att det liknar butiksnamnet. Bundle-id och SKU är oförändrade.
+  - Bygget är VALID, inskickskoll 0 fel, IN_BETA_TESTING, och Carl står som INSTALLED i TestFlight.
+  - Det finns sex skärmbilder per enhet (iPhone 6,9", 6,5" och iPad) på 15 språk, med striden först.
+  - Tillägget MiljoPlugin finns i bygget: Sonniss-slingorna ligger i appskalet (`res/miljo`), aldrig i självuppdateringen.
+- **In-App Event Frostlyktefesten** (6848923398), inskick bfcc22c5. Den publiceras 19 dec och gäller 20 dec–10 jan.
+- **Självuppdatering:** 1.1.4 ligger på Pages (2cb4620, tagg v1.1.4, sha256 ec5794ae…9fc8, 0 Sonniss-filer).
+  Den innehåller festpassets gratisdel, Vårfesten och fanrättningen. De nya köpen syns först när App Store har dem (`hasProduct`).
+- **Apprapporten** är 40/40 i tornet. p8 Apple Ads hoppades över eftersom det är en ny kostnad.
+- Inget jobb, ingen vakt och ingen loop körs i den här sessionen. Byggkön har inget jobb från Bramblegate.
 
 ## Väntar
-1. **Apple** granskar 1.1 (4), inskick 82a6897f. Tornet väcker sessionen när läget ändras.
-2. **Grafikkortet:** gpu:45 (job-000119, AI-musiken) står som ⏸ PAUSAD i KO.md. Starta inte om den själv. Effekterna
-   därifrån behövs inte längre, bara musiken.
+1. **Apple** granskar 1.2 (6) med de tre köpen. Tornet väcker sessionen när läget ändras.
+2. **Apple** granskar händelsen Frostlyktefesten (bfcc22c5).
+3. **Grafikkortet:** gpu:45 (job-000119, AI-musiken) står som pausad. Starta inte om den själv.
 
 ## Nästa steg när jag väcks
-- **1.1 godkänd (READY_FOR_DISTRIBUTION):**
-  1. Kör `node tools/slapp.mjs 1.1.1 "Riktiga ljudeffekter"` från master. 1.1-binären har VERSION 1.1.0 och tar
-     därför inte 1.0.2. Gör ingen 1.0.3 efter det.
-  2. Kontrollera version.json och sha256 på Pages, och att `unzip -l` på paketet saknar Sonniss.
-  3. Skicka `node D:/GamesProjects/kontrolltorn/app/klart.mjs --app 'Bramblegate Guild' --typ ljud --text '1.1.1 ute …'`.
-     App Store-läget bad om den notisen.
-  4. Händelsen: `node asc/asc-event.mjs skapa`, `bilder lyktfest app/store/event/lyktfest`, `skicka lyktfest`.
-     Flytta tiderna i `EVENTS` om 20 dec har passerat. Publicering får ske högst 14 dagar före start.
-  5. Känd brist: efter en självuppdatering blir landsbygden och branden CC0-reserven (bondgard_djur och lagereld)
-     i stället för Sonniss-slingorna. Det rättas i nästa App Store-bygge, se nedan.
-- **1.1 avvisad:**
-  1. Läs avslaget med `node asc/asc-app.mjs inskick`.
+- **1.2 godkänd (READY_FOR_DISTRIBUTION):**
+  1. Kontrollera med `node asc/asc-iap.mjs lista` att de tre köpen är APPROVED, och att festpasset syns i butiken under
+     Frostlyktefesten. Prov: `node tools/prov-1.2.mjs --lang sv`.
+  2. Nu får nästa självuppdatering gå ut. Master har det nya namnet i spelets texter (dela, betygsätt, notisens rubrik).
+     Kör `node tools/slapp.mjs 1.2.1 "<titel>"`, sedan `bash tools/push.sh origin master v1.2.1`. Kontrollera
+     version.json och sha256 på Pages, och att `unzip -l` på paketet saknar Sonniss.
+  3. Kolla på TestFlight eller App Store att landsbygden och branden låter som Sonniss-slingorna även efter en självuppdatering.
+  4. Skicka klart-notisen (`node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Bramblegate Guild' --typ slappt --text '…'`)
+     och spara minnet `project_release_1.2.md`.
+- **1.2 avvisad:**
+  1. Läs avslaget med `node asc/asc-app.mjs inskick` och mejlet.
   2. Rätta mot `D:\GamesProjects\APPLE-FEL.md`.
-  3. Skicka in igen (`bygge`, `koll`, `skicka`). Ett nytt bygge från master får effekterna direkt.
-- **gpu:45 klar med musiken:** lägg `audio/music` på master och prova med `node tools/miljo-niva.mjs` och
-  `node tools/prov.mjs sv`.
-  - Är 1.1 ute: släpp med `slapp.mjs 1.1.x`.
-  - Är 1.1 inte ute: släpp från `ljud-1.0.1` på samma sätt som 1.0.2 (receptet står i BESLUT.md och i git-loggen
-    96a7a77 / dc5ceb1).
-- **Nya miljöslingor eller ny musik** får bara gå ut om Carl har godkänt dem i biblioteket (App Store-läget 17 dec).
-
-## App Store 1.2 (inskickad 18 dec)
-- 1.2 bygge 6 ligger hos App Review (inskick 73e3fb86, AFTER_APPROVAL), tillsammans med köpen festpass, hjalte3 och varpaket.
-  Appen heter «Hero Guild Manager: Idle RPG» i butiken och «Hero Guild» under ikonen.
-- Tillägget MiljoPlugin är byggt: Sonniss-slingorna ligger i appskalet (`res/miljo`) och aldrig i självuppdateringen.
-  På TestFlight ska landsbygden höras även efter en självuppdatering.
-- Master har appens nya namn i texterna (dela, betygsätt, notisen). Släpp nästa självuppdatering först när 1.2 är godkänd, så att texterna stämmer med butiksnamnet.
-- Blir 1.2 avslagen: läs mejlet, rätta och kör `node asc/asc-app.mjs skicka` igen (det skickar om det avslagna inskicket).
+  3. Kör `node asc/asc-app.mjs skicka`. Det skickar om det avslagna inskicket. Har koden ändrats krävs ett nytt bygge via
+     BYGGKO, `bygge`, `koll` och sedan `skicka`.
+- **Ingen självuppdatering innan 1.2 är godkänd.** Annars säger spelet «Hero Guild Manager» medan butiken fortfarande
+  säger Bramblegate Guild.
+- **Vårfesten 20 mars 2027:** gör en In-App Event med `asc/asc-event.mjs`, med samma recept som Frostlyktefesten
+  (BESLUT.md 18 dec). Publicering får ske högst 14 dagar före start.
+- **gpu:45 klar med musiken:** lägg `audio/music` på master, prova med `node tools/miljo-niva.mjs` och
+  `node tools/prov.mjs sv`, och släpp med `slapp.mjs` (efter att 1.2 är godkänd). Ny musik får bara gå ut om Carl har
+  godkänt den i biblioteket.
 
 ## Verktyg
-- **Effekter:**
-  - `python tools/effekter.py [namn]` gör om dem från ljudbiblioteket (tabellen `E`, `--lista`). Verktyget vägrar allt som inte är CC0.
-  - `node tools/effekt-prov.mjs` kollar att alla 30 laddas, längd och tystnad i början, och att 0 oscillatorer startas, alltså inget syntljud.
-- **Miljöljud:**
-  - `node tools/miljoljud.mjs [--om]` gör om slingorna.
-  - `node tools/miljo-prov.mjs` provar dem.
-  - `node tools/miljo-niva.mjs` mäter nivån mot effekterna.
-- **Sonniss-regeln:** repot är publikt. Sonniss ligger bara i `ljud-app/` (gitignored), och `build.mjs --ota` och
-  `paket.mjs` tar bort och stoppar dem.
+- **Prov:** `node tools/prov-1.2.mjs --lang sv|pl|en` (festerna 22 dec och 25 mars), `prov-1.1.2`, `prov-1.1.3`, `kop-prov`, `miljo-prov`.
+- **Texter:**
+  1. `node tools/texter.mjs`
+  2. `node tools/i18n-merge.mjs saknas`, sedan `i18n-merge.mjs <id> <json>` för varje språk
+  3. `node tools/i18n-koll.mjs`
+- **Butiksbilder:** `node tools/storebilder.mjs [språk] [enhet]`, sedan `node asc/asc-app.mjs bilder --om`. Uppladdningen tar
+  mer än 10 minuter. Kör den i bakgrunden; den hoppar över bilder som redan är uppe.
+- **ASC:** `asc/asc-app.mjs koll|info|version|bygge|skicka|inskick`, `asc-iap.mjs lista|allt`, `asc-testflight.mjs --bundle io.eightbitcat.bramblegate`,
+  `asc-gamecenter.mjs lage|koppla <ver>`, `asc-event.mjs lage|skapa|bilder|skicka`.
+- **Bygge:** köa med `jobb.mjs ny --ko bygg …`, sedan `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor <jobb> --
+  wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/bramblegate-guild/ios-linux/bygg.sh bramblegate <ver>`.
+- **Sonniss-regeln:** repot är publikt. Sonniss ligger bara i `ljud-app/` (gitignored) och i `res/miljo` i bygget.
 - **Pusha:** `bash tools/push.sh origin <grenar/taggar>`. Den använder 8bitcat-token utan att byta gh-konto.
-- **Bygge från Git Bash:** `MSYS_NO_PATHCONV=1` före `jobb.mjs kor … cmd.exe /c …`.
+- **Rör inte** `app/ios/App/CapApp-SPM/Package.swift`. Bygget ändrar den, och den ska inte committas.
 
 ## Öppna frågor
-Inga. Rekommenderade val togs och står i BESLUT.md.
+Inga. Rekommenderade val togs och står i BESLUT.md (18 dec): visningsnamnet «Hero Guild» för 2.3.8, striden som första
+skärmbild, festpasset köpbart mellan festerna (sparas till nästa) och p8 Apple Ads hoppad.
 
 ## Bevis
-- **BESLUT.md 17 dec:** effekt för effekt med källa och skäl, nivåerna och släppvägen för 1.0.2.
+- **BESLUT.md 18 dec:** 1.1.3, 1.2-delarna (p4, p5, p7, s8), 1.1.4, namnbytet och inskicket.
 - **Commits:**
-  - master: 13de519 (effekterna), 96a7a77 (version.json 1.0.2), 90c33a0 (överlämningen).
-  - `ljud-1.0.1`: dc5ceb1 med tagg v1.0.2.
-- **Prov 17 dec på både master och ljud-1.0.1, alla «inga fel»:**
-  - effekt-prov: 30/30 och 0 oscillatorer.
-  - miljo-prov och ljud-status0-prov: 32/32.
-  - prov sv och stridprov.
-- **Tidigare:** LJUDFIX-16-DEC.md (status 0), `bygg-1.1.log`, `shots/1.1/<språk>/`, minnet `project_release_1.1.md`.
+  - 0d4f2f9 (1.2-koden), 2cb4620 (1.1.4, tagg v1.1.4), 8c13ea9 (köpen i ASC), 913a1c7 (MiljoPlugin).
+  - 1a1e3d1 (texterna), 5d09dc6 (visningsnamnet), e0fa4a0 (skärmbilderna), f0b5efc (inskicket).
+- **Loggar:** `bygg-1.2-6.log` (EXIT 0, VALID, inskickskoll 0 fel), `bilder-1.2b.log` (45 set), `storebilder-1.2.log` (45/45, inga fel).
+- **Prov 18 dec, alla «inga fel»:** prov-1.2 sv/pl/en, prov-1.1.2, prov-1.1.3, kop-prov och miljo-prov. i18n-koll 0 fel på 13 språk.
