@@ -107,3 +107,4 @@
   - s6 Expedition över natten: en guldlapp med månen, 8 timmar, +6 rykte och säker utrustning, en gång om dagen.
   - s7 Vänner: topplista på rykte och en gåva om dagen per vän (+40 guld till vännen). Servern fick tabellen `gava` och `/gava`, `/gava/hamta` (deploy 9ebe7d53, server/test.mjs 103 OK). Rättat: vännernas rykte visades som rykte/10.
   - p6 Dag 4 i dagens gåva är två snabba hästar, och var fjärde gåva på guldagar ger två till. Inget köp ändrat.
+- 2026-12-18 1.1.3 släppt som självuppdatering (6ede989, tagg v1.1.3): version.json och sha256 37bab6c6…85dd stämmer på Pages, paketet har 0 Sonniss-filer (89 filer). Framsteg 36/40. Kvar: App Store 1.2 med p4 nytt namn, p5 sällsynt hjälte, p7 säsongspass och s8 vårfesten (nya köp → bygge och inskick).
