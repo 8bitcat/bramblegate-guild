@@ -6,12 +6,12 @@ import { hit, button, iconButton, scroll, endScroll } from './ui.js';
 import { G, say1 } from './app.js';
 import { L } from './i18n.js';
 import * as A from './art.js';
-import { CLASSES, REGIONS, QUESTS, CHAINS, ITEM, UPGRADES, FROST, CURIOS, ACHS, FEST_NOTE } from './data.js';
+import { CLASSES, REGIONS, QUESTS, CHAINS, ITEM, UPGRADES, FROST, CURIOS, ACHS, FEST_NOTE, TRAITS, SLOTS } from './data.js';
 import {
   S, now, persist, today, regionOpen, nextUnlock, repFrac, tables, maxHeroes, heroState, power, xpNeed, homeHeroes,
   refreshBoard, chainNote, nextRefill, partiesOut, partiesHome, freeTables, travelMin, needPower, recruitCost,
   market, itemPrice, buyItem, PRODUCTS, ORDER, owns, offerLeft, goldKey, giftReady, heal, healCost, nick,
-  festNote, festActive, festGiftReady, dailyList, dailyLeft, banner, pet, curioCount, horsesOk, questsToNext, canImprove,
+  festNote, expNote, festActive, festGiftReady, dailyList, dailyLeft, banner, pet, curioCount, horsesOk, questsToNext, canImprove, forgeGroups, forgeReady, beast, beastOn,
 } from './state.js';
 import { priceText, buy, restore, canBuy, hasProduct } from './shop.js';
 import { achCount, achUnseen } from './mal.js';
@@ -32,13 +32,16 @@ export function fmtTime(ms) {
 export const fmtMin = (min) => (min >= 60 ? (min % 60 ? `${Math.floor(min / 60)}${L(['h', 'h'])} ${Math.round(min % 60)}${L(['m', 'm'])}` : `${min / 60}${L(['h', 'h'])}`) : `${Math.round(min)} ${L(['min', 'min'])}`);
 export const fmtN = (n) => { const s = String(Math.round(n)); return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : s; };
 export function fit(s, w) { s = String(s); if (textW(s) <= w) return s; while (s.length > 1 && textW(s + '…') > w) s = s.slice(0, -1); return s + '…'; }
-export const qTitle = (q) => (q.chain ? L(CHAINS[q.chain.c].parts[q.chain.p]) : q.fest ? L(FEST_NOTE, L(QUESTS[q.qi][0])) : L(QUESTS[q.qi][0]));
-export const specialNotes = () => [chainNote(), festNote()].filter(Boolean);
+export const qTitle = (q) => (q.exp ? L(['Expedition: {0}', 'Expedition: {0}'], L(QUESTS[q.qi][0])) : q.chain ? L(CHAINS[q.chain.c].parts[q.chain.p]) : q.fest ? L(FEST_NOTE, L(QUESTS[q.qi][0])) : L(QUESTS[q.qi][0]));
+export const specialNotes = () => [chainNote(), festNote(), expNote()].filter(Boolean);
 // «NY» på det som kom i 1.1 tills spelaren har sett det
 export function newBadge(c, x, y) { const lab = L(['NEW', 'NY']), tw = textW(lab) + 6; rect(c, x, y, tw, 10, PAL.kontur); rect(c, x + 1, y + 1, tw - 2, 8, PAL.rod1); text(c, lab, x + 3, y + 1, { color: PAL.vit }); return tw; }
 export const clsName = (c) => L(CLASSES[c].name);
 export const regName = (r) => L(REGIONS[r].name);
 export function stars(c, x, y, n, max = 5) { for (let i = 0; i < max; i++) { const on = i < n; rect(c, x + i * 6, y + 1, 5, 4, on ? PAL.kontur : PAL.pap3); rect(c, x + i * 6 + 1, y, 3, 6, on ? PAL.kontur : PAL.pap3); if (on) { rect(c, x + i * 6 + 1, y + 1, 3, 4, PAL.glod1); rect(c, x + i * 6 + 1, y + 1, 1, 1, PAL.glod0); } } }
+// s2: hjältens stjärnor (1–3), små och guldgula
+export function heroStars(c, x, y, n) { for (let i = 0; i < (n || 1); i++) { const sx = x + i * 7; rect(c, sx + 2, y, 2, 6, PAL.kontur); rect(c, sx, y + 2, 6, 2, PAL.kontur); rect(c, sx + 2, y + 1, 2, 4, PAL.gul1); rect(c, sx + 1, y + 2, 4, 2, PAL.gul1); rect(c, sx + 2, y + 1, 1, 1, PAL.gul0); } return (n || 1) * 7; }
+export const traitName = (h) => L(TRAITS[h.trait]?.n || ['', '']);
 export function heroFrame(c, h, x, y, o = {}) {   // porträtt i en liten ram
   rect(c, x, y, 20, 20, o.dim ? PAL.sten3 : PAL.tra4); rect(c, x + 1, y + 1, 18, 18, o.dim ? PAL.sten2 : PAL.pap2);
   if (h) { if (o.dim) { c.save(); c.globalAlpha = 0.55; } A.portrait(c, h, x + 1, y + 1); if (o.dim) c.restore(); }
@@ -92,28 +95,42 @@ export function drawTabs(c) {
 
 // ======================================================================= GILLESALEN
 const walkers = new Map();
+// a9: en grupp som skickas ut går genom salen och ut genom dörren, och kommer in samma väg när den är hemma.
+// wk.door: 'out' på väg ut, 'gone' ute, 'in' på väg in. Första gången salen ritas står alla där de är.
 function hallHeroes(c, L0, dt) {
-  const hs = S.heroes.filter((h) => heroState(h) !== 'out');
-  const w = L0.w, x0 = L0.x0, yFloor = L0.y + 100;
+  const w = L0.w, x0 = L0.x0, yFloor = L0.y + 100, dx = L0.doorX - 9;
+  const hs = S.heroes;
+  let doorOpen = 0;
   hs.forEach((h, i) => {
+    const out = heroState(h) === 'out';
     let wk = walkers.get(h.id);
-    if (!wk) { wk = { x: 20 + ((i * 53) % Math.max(40, w - 70)), tx: 0, wait: Math.random() * 3, row: i % 3, blink: Math.random() * 4 }; walkers.set(h.id, wk); }
+    if (!wk) { wk = { x: 20 + ((i * 53) % Math.max(40, w - 70)), tx: 0, wait: Math.random() * 3, row: i % 3, blink: Math.random() * 4, door: out ? 'gone' : '' }; walkers.set(h.id, wk); }
+    if (out && wk.door !== 'out' && wk.door !== 'gone') { wk.door = 'out'; wk.tx = dx; wk.wait = 0.15 * (i % 3); }
+    if (!out && wk.door === 'gone') { wk.door = 'in'; wk.x = dx; wk.up = 1; wk.tx = 12 + Math.random() * (w - 60); wk.wait = 0.4 * (i % 3); }
     wk.wait -= dt; wk.blink -= dt;
     if (wk.blink < -0.15) wk.blink = 2 + Math.random() * 4;
-    if (wk.wait <= 0 && !wk.tx) { wk.tx = 12 + Math.random() * (w - 40); wk.wait = 0; }
     let step = 0;
-    if (wk.tx) { const d = wk.tx - wk.x, sp = 14 * dt; if (Math.abs(d) > 0.5) wk.left = d < 0; if (Math.abs(d) <= sp) { wk.x = wk.tx; wk.tx = 0; wk.wait = 2 + Math.random() * 6; } else { wk.x += Math.sign(d) * sp; step = 1 + (Math.floor(G.t * 6) % 2); } }
-    wk.y = yFloor + wk.row * 8;
+    if (wk.door === 'gone') { wk.h = h; return; }
+    if (wk.door === 'out' && Math.abs(wk.x - dx) < 1) { wk.up = Math.min(1, (wk.up || 0) + dt * 2.5); step = 1 + (Math.floor(G.t * 8) % 2); doorOpen = 1; if (wk.up >= 1) { wk.door = 'gone'; wk.up = 0; } }
+    else if (wk.door === 'in' && wk.up > 0) { if (wk.wait <= 0) wk.up = Math.max(0, wk.up - dt * 2.5); step = 1 + (Math.floor(G.t * 8) % 2); doorOpen = 1; }
+    else {
+      if (wk.wait <= 0 && !wk.tx) { wk.tx = 12 + Math.random() * (w - 40); wk.wait = 0; }
+      if (wk.tx && wk.wait <= 0) { const d = wk.tx - wk.x, sp = (wk.door ? 26 : 14) * dt; if (Math.abs(d) > 0.5) wk.left = d < 0; if (Math.abs(d) <= sp) { wk.x = wk.tx; wk.tx = 0; wk.wait = 2 + Math.random() * 6; if (wk.door === 'in') wk.door = ''; } else { wk.x += Math.sign(d) * sp; step = 1 + (Math.floor(G.t * (wk.door ? 9 : 6)) % 2); } }
+    }
+    wk.y = yFloor + (wk.door ? 0 : wk.row * 8) - Math.round((wk.up || 0) * 12);
     wk.h = h; wk.step = step;
   });
-  const list = hs.map((h) => walkers.get(h.id)).sort((a, b) => a.y - b.y);
+  if (doorOpen) G.doorOpen = G.t;
+  const list = hs.map((h) => walkers.get(h.id)).filter((wk) => wk.door !== 'gone').sort((a, b) => a.y - b.y);
   for (const wk of list) {
     const x = x0 + Math.round(wk.x), y = L0.y + Math.round(wk.y - L0.y);
-    shadow(c, x + 9, y + 27, 6, 1);
-    const hurt = wk.h.hurt > now();
-    blitF(c, A.hero(wk.h, wk.step, wk.blink < 0 || hurt), x, y, wk.left);
+    const hurt = wk.h.hurt > now(), fade = wk.up ? 1 - wk.up : 1;
+    c.save(); c.globalAlpha = fade;
+    if (!wk.up) shadow(c, x + 9, y + 27, 6, 1);
+    blitF(c, A.hero(wk.h, wk.step, wk.blink < 0 || hurt), x, y, wk.up && wk.door === 'out' ? false : wk.left);
+    c.restore();
     if (hurt) A.icon(c, 'heart', x + 11, y - 2, { alpha: 0.9 });
-    hit(x, y, 18, 28, () => G.show('hero', { id: wk.h.id }), { quiet: false });
+    if (!wk.door) hit(x, y, 18, 28, () => G.show('hero', { id: wk.h.id }), { quiet: false });
   }
   // hjälte som pratar (hemkomst)
   if (G.bark && !G.modal && G.t >= G.bark.t && G.t - G.bark.t < 3.5) {
@@ -140,7 +157,7 @@ SCR.guild = (c, dt) => {
   const cols = Math.floor((B.w - 8) / 16), all = specialNotes().concat(notes);
   all.slice(0, cols * 3).forEach((q, i) => {
     const nx = B.x + 5 + (i % cols) * 16 + ((i * 7) % 3) - 1, ny = y0 + B.y + 6 + Math.floor(i / cols) * 18 + ((i * 5) % 3);
-    blit(c, A.noteSpr(+q.id || i, !!(q.chain || q.fest)), nx, ny);
+    blit(c, A.noteSpr(+q.id || i, !!(q.chain || q.fest || q.exp)), nx, ny);
     hit(nx - 1, ny - 2, 16, 18, () => openQuest(q));
   });
   // troféer på spiskappan och hyllan
@@ -148,6 +165,7 @@ SCR.guild = (c, dt) => {
   // dörren: öppen med en kista när en grupp kommit hem
   const D = lay.door, home = partiesHome();
   if (goldKey()) { const gx = D.x + D.w / 2 - 8; A.icon(c, 'crown', gx, y0 + D.y - 18); }
+  if (!home.length && G.doorOpen && G.t - G.doorOpen < 0.3) { rect(c, D.x + 4, y0 + D.y + 8, D.w - 8, D.h - 8, PAL.plum0); rect(c, D.x + 4, y0 + D.y + 8, D.w - 8, 2, PAL.tra4); rect(c, D.x + 6, y0 + D.y + D.h - 10, D.w - 12, 10, PAL.gras2); }
   if (home.length) {
     rect(c, D.x + 4, y0 + D.y + 8, D.w - 8, D.h - 8, PAL.plum0); rect(c, D.x + 4, y0 + D.y + 8, D.w - 8, 2, PAL.tra4);
     const bob = Math.round(Math.sin(G.t * 5) * 1.5), cx = D.x + D.w / 2 - 11, cy = y0 + D.y + D.h - 4 + bob;
@@ -162,7 +180,13 @@ SCR.guild = (c, dt) => {
   // husdjuret ligger vid brasan
   const pt = pet();
   if (pt) { const px = F.x + F.w + 2, py = y0 + lay.floor + 4, blink = Math.floor(G.t * 0.7) % 6 === 0 ? 1 : 0; shadow(c, px + 8, py + 13, 7, 1); blit(c, A.petSpr(pt, blink), px, py); hit(px - 2, py - 2, 20, 16, () => { G.petT = G.t; play('tap', 0.5, 1.6); }, { quiet: true }); if (G.petT && G.t - G.petT < 1.2) A.icon(c, 'heart', px + 4, py - 12 - (G.t - G.petT) * 8, { alpha: 1 - (G.t - G.petT) / 1.2 }); }
-  hallHeroes(c, { y: y0, w, x0: 0 }, dt);
+  // s5: det som är byggt syns i salen och går att trycka på
+  const built = (k, x, y, im) => { if (!S.up[k]) return; shadow(c, x + im.width / 2, y + im.height - 1, im.width / 2, 1); blit(c, im, x, y); hit(x - 2, y - 2, im.width + 4, im.height + 4, () => G.show('upgrades')); };
+  built('yard', lay.board.x - 6, y0 + 100, A.dummySpr(S.up.yard));
+  built('infirmary', 4, y0 + 136, A.cotSpr(S.up.infirmary));
+  built('stable', D.x - 20, y0 + 104, A.haySpr(S.up.stable));
+  if (S.up.stable) blit(c, A.shoeSpr(), D.x - 12, y0 + D.y + 4);
+  hallHeroes(c, { y: y0, w, x0: 0, doorX: D.x + D.w / 2 }, dt);
   // knappar i salen: uppgraderingar, loggen, dagens gåva
   iconButton(c, V.cx + 4, y0 + 12, 'hammer', () => G.show('upgrades'), { size: 20, kind: 'pap' });
   iconButton(c, V.cx + 4, y0 + 36, 'book', () => G.show('log'), { size: 20, kind: 'pap', dot: S.log.length && S.log[0].t > (S.seen.log || 0) });
@@ -206,6 +230,18 @@ function drawHallBar(c, y) {
   });
   R('bar', V.cx, y, V.cw, BAR_H);
 }
+// s4: Veckans odjur som en rad ovanför tavlan
+function drawBeastRow(c, x, y, w) {
+  const b = beast();
+  panel(c, x, y, w, 27, b.done ? 'teal' : 'dark');
+  const sz = G.beastSize(b.type), sc = G.beastSpr(b.type, b.r);
+  c.save(); c.beginPath(); c.rect(x + 2, y + 2, 26, 23); c.clip(); blit(c, sc, x + 15 - sz.w / 2, y + 25 - sz.h); c.restore();
+  text(c, fit(b.done ? L(['{0} is beaten!', '{0} är besegrad!'], L(b.n)) : L(['Beast of the week: {0}', 'Veckans odjur: {0}'], L(b.n)), w - 40), x + 32, y + 4, { color: b.done ? PAL.ink : PAL.gul0 });
+  if (!b.done) { meter(c, x + 32, y + 16, w - 76, 6, 1 - b.dmg / b.hp, 'rod'); text(c, `${b.hp - b.dmg}`, x + w - 6, y + 15, { align: 'r', color: PAL.pap0 }); }
+  else text(c, fit(L(['A new beast comes on Monday', 'Ett nytt odjur kommer på måndag']), w - 40), x + 32, y + 15, { color: PAL.ink2 });
+  hit(x, y, w, 27, () => G.show('beast'));
+  R('beast', x, y, w, 27);
+}
 function drawList(c, a, ly) {
   const lh = a.y + a.h - ly, x = a.x + 3, w = a.w - 6;
   rect(c, 0, ly, V.W, lh, PAL.tra4);
@@ -215,6 +251,7 @@ function drawList(c, a, ly) {
   rows.push({ t: 'head', label: L(['Parties out  {0}/{1}', 'Grupper ute  {0}/{1}'], out.length, tables()) });
   if (!out.length) rows.push({ t: 'empty' });
   out.forEach((p) => rows.push({ t: 'party', p }));
+  if (beastOn()) rows.push({ t: 'beast' });
   rows.push({ t: 'head', label: L(['Quest board', 'Uppdragstavlan']) });
   notes.forEach((q) => rows.push({ t: 'note', q }));
   if (S.board.refill.length) rows.push({ t: 'refill' });
@@ -230,7 +267,8 @@ function drawList(c, a, ly) {
       else if (r.t === 'empty') text(c, L(['All heroes are home. Pick a note below!', 'Alla hjältar är hemma. Välj en lapp nedanför!']), x + 2, y + 3, { color: PAL.tra1 });
       else if (r.t === 'refill') text(c, L(['New note in {0}', 'Ny lapp om {0}'], fmtTime(nextRefill())), x + 2, y + 3, { color: PAL.tra1 });
       else if (r.t === 'party') { drawParty(c, r.p, x, y, w, firstParty); firstParty = false; }
-      else if (r.t === 'note') { drawNote(c, r.q, x, y, w, firstNote); if (!r.q.chain && !r.q.fest) firstNote = false; }
+      else if (r.t === 'note') { drawNote(c, r.q, x, y, w, firstNote); if (!r.q.chain && !r.q.fest && !r.q.exp) firstNote = false; }
+      else if (r.t === 'beast') drawBeastRow(c, x, y, w);
     }
     y += h;
   }
@@ -259,8 +297,8 @@ function drawParty(c, p, x, y, w, first) {
   if (first) R('party0', x, y, w, 27);
 }
 function drawNote(c, q, x, y, w, first) {
-  panel(c, x, y, w, 27, q.chain || q.fest ? 'gold' : 'note');
-  A.icon(c, q.fest ? 'lantern' : 'note', x + 3, y + 5);
+  panel(c, x, y, w, 27, q.chain || q.fest || q.exp ? 'gold' : 'note');
+  A.icon(c, q.fest ? 'lantern' : q.exp ? 'moon' : 'note', x + 3, y + 5);
   const tx = x + 22;
   const title = q.chain ? L(['Week quest {0}/3', 'Veckouppdrag {0}/3'], q.chain.p + 1) + ': ' + qTitle(q) : qTitle(q);
   text(c, fit(title, w - 26 - 46), tx, y + 4, { color: PAL.ink });
@@ -294,14 +332,16 @@ SCR.heroes = (c) => {
   A.icon(c, 'chest', x + 104, y + 1); text(c, String(S.inv.length), x + 121, y + 5, { color: PAL.pap0 });
   button(c, x + w - 70, y, 70, 20, L(['Recruit', 'Värva']), () => G.show('recruit'), { kind: 'go', icon: 'plus', dot: S.heroes.length < maxHeroes() && S.gold >= recruitCost() && S.stats.quests >= 2 });
   y += 26;
-  const rowH = 36, list = S.heroes, off = scroll(c, 'heroes', a.x, y, a.w, a.y + a.h - y, list.length * rowH + 6);
+  const rowH = 36, list = S.heroes, off = scroll(c, 'heroes', a.x, y, a.w, a.y + a.h - y, list.length * rowH + 6 + 44);
   list.forEach((h, i) => {
     const yy = y + i * rowH - off, st = heroState(h);
     if (yy < y - rowH || yy > a.y + a.h) return;
     panel(c, x, yy, w, rowH - 4, 'pap');
     heroFrame(c, h, x + 5, yy + 6, { dim: st !== 'home' });
     text(c, fit(h.name, w - 120), x + 30, yy + 4, { color: PAL.ink });
-    text(c, fit(clsName(h.cls), 70), x + 30, yy + 14, { color: PAL.tra3 });
+    const cw2 = Math.min(56, textW(clsName(h.cls)));
+    text(c, fit(clsName(h.cls), 56), x + 30, yy + 14, { color: PAL.tra3 });
+    heroStars(c, x + 33 + cw2, yy + 15, h.stars);
     text(c, L(['Lv {0}', 'Nv {0}'], h.lvl), x + 30, yy + 23, { color: PAL.ink2 });
     meter(c, x + 52, yy + 24, 34, 5, h.xp / xpNeed(h.lvl), 'gul');
     if (h.lvl > (h.seenLvl || 1)) A.icon(c, 'up', x + 86, yy + 17);
@@ -314,6 +354,14 @@ SCR.heroes = (c) => {
     R('hero' + i, x, yy, w, rowH - 4);
     if (S.stats.quests > 0 && canImprove(h)) { rect(c, x + w - 112, yy + 3, 6, 6, PAL.kontur); rect(c, x + w - 111, yy + 4, 4, 4, PAL.rod1); }
   });
+  // s3: Smedjan under hjältarna
+  { const yy = y + list.length * rowH - off + 4, ready = forgeReady();
+    panel(c, x, yy, w, 36, ready ? 'gold' : 'note');
+    A.icon(c, 'hammer', x + 6, yy + 9);
+    text(c, L(['The Forge', 'Smedjan']), x + 26, yy + 6, { color: PAL.ink });
+    text(c, fit(L(['3 alike → 1 better', '3 lika → 1 bättre']), w - 110), x + 26, yy + 18, { color: PAL.ink2 });
+    button(c, x + w - 66, yy + 8, 60, 20, L(['Open', 'Öppna']), () => G.show('forge'), { kind: ready ? 'go' : 'pap', dot: ready });
+    R('forge', x + w - 66, yy + 8, 60, 20); }
   endScroll(c);
 };
 
@@ -538,14 +586,28 @@ SCR.friends = (c) => {
   y += 36;
   const list = fr.list || vanner.cachad?.()?.vanner || [];
   if (!list.length) { para(c, fr.busy && !fr.list ? L(['Looking for your friends …', 'Letar efter dina vänner …']) : L(['No friends yet. Share your code: you can borrow each other’s heroes, and the lender gets part of the loot.', 'Inga vänner än. Dela din kod: ni kan låna varandras hjältar, och den som lånar ut får en del av bytet.']), x + 6, y + 8, w - 12, { color: PAL.pap1, align: 'c' }); return; }
-  const rowH = 30, off = scroll(c, 'friends', a.x, y, a.w, a.y + a.h - y, list.length * rowH);
-  list.forEach((f, i) => {
+  // s7: topplistan – jag och vännerna efter rykte (från 1.1.3 skickas hela ryktet; äldre versioner skickade rykte/10)
+  const repOf = (f) => (f.me ? S.rep : f.rang | 0);
+  const board = [{ me: true, namn: nick(), rang: S.rep, streak: S.streak?.n || 0, inne: true }, ...list].sort((p, q) => repOf(q) - repOf(p));
+  text(c, L(['Leaderboard: reputation', 'Topplista: rykte']), x + 2, y, { color: PAL.tra0 });
+  y += 11;
+  const rowH = 30, off = scroll(c, 'friends', a.x, y, a.w, a.y + a.h - y, board.length * rowH);
+  board.forEach((f, i) => {
     const yy = y + i * rowH - off;
-    panel(c, x, yy, w, rowH - 3, 'note');
-    rect(c, x + 6, yy + 10, 6, 6, PAL.kontur); rect(c, x + 7, yy + 11, 4, 4, f.inne ? PAL.gras1 : PAL.pap3);
-    text(c, fit(f.namn || '?', w - 110), x + 18, yy + 5, { color: PAL.ink });
-    text(c, L(['Reputation {0}', 'Rykte {0}'], f.rang | 0) + (f.streak ? ` · ${f.streak} ` + L(['days', 'dagar']) : ''), x + 18, yy + 15, { color: PAL.tra3 });
-    if (f.lanad && CLASSES[f.lanad.klass]) { A.icon(c, A.CLS_ICON[f.lanad.klass], x + w - 70, yy + 5); text(c, fit(`${f.lanad.namn} ${L(['Lv {0}', 'Nv {0}'], f.lanad.niva)}`, 50), x + w - 6, yy + 9, { align: 'r', color: PAL.kri3 }); }
+    panel(c, x, yy, w, rowH - 3, f.me ? 'gold' : 'note');
+    text(c, `${i + 1}`, x + 9, yy + 9, { align: 'c', color: i === 0 ? PAL.glod2 : PAL.ink2 });
+    if (i === 0) A.icon(c, 'crown', x + 1, yy - 6);
+    rect(c, x + 16, yy + 4, 4, 4, PAL.kontur); rect(c, x + 17, yy + 5, 2, 2, f.inne ? PAL.gras1 : PAL.pap3);
+    text(c, fit(f.me ? L(['{0} (you)', '{0} (du)'], f.namn) : f.namn || '?', w - 120), x + 23, yy + 4, { color: PAL.ink });
+    text(c, L(['Reputation {0}', 'Rykte {0}'], repOf(f)) + (f.streak ? ` · ${f.streak} ` + L(['days', 'dagar']) : ''), x + 23, yy + 15, { color: PAL.tra3 });
+    if (f.me) return;
+    if (f.lanad && CLASSES[f.lanad.klass]) { A.icon(c, A.CLS_ICON[f.lanad.klass], x + w - 92, yy + 5); }
+    const sent = f.gav || fr.gav?.[f.kod] === today();
+    button(c, x + w - 72, yy + 4, 66, 18, sent ? L(['Sent', 'Skickad']) : L(['Gift', 'Gåva']), async () => {
+      const res = await vanner.gava(f.kod);
+      if (res.ok || res.fel === 'redan') { fr.gav = { ...(fr.gav || {}), [f.kod]: today() }; f.gav = true; if (res.ok) { play('gift'); say1(L(['Gift sent to {0}!', 'Gåvan är skickad till {0}!'], f.namn || '?')); G.st8('gava_skickad'); } }
+      else say1(L(['Could not reach the server.', 'Kunde inte nå servern.']), 'bad');
+    }, { kind: sent ? 'dark' : 'go', icon: 'gift', disabled: sent, quiet: sent });
   });
   endScroll(c);
 };

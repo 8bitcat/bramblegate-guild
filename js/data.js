@@ -124,9 +124,26 @@ export const ITEMS = [
   { id: 'w4a', s: 'w', t: 4, p: 21, n: ['Icicle Spear', 'Istappsspjut'] }, { id: 'w4b', s: 'w', t: 4, p: 24, n: ['Rune Harp', 'Runharpa'] }, { id: 'w4c', s: 'w', t: 4, p: 28, n: ['Frostbrand', 'Frostbrand'] },
   { id: 'a4a', s: 'a', t: 4, p: 21, n: ['Fur Cloak', 'Pälsmantel'] }, { id: 'a4b', s: 'a', t: 4, p: 24, n: ['Snow Plate', 'Snöpansar'] }, { id: 'a4c', s: 'a', t: 4, p: 28, n: ['Aurora Mail', 'Norrskensbrynja'] },
   { id: 't4a', s: 't', t: 4, p: 21, n: ['Lantern Charm', 'Lykteberlock'] }, { id: 't4b', s: 't', t: 4, p: 24, n: ['Snowflake Brooch', 'Snöflingebrosch'] }, { id: 't4c', s: 't', t: 4, p: 28, n: ['Star of the North', 'Nordstjärnan'] },
+  // 1.1.3 (s4): Veckans odjur ger en unik amulett, en per område (t: 5 = släpps aldrig som vanligt byte)
+  { id: 'tb0', s: 't', t: 5, p: 6, n: ['Wolf Fang Charm', 'Vargtandsamulett'] }, { id: 'tb1', s: 't', t: 5, p: 10, n: ['Troll Tooth Charm', 'Trolltandsamulett'] },
+  { id: 'tb2', s: 't', t: 5, p: 15, n: ['Crab Pearl', 'Krabbpärla'] }, { id: 'tb3', s: 't', t: 5, p: 21, n: ['Golem Heart', 'Golemhjärta'] }, { id: 'tb4', s: 't', t: 5, p: 30, n: ['Yeti Claw', 'Yetiklo'] },
 ];
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+export const BEASTS = [
+  { type: 'wolf', n: ['The Great Grey Wolf', 'Storgrå vargen'] }, { type: 'troll', n: ['The Moss Troll', 'Mosstrollet'] },
+  { type: 'crab', n: ['The Giant Crab', 'Jättekrabban'] }, { type: 'golem', n: ['The Ember Golem', 'Glödgolemen'] }, { type: 'yeti', n: ['The Old Yeti', 'Gamle yetin'] },
+];
 export const SLOTS = { w: ['Weapon', 'Vapen'], a: ['Armour', 'Rustning'], t: ['Charm', 'Amulett'] };
+// 1.1.3 (s2): varje hjälte har en egenskap och 1–3 stjärnor (+2 styrka per stjärna över en)
+export const TRAITS = {
+  brave: { n: ['Brave', 'Modig'], d: ['Stronger on hard quests (risk 3 or more).', 'Starkare på svåra uppdrag (risk 3 eller mer).'] },
+  owl: { n: ['Night Owl', 'Nattuggla'], d: ['Stronger on long quests (an hour or more).', 'Starkare på långa uppdrag (en timme eller mer).'] },
+  lucky: { n: ['Lucky', 'Tursam'], d: ['The party brings home 10% more gold.', 'Gruppen tar hem 10 % mer guld.'] },
+  swift: { n: ['Swift', 'Snabbfotad'], d: ['The party travels 10% faster.', 'Gruppen reser 10 % fortare.'] },
+  tough: { n: ['Tough', 'Seg'], d: ['Wounds heal twice as fast.', 'Sår läker dubbelt så fort.'] },
+  clumsy: { n: ['Clumsy', 'Klumpig'], d: ['Trips a lot but learns fast: 25% more XP.', 'Snubblar ofta men lär sig fort: 25 % mer erfarenhet.'] },
+};
+export const TRAIT_ORDER = ['brave', 'owl', 'lucky', 'swift', 'tough', 'clumsy'];
 
 // ---------- berättelserna i loggen. {a} {b} {c} = hjältarnas namn ----------
 export const STORIES = {
@@ -180,7 +197,7 @@ export const NICK_B = ['Badger', 'Otter', 'Fox', 'Heron', 'Toad', 'Owl', 'Hare',
 
 // ---------- dagens gåva (sju kort i rad) ----------
 export const GIFTS = [
-  { gold: 60 }, { potion: 1 }, { gold: 120 }, { horse: 1 }, { gold: 200 }, { potion: 2 }, { gold: 300, chest: 1 },
+  { gold: 60 }, { potion: 1 }, { gold: 120 }, { horse: 2 }, { gold: 200 }, { potion: 2 }, { gold: 300, chest: 1 },
 ];
 
 // ---------- gillets uppgraderingar: nivåer med pris ----------

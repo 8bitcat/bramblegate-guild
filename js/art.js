@@ -59,9 +59,19 @@ function drawHero(P, h, f) {
   rect(4 - aw, 12, aw, 5, arm[0]); px(4 - aw, 12, cls === 'knight' ? STEN[0] : arm[0]); rect(4 - aw, 16, aw, 1, arm[1]);
   rect(12, 12, aw, 5, arm[0]); rect(12 + aw - 1, 13, 1, 4, arm[1]);
   rect(4 - aw, 17, 2, 1, sk[1]); rect(12 + aw - 2, 17, 2, 1, sk[1]);
-  if (cls === 'smith') { rect(14, 13, 1, 6, TRA[3]); rect(13, 17, 4, 3, STEN[2]); rect(13, 17, 4, 1, STEN[1]); px(16, 19, STEN[3]); }
-  if (cls === 'knight') { rect(12, 15, 1, 5, STEN[1]); px(11, 15, GUL[1]); px(13, 15, GUL[1]); }
-  if (cls === 'thief') { px(13, 17, STEN[1]); px(13, 18, STEN[1]); }
+  const wt = f.wt ?? -1, T = wt >= 0 ? TIER[wt] : null;
+  if (cls === 'smith') { rect(14, 13, 1, 6, TRA[3]); const hm = T || [STEN[1], STEN[2], STEN[3]]; rect(13, 17, 4, 3, hm[1]); rect(13, 17, 4, 1, hm[0]); px(16, 19, hm[2]); if (T) { rect(12, 16, 6, 1, hm[1]); px(12, 16, hm[0]); } }
+  if (cls === 'knight') {
+    if (T) { rect(13, 4, 1, 12, T[0]); rect(14, 5, 1, 11, T[1]); px(13, 3, T[0]); rect(11, 16, 5, 1, GUL[1]); px(11, 16, GUL[0]); rect(13, 17, 1, 2, TRA[3]); }   // långt svärd uppåt
+    else { rect(12, 15, 1, 5, STEN[1]); px(11, 15, GUL[1]); px(13, 15, GUL[1]); }
+  }
+  if (cls === 'thief') { if (T) { rect(13, 12, 1, 5, T[0]); px(14, 13, T[1]); px(14, 14, T[1]); rect(12, 17, 3, 1, TRA[3]); } else { px(13, 17, STEN[1]); px(13, 18, STEN[1]); } }
+  if (cls === 'witch' && T) { rect(13, 10, 1, 8, TRA[2]); px(13, 17, TRA[3]); rect(12, 8, 3, 2, T[1]); px(13, 8, T[0]); px(12, 7, VIT[0]); }   // trollstav med sten
+  if (cls === 'archer' && T) { for (let y = 9; y <= 19; y++) px(13 + (y > 11 && y < 17 ? 1 : 0), y, T[1]); px(13, 9, T[0]); px(13, 19, T[2]); }
+  if (cls === 'priest' && T) { rect(-1, 3, 3, 3, T[1]); px(0, 3, T[0]); px(1, 5, T[2]); }
+  if (cls === 'skald' && T) { rect(13, 7, 3, 1, T[0]); rect(15, 9, 1, 4, T[1]); }
+  const at = f.at ?? -1;
+  if (at >= 0) { const A2 = TIER[at]; rect(1, 11, 4, 2, A2[1]); px(1, 11, A2[0]); px(2, 11, A2[0]); rect(11, 11, 4, 2, A2[2]); px(11, 11, A2[1]); }
   // --- huvud
   const head = [[5, 10], [4, 11], [3, 12], [3, 12], [3, 12], [3, 12], [3, 12], [4, 11], [5, 10]];
   head.forEach(([a, b], i) => { const y = 3 + i; for (let x = a; x <= b; x++) px(x, y, sk[1]); px(b, y, sk[2]); });
@@ -119,8 +129,12 @@ function drawHero(P, h, f) {
     rect(4, 10, 8, 2, hr[1]); rect(5, 12, 6, 1, hr[1]); rect(6, 13, 4, 1, hr[2]); px(7, 10, sk[2]); px(8, 10, sk[2]); // skägg
   }
 }
+// utrustningens nivå syns i färgen: trä, järn, krickblått, glöd, frost (a8)
+const TIER = [[0xd8a868, 0xb07a44, 0x7a5030], [0xeef0f4, 0xb8bcc8, 0x7a7e8c], [0x9ad4cc, 0x4f9d9a, 0x36706e], [0xffd080, 0xf0843c, 0xd9532b], [0xeef8ff, 0x9cc8e8, 0x5a88b8]];
+const gearT = (id) => (id && /^[wat]\d/.test(id) ? Math.min(4, +id[1]) : -1);
 export function hero(h, step = 0, blink = false) {
-  return spr(`h:${h.cls}:${h.skin}:${h.hair}:${step}:${blink ? 1 : 0}`, HERO_W, HERO_H, (P) => drawHero(P, h, { step, blink }));
+  const wt = gearT(h.gear?.w), at = gearT(h.gear?.a);
+  return spr(`h:${h.cls}:${h.skin}:${h.hair}:${step}:${blink ? 1 : 0}:${wt}:${at}`, HERO_W, HERO_H, (P) => drawHero(P, h, { step, blink, wt, at }));
 }
 // porträtt: huvudet (övre delen av figuren)
 export function portrait(c, h, x, y) { const im = hero(h, 0, false); c.drawImage(im, 0, 0, HERO_W, 18, Math.round(x), Math.round(y), HERO_W, 18); }
@@ -147,6 +161,7 @@ const ICON = {
     P.rect(7, 3, 2, 2, GUL[1]); P.rect(5, 5, 6, 2, GUL[1]); P.rect(6, 7, 4, 2, GUL[1]); P.rect(5, 9, 2, 2, GUL[2]); P.rect(9, 9, 2, 2, GUL[2]); P.px(7, 3, GUL[0]); P.px(6, 5, GUL[0]); P.px(8, 8, GUL[2]);
   },
   clock(P) { P.ellips(8, 8, 6, 6, TRA[3]); P.ellips(8, 8, 5, 5, VIT[0]); P.rect(5, 4, 3, 1, 0xffffff & VIT[0]); P.rect(8, 4, 1, 5, K); P.rect(8, 8, 3, 1, K); P.px(8, 3, TRA[2]); P.px(13, 8, VIT[2]); P.px(8, 13, VIT[2]); P.px(3, 8, VIT[2]); },
+  moon(P) { for (let y = 1; y < 15; y++) for (let x = 1; x < 14; x++) { const a1 = (x - 7) ** 2 + (y - 8) ** 2, a2 = (x - 10) ** 2 + (y - 6) ** 2; if (a1 <= 36.5 && a2 > 26) P.px(x, y, a1 > 25 ? GUL[2] : GUL[1]); } P.px(3, 6, GUL[0]); P.px(3, 7, GUL[0]); P.px(4, 4, GUL[0]); P.px(13, 3, VIT[0]); P.px(12, 4, VIT[1]); P.px(14, 4, VIT[1]); P.px(13, 5, VIT[1]); },
   sword(P) { for (let i = 0; i < 8; i++) { P.px(4 + i, 11 - i, STEN[0]); P.px(5 + i, 11 - i, STEN[1]); P.px(5 + i, 12 - i, STEN[2]); } P.rect(2, 10, 5, 2, GUL[2]); P.px(3, 10, GUL[0]); P.rect(3, 12, 2, 2, TRA[3]); P.px(2, 14, GUL[1]); },
   armor(P) { P.rect(3, 3, 10, 6, STEN[1]); P.rect(4, 9, 8, 2, STEN[1]); P.rect(5, 11, 6, 1, STEN[2]); P.rect(6, 12, 4, 1, STEN[2]); P.rect(7, 13, 2, 1, STEN[3]); P.rect(4, 4, 2, 5, STEN[0]); P.rect(12, 4, 1, 6, STEN[2]); P.rect(7, 4, 2, 7, ROD[1]); P.rect(5, 6, 6, 2, ROD[1]); P.px(7, 4, ROD[0]); },
   charm(P) { P.linje(4, 2, 8, 7, GUL[2]); P.linje(12, 2, 8, 7, GUL[2]); P.ellips(8, 10, 3, 3, KRI[2]); P.ellips(8, 10, 2, 2, KRI[1]); P.px(7, 9, KRI[0]); P.px(8, 9, VIT[0]); },
@@ -229,6 +244,17 @@ export function chestSpr(open) {
     P.rect(5, 8, 2, 9, STEN[2]); P.rect(15, 8, 2, 9, STEN[2]);
     if (open) { P.rect(2, 1, 18, 5, TRA[3]); P.rect(3, 2, 16, 3, TRA[4]); P.rect(4, 6, 14, 2, GUL[1]); P.px(6, 6, GUL[0]); P.px(11, 5, GUL[0]); P.rect(9, 4, 3, 2, GUL[1]); }
     else { P.rect(2, 3, 18, 5, TRA[1]); P.rect(3, 2, 16, 1, TRA[1]); P.rect(3, 3, 8, 1, TRA[0]); P.rect(5, 2, 2, 6, STEN[2]); P.rect(15, 2, 2, 6, STEN[2]); P.rect(9, 6, 4, 4, GUL[1]); P.px(9, 6, GUL[0]); P.px(10, 8, TRA[4]); }
+  });
+}
+// stor kista för hemkomsten (a5): 0 stängd, 1 locket lyfts, 2 öppen med guld
+export function bigChest(st) {
+  return spr(`bc:${st}`, 32, 28, (P) => {
+    P.rect(2, 13, 28, 13, TRA[2]); P.rect(2, 13, 28, 1, TRA[1]); P.rect(2, 23, 28, 3, TRA[3]); P.rect(2, 14, 1, 9, TRA[1]);
+    P.rect(7, 13, 3, 13, STEN[2]); P.rect(22, 13, 3, 13, STEN[2]); P.rect(7, 13, 3, 1, STEN[1]); P.rect(22, 13, 3, 1, STEN[1]);
+    P.rect(13, 15, 6, 5, GUL[1]); P.px(13, 15, GUL[0]); P.rect(15, 17, 2, 2, TRA[4]);
+    if (st === 0) { P.rect(2, 5, 28, 8, TRA[1]); P.rect(3, 4, 26, 1, TRA[1]); P.rect(4, 3, 24, 1, TRA[1]); P.rect(3, 5, 12, 1, TRA[0]); P.rect(7, 3, 3, 10, STEN[2]); P.rect(22, 3, 3, 10, STEN[2]); P.rect(7, 3, 3, 1, STEN[1]); P.rect(22, 3, 3, 1, STEN[1]); P.rect(2, 12, 28, 1, TRA[3]); }
+    else if (st === 1) { P.rect(2, 2, 28, 7, TRA[1]); P.rect(3, 1, 26, 1, TRA[1]); P.rect(3, 2, 12, 1, TRA[0]); P.rect(7, 1, 3, 8, STEN[2]); P.rect(22, 1, 3, 8, STEN[2]); P.rect(3, 10, 26, 3, GUL[1]); P.rect(5, 10, 4, 1, GUL[0]); P.px(18, 11, GUL[0]); P.rect(2, 9, 28, 1, TRA[4]); }
+    else { P.rect(2, 0, 28, 5, TRA[3]); P.rect(3, 1, 26, 3, TRA[4]); P.rect(3, 6, 26, 7, GUL[1]); P.rect(5, 6, 6, 2, GUL[0]); P.rect(15, 5, 5, 3, GUL[1]); P.px(16, 5, GUL[0]); P.px(24, 7, GUL[0]); P.rect(9, 9, 3, 2, GUL[2]); P.rect(20, 10, 4, 2, GUL[2]); P.px(12, 6, VIT[0]); }
   });
 }
 // troféer på hyllan, en per uppdragstyp (10×12)
@@ -333,6 +359,31 @@ export function hallBg(w) {
   }, false);
 }
 // bord med pallar och muggar (ritas ovanpå, framför hjältarna)
+// s5: det man bygger syns i salen: övningsdocka (gården), brits (sjukstugan), hö och hästsko (stallet)
+export function dummySpr(lvl) {
+  return spr(`dummy:${lvl}`, 14, 24, (P) => {
+    P.rect(6, 12, 2, 11, TRA[3]); P.rect(3, 22, 8, 2, TRA[4]);
+    P.rect(2, 7, 10, 2, TRA[2]); P.rect(4, 5, 6, 9, GUL[2]); P.rect(4, 5, 6, 1, GUL[1]); P.rect(5, 8, 4, 1, GUL[3]); P.rect(4, 11, 6, 1, TRA[3]);
+    P.ellips(7, 3, 3, 3, GUL[1]); P.px(6, 2, GUL[0]); P.px(6, 3, K); P.px(8, 3, K);
+    if (lvl > 1) { P.ellips(11, 10, 3, 4, ROD[1]); P.ellips(11, 10, 1, 2, GUL[1]); P.px(10, 7, ROD[0]); }
+  });
+}
+export function cotSpr(lvl) {
+  return spr(`cot:${lvl}`, 28, 12, (P) => {
+    P.rect(1, 4, 26, 4, TRA[2]); P.rect(1, 4, 26, 1, TRA[1]); P.rect(2, 8, 2, 4, TRA[3]); P.rect(24, 8, 2, 4, TRA[3]);
+    P.rect(2, 2, 7, 3, VIT[0]); P.rect(2, 2, 7, 1, VIT[0]); P.rect(9, 3, 17, 2, lvl > 1 ? KRI[1] : ROD[1]); P.rect(9, 3, 17, 1, lvl > 1 ? KRI[0] : ROD[0]);
+    P.rect(20, 0, 5, 1, ROD[1]); P.rect(22, -2, 1, 5, ROD[1]);
+  });
+}
+export function haySpr(lvl) {
+  return spr(`hay:${lvl}`, 18, 12, (P) => {
+    P.rect(1, 3, 14, 9, GUL[2]); P.rect(1, 3, 14, 1, GUL[1]); P.rect(1, 6, 14, 1, TRA[2]); P.rect(1, 10, 14, 1, TRA[2]); for (let x = 2; x < 15; x += 3) P.px(x, 4, GUL[0]);
+    if (lvl > 1) { P.rect(9, 0, 8, 4, TRA[3]); P.rect(9, 0, 8, 1, TRA[2]); P.rect(15, 4, 1, 4, STEN[2]); }
+  });
+}
+export function shoeSpr() {
+  return spr('shoe', 10, 10, (P) => { P.rect(1, 2, 2, 7, STEN[1]); P.rect(7, 2, 2, 7, STEN[2]); P.rect(2, 1, 6, 2, STEN[1]); P.px(2, 1, STEN[0]); P.px(1, 5, K); P.px(8, 5, K); });
+}
 export function tableSpr() {
   return spr('table', 44, 20, (P) => {
     P.rect(2, 4, 40, 4, TRA[1]); P.rect(2, 4, 40, 1, TRA[0]); P.rect(2, 8, 40, 2, TRA[3]);

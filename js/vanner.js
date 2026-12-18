@@ -167,6 +167,15 @@ export const vanner = {
     try { const j = await anrop('POST', '/tack/hamta', { id: this.id() }); return j && typeof j.guld === 'number' ? j : null; } catch { return null; }
   },
 
+  // 1.1.3 (s7): en gåva om dagen till en vän (40 guld som väntar hos vännen) → { ok, fel? }
+  async gava(kod) {
+    try { const j = await anrop('POST', '/gava', { id: this.id(), kod: siffror(kod), dag: idagLokalt() }); return j && j.ok ? { ok: true, guld: j.guld } : { ok: false, fel: j ? String(j.fel || 'gava') : 'nat' }; } catch { return { ok: false, fel: 'nat' }; }
+  },
+  // gåvor som väntar på mig → { guld, fran:[{namn, guld}] }
+  async hamtaGavor() {
+    try { const j = await anrop('POST', '/gava/hamta', { id: this.id() }); return j && typeof j.guld === 'number' ? j : null; } catch { return null; }
+  },
+
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {
     const s = String(text ?? ''), m = s.match(/\/v\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);

@@ -471,3 +471,6 @@ SCR.watch = (c, dt) => {
 export function watch(p, from = G.screen) { if (!p) return; if (G.modal) G.close(); G.go('watch', { id: p.id, from: from === 'watch' ? 'guild' : from }); bumpDaily('watch1'); G.onWatch?.(); G.st8(S.seen.watched ? 'titta' : 'forsta_titta'); if (!S.seen.watched) S.seen.watched = 1; }
 G.watch = watch;
 export const _strid = { MON, FOES, get B() { return B; } };
+// s4: odjuret på tavlan och i rutan
+G.beastSpr = (type, reg) => monSpr(type, reg, Math.floor(G.t * 2) % 2);
+G.beastSize = (type) => MON[type];

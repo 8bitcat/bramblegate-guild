@@ -1,7 +1,7 @@
 // Sparläget (bramblegate.save) och köpen (bramblegate.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor spelets regler: hjältarna, uppdragstavlan, grupperna på riktiga timers, chansen, bytet och berättelsen,
 // rykte och områden, uppgraderingar, rekryter, marknaden, veckouppdraget, sviten och dagens gåva.
-import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEMS, ITEM, STORIES, NAMES, STARTERS, GIFTS, UPGRADES, NICK_A, NICK_B, FROST, CURIOS, CURIO_REWARD, BANNERS, PETS, DAILY, DAILY_GOLD, DAILY_BONUS, FEST } from './data.js';
+import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEMS, ITEM, STORIES, NAMES, STARTERS, GIFTS, UPGRADES, NICK_A, NICK_B, FROST, CURIOS, CURIO_REWARD, BANNERS, PETS, DAILY, DAILY_GOLD, DAILY_BONUS, FEST, TRAIT_ORDER, BEASTS } from './data.js';
 
 const KEY = 'bramblegate.save', KOP_KEY = 'bramblegate.kop';
 const MIN = 60e3, H = 60 * MIN, DAY = 24 * H;
@@ -14,6 +14,8 @@ const fresh = () => ({
   guests: { day: '', used: [] }, lend: 0, t0: Date.now(), qn: 0, regSeen: 1,
   // 1.1
   curios: {}, cos: { banner: 'teal', pet: '' }, daily: { day: '', list: [], prog: {}, done: [], bonus: false }, fest: { n: 0, day: '', gift: '' }, ach: [], news: '',
+  // 1.1.3
+  exp: { day: '' }, beast: { week: '', dmg: 0, done: false },
 });
 function read() {
   try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.up = { ...fresh().up, ...s.up }; s.stats = { ...fresh().stats, ...s.stats }; return s; }
@@ -98,7 +100,7 @@ export const maxHeroes = () => 6 + 2 * S.up.barracks;
 export const heroById = (id) => S.heroes.find((h) => h.id === id);
 export const xpNeed = (lvl) => 10 + lvl * lvl * 6;
 export const gearPower = (h) => ['w', 'a', 't'].reduce((a, s) => a + (h.gear[s] ? ITEM[h.gear[s]].p : 0), 0);
-export const power = (h) => CLASSES[h.cls].base + (h.lvl - 1) * 2 + gearPower(h);
+export const power = (h) => CLASSES[h.cls].base + (h.lvl - 1) * 2 + gearPower(h) + ((h.stars || 1) - 1) * 2;
 export const avgLevel = () => S.heroes.length ? Math.round(S.heroes.reduce((a, h) => a + h.lvl, 0) / S.heroes.length) : 1;
 export function heroState(h) {
   if (S.parties.some((p) => p.heroes.includes(h.id) && p.t1 > now())) return 'out';
@@ -110,12 +112,13 @@ function newName(r) { const used = new Set(S.heroes.map((h) => h.name)); const f
 export function addHero(cls, lvl = 1, name, look) {
   const r = rng(S.nextId * 7717 + 13);
   const h = { id: S.nextId++, name: name || newName(r), cls, lvl, xp: 0, gear: { w: '', a: '', t: '' }, skin: look?.skin ?? Math.floor(r() * 5), hair: look?.hair ?? Math.floor(r() * 5), hurt: 0, done: 0, at: now() };
+  h.trait = look?.trait || TRAIT_ORDER[Math.floor(r() * TRAIT_ORDER.length)]; h.stars = look?.stars || rollStars(r);
   S.heroes.push(h); persist();
   return h;
 }
 export function ensureStart() {
   if (S.heroes.length) return;
-  STARTERS.forEach((s, i) => addHero(s.cls, 1, s.name, { skin: [0, 1, 2][i], hair: [1, 5, 2][i] }));
+  STARTERS.forEach((s, i) => addHero(s.cls, 1, s.name, { skin: [0, 1, 2][i], hair: [1, 5, 2][i], trait: ['brave', 'owl', 'lucky'][i], stars: 2 }));
   S.inv = ['w0a'];
   persist();
 }
@@ -201,7 +204,7 @@ export function chainNote() {
 // ---------- chansen ----------
 export function partyPower(q, ids, guest) {
   const hs = ids.map(heroById).filter(Boolean);
-  let p = hs.reduce((a, h) => a + power(h), 0);
+  let p = hs.reduce((a, h) => a + power(h) + (h.trait === 'brave' && q.d >= 3 ? 3 : 0) + (h.trait === 'owl' && q.min >= 60 ? 3 : 0), 0);
   if (guest) p += CLASSES[guest.klass]?.base + (guest.niva - 1) * 3 || 0;
   return p;
 }
@@ -224,11 +227,13 @@ export function send(q, ids, guest) {
   const ch = chance(q, ids, guest), roll = Math.random();
   const first = !S.stats.quests && !S.parties.length;
   const res = first ? 'great' : roll < ch * 0.45 ? 'great' : roll < ch ? 'ok' : 'fail';
-  const t0 = now(), t1 = t0 + travelMin(q) * MIN;
+  const swift = ids.some((id) => heroById(id)?.trait === 'swift');
+  const t0 = now(), t1 = t0 + travelMin(q) * MIN * (swift ? 0.9 : 1);
   const p = { id: `${t0}`, q, heroes: ids.slice(0, 3), guest: guest || null, t0, t1, res, seed: Math.floor(roll * 1e6) };
   S.parties.push(p);
   bumpDaily('send3');
-  if (q.chain || q.fest) { /* veckouppdraget och festlappen ligger inte på tavlan */ }
+  if (q.exp) { S.exp.day = today(); }
+  if (q.chain || q.fest || q.exp) { /* veckouppdraget, festlappen och expeditionen ligger inte på tavlan */ }
   else { const i = S.board.notes.findIndex((n) => n.id === q.id); if (i >= 0) { S.board.notes.splice(i, 1); S.board.refill.push(now() + 15 * MIN); } }
   if (guest) { if (S.guests.day !== today()) S.guests = { day: today(), used: [] }; S.guests.used.push(guest.kod); }
   persist();
@@ -246,19 +251,19 @@ export function collect(p) {
   S.parties.splice(i, 1);
   const q = p.q, r = rng(p.seed + 99), hs = p.heroes.map(heroById).filter(Boolean);
   const ok = p.res !== 'fail', great = p.res === 'great';
-  let gold = Math.round(q.gold * (great ? 1.5 : ok ? 1 : 0.25) * (goldKey() ? 2 : 1));
-  const rep = ok ? q.rep + (great ? 1 : 0) : 0;
+  let gold = Math.round(q.gold * (great ? 1.5 : ok ? 1 : 0.25) * (goldKey() ? 2 : 1) * (hs.some((h) => h.trait === 'lucky') ? 1.1 : 1));
+  let rep = ok ? q.rep + (great ? 1 : 0) : 0;
   const xp = Math.round(q.xp * (ok ? 1 : 0.5) * (1 + 0.25 * S.up.yard));
   S.gold += gold; S.rep += rep;
   const ups = [];
   for (const h of hs) {
-    h.xp += xp; h.done++;
+    h.xp += h.trait === 'clumsy' ? Math.round(xp * 1.25) : xp; h.done++;
     while (h.lvl < 30 && h.xp >= xpNeed(h.lvl)) { h.xp -= xpNeed(h.lvl); h.lvl++; ups.push(h.id); }
-    if (!ok && r() < 0.5) h.hurt = now() + q.d * 8 * MIN / Math.pow(2, S.up.infirmary);
+    if (!ok && r() < 0.5) h.hurt = now() + q.d * 8 * MIN / Math.pow(2, S.up.infirmary) / (h.trait === 'tough' ? 2 : 1);
   }
   // byte: utrustning från uppdragets område
   let item = null;
-  if (ok && r() < 0.25 + q.d * 0.1 + (great ? 0.25 : 0)) { const pool = ITEMS.filter((x) => x.t === q.r); item = pick(r, pool).id; S.inv.push(item); }
+  if (ok && (r() < 0.25 + q.d * 0.1 + (great ? 0.25 : 0) || q.exp)) { const pool = ITEMS.filter((x) => x.t === q.r); item = pick(r, pool).id; S.inv.push(item); }
   let potion = 0;
   if (ok && !item && r() < 0.3) { potion = 1; S.potions++; }
   // trofé: stort lyckat uppdrag
@@ -282,11 +287,18 @@ export function collect(p) {
   bumpDaily('chest2');
   if (great) bumpDaily('great1');
   if (ok && q.d >= 3) bumpDaily('hard1');
+  // s4: Veckans odjur – varje hemkomst tar en bit av dess liv (lyckat: svårighet + 1, storartat + 2, misslyckat 1)
+  let beastHit = 0, beastDown = null;
+  if (beastOn() && !S.beast.done) {
+    const b = beast(); beastHit = ok ? q.d + (great ? 2 : 1) : 1;
+    S.beast.dmg = Math.min(b.hp, S.beast.dmg + beastHit);
+    if (S.beast.dmg >= b.hp) { S.beast.done = true; beastDown = b.item; S.inv.push(b.item); S.rep += 15; rep += 15; }
+  }
   // berättelsen
   const names = hs.map((h) => h.name).concat(p.guest ? [p.guest.namn] : []);
   while (names.length < 3) names.push(names[names.length - 1] || '?');
   const list = STORIES[p.res], si = Math.floor(r() * list.length);
-  const entry = { repAfter: S.rep, t: now(), qi: q.qi, chain: q.chain || null, fest: q.fest ? 1 : 0, r: q.r, d: q.d, res: p.res, si, names, gold, rep, item, rest: hs.filter((h) => h.hurt > now()).map((h) => h.id), potion, trophy, ups, chainDone, curio, curiosDone, festN: fest, heroes: p.heroes.slice(), guest: p.guest };
+  const entry = { repAfter: S.rep, t: now(), qi: q.qi, chain: q.chain || null, fest: q.fest ? 1 : 0, r: q.r, d: q.d, res: p.res, si, names, gold, rep, item, rest: hs.filter((h) => h.hurt > now()).map((h) => h.id), potion, trophy, ups, chainDone, curio, curiosDone, festN: fest, heroes: p.heroes.slice(), guest: p.guest, beastHit, beastDown, beastLeft: beastHit ? beast().hp - S.beast.dmg : 0 };
   S.log.unshift(entry); if (S.log.length > 60) S.log.pop();
   S.stats.quests++; if (great) S.stats.great++; if (!ok) S.stats.fails++;
   if (S.stats.today.d !== today()) S.stats.today = { d: today(), n: 0 };
@@ -304,7 +316,7 @@ export function recruits() {
     const r = rng(dayNum(t) * 31 + S.heroes.length), open = CLS_ORDER.filter(classOpen);
     const missing = open.filter((c) => !S.heroes.some((h) => h.cls === c));
     const list = [];
-    for (let i = 0; i < 2; i++) { const cls = missing[i] || pick(r, open); list.push({ cls, name: newName(r), skin: Math.floor(r() * 5), hair: Math.floor(r() * 5), lvl: Math.max(1, avgLevel() - 1) }); }
+    for (let i = 0; i < 2; i++) { const cls = missing[i] || pick(r, open); list.push({ cls, name: newName(r), skin: Math.floor(r() * 5), hair: Math.floor(r() * 5), lvl: Math.max(1, avgLevel() - 1), trait: pick(r, TRAIT_ORDER), stars: rollStars(r) }); }
     S.recruits = { day: t, list }; persist();
   }
   return S.recruits.list;
@@ -354,12 +366,14 @@ export function takeGift() {
   if (!giftReady()) return null;
   const g = GIFTS[S.gift.i % 7], day = (S.gift.i % 7) + 1;
   const bonus = streakNow() >= 3 && g.gold ? Math.round(g.gold * 0.2) : 0;
-  S.gold += (g.gold || 0) + bonus; S.potions += g.potion || 0; S.horses += g.horse || 0;
+  // p6: på guldkorten (dag 1, 3, 5) ger var fjärde gåva också ett par snabba hästar, så att man får känna på dem gratis
+  const extraHorse = g.gold && !g.chest && (S.gift.i * 7 + 3) % 4 === 0 ? 2 : 0;
+  S.gold += (g.gold || 0) + bonus; S.potions += g.potion || 0; S.horses += (g.horse || 0) + extraHorse;
   let item = null;
   if (g.chest) { const pool = ITEMS.filter((x) => x.t === topRegion()); item = pool[Math.floor(Math.random() * pool.length)].id; S.inv.push(item); }
   S.gift.i++; S.gift.last = today();
   persist();
-  return { ...g, day, bonus, item };
+  return { ...g, day, bonus, item, horse: (g.horse || 0) + extraHorse, extraHorse };
 }
 
 // ---------- smeknamn (kompislistan) ----------
@@ -403,6 +417,15 @@ export const festDates = () => festD;
 export const festActive = () => { const t = today(); return t >= festD.start && t <= festD.end; };
 export const festDaysLeft = () => Math.max(0, dayNum(festD.end) - dayNum(today()) + 1);
 // en festlapp om dagen, från det högsta öppna området
+// s6: en expedition över natten (8 h) om dagen från femte uppdraget: större byte och ett föremål säkert
+export function expNote() {
+  if (S.stats.quests < 5 || S.exp.day === today() || S.parties.some((p) => p.q.exp)) return null;
+  const r = topRegion(), pool = QUESTS.map((q, i) => [q, i]).filter(([q]) => q[3] === r);
+  const qi = pool[(dayNum(today()) * 3 + 1) % pool.length][1];
+  const q = makeQuest(dayNum(today()) * 17 + 4242, r, Math.min(4, 2 + r), qi, { min: 480, exp: 1 });
+  q.rep += 6;
+  return q;
+}
 export function festNote() {
   if (!festActive() || S.fest.day === today() || S.stats.quests < 1) return null;
   if (S.parties.some((p) => p.q.fest)) return null;
@@ -486,3 +509,31 @@ export function openedBy(e) {
   const before = e.repAfter - e.rep;
   return REGIONS.map((reg, i) => i).filter((i) => i > 0 && REGIONS[i].rep > before && REGIONS[i].rep <= e.repAfter && !(goldKey() || (i === 3 && owns('askkarta')) || (i === FROST && owns('frostkarta'))));
 }
+
+// ======================================================================= 1.1.3
+// s2: stjärnor vid värvning (60 % en, 32 % två, 8 % tre) och egenskaper på gamla sparfiler
+export function rollStars(r) { const x = r(); return x < 0.08 ? 3 : x < 0.4 ? 2 : 1; }
+for (const h of S.heroes) { if (!h.trait) h.trait = TRAIT_ORDER[(h.id * 5 + 1) % TRAIT_ORDER.length]; if (!h.stars) h.stars = h.id <= 3 ? 2 : 1; }
+for (const c of S.recruits.list || []) { if (!c.trait) c.trait = TRAIT_ORDER[(c.name.length * 3) % TRAIT_ORDER.length]; if (!c.stars) c.stars = 1 + (c.name.length % 2); }
+// s3: Smedjan slår ihop tre föremål av samma sort och nivå till ett från nivån över (bokstaven från det bästa av de tre)
+export const forgeGroups = () => {
+  const out = [];
+  for (const s of ['w', 'a', 't']) for (let t = 0; t < 4; t++) { const ids = S.inv.filter((x) => ITEM[x].s === s && ITEM[x].t === t).sort((a, b) => ITEM[a].p - ITEM[b].p); if (ids.length) out.push({ s, t, ids }); }
+  return out;
+};
+export function forgeResult(g) { const three = g.ids.slice(0, 3), letter = three.map((x) => x[2]).sort().pop(); return ITEM[`${g.s}${g.t + 1}${letter}`] ? `${g.s}${g.t + 1}${letter}` : null; }
+export function forge(g) {
+  if (g.ids.length < 3) return null; const nx = forgeResult(g); if (!nx) return null;
+  for (const id of g.ids.slice(0, 3)) S.inv.splice(S.inv.indexOf(id), 1);
+  S.inv.push(nx); persist(); return nx;
+}
+export const forgeReady = () => forgeGroups().some((g) => g.ids.length >= 3 && forgeResult(g));
+// s4: Veckans odjur, från tredje uppdraget. Liv efter området man har kommit till när veckan börjar.
+export const beastOn = () => S.stats.quests >= 3;
+export function beast() {
+  const w = weekOf(today());
+  if (S.beast.week !== w) { S.beast = { week: w, dmg: 0, done: false, r: Math.min(4, topRegion()) }; persist(); }
+  const r = S.beast.r ?? 0;
+  return { r, ...BEASTS[r], hp: 40 + r * 15, dmg: S.beast.dmg, done: S.beast.done, item: 'tb' + r };
+}
+export function weekDaysLeft() { const d = new Date(today() + 'T12:00:00'); return 7 - ((d.getDay() + 6) % 7); }

@@ -75,7 +75,7 @@ G.openHome = (p) => {
   if (p.guest && e.res !== 'fail') vanner.tack({ kod: p.guest.kod, guld: Math.round(e.gold * 0.1), klass: p.guest.klass, namn: nick() });
   const st = bumpStreak(); markDay();
   G.lastStreak = st;
-  vanner.rapportera({ dag: today(), stjarnor: Math.min(9, S.stats.today.n), tips: 0, ledtradar: S.stats.quests, streak: st.n, rang: Math.min(99, Math.floor(S.rep / 10)) });
+  vanner.rapportera({ dag: today(), stjarnor: Math.min(9, S.stats.today.n), tips: 0, ledtradar: S.stats.quests, streak: st.n, rang: Math.min(9999, S.rep) });
   tipStep(4);
 };
 G.onWatch = () => tipStep(3);
@@ -170,6 +170,16 @@ async function thanks() {
   say1(who ? L(['{0} sent {1} gold to thank you for your hero.', '{0} skickade {1} guld som tack för din hjälte.'], who, t.guld) : L(['Your friends sent {0} gold to thank you for your hero.', 'Dina vänner skickade {0} guld som tack för din hjälte.'], t.guld));
   G.st8('tack_mottaget');
 }
+// s7: gåvor från vänner (40 guld var)
+async function gifts() {
+  const g = await vanner.hamtaGavor();
+  if (!g || !(g.guld > 0)) return;
+  S.gold += g.guld; persist();
+  const who = (g.fran || []).map((f) => f.namn).filter(Boolean).slice(0, 2).join(', ');
+  play('gift');
+  say1(L(['{0} sent you a gift: +{1} gold', '{0} skickade en gåva: +{1} guld'], who || L(['Your friends', 'Dina vänner']), g.guld), 'news');
+  G.st8('gava_mottagen');
+}
 
 // ---------- start ----------
 let ready = false;
@@ -177,7 +187,7 @@ resize(); initInput(cv);
 window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 const firstTouch = () => { miljoNu = ''; miljoTick(); unlock(); if (ready) music(musicFor(G.screen)); window.removeEventListener('pointerdown', firstTouch); };
 window.addEventListener('pointerdown', firstTouch);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { markSession(); markDay(); refreshBoard(); thanks(); } else { touch(); persist(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { markSession(); markDay(); refreshBoard(); thanks(); gifts(); } else { touch(); persist(); } });
 
 function boot() {
   ready = true;
@@ -192,7 +202,7 @@ function boot() {
   // händelsens datum kan styras från servern (grundregel G4)
   fetch(SERVER + '/handelse', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j) setFestDates(j); }).catch(() => {});
   if (festActive()) G.st8('fest_aktiv');
-  thanks();
+  thanks(); gifts();
   loadMore();
   // djuplänk bramblegate://v/<kod> lägger till en kompis
   try {

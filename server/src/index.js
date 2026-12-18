@@ -40,6 +40,7 @@ const MAX_VANNER = 30, INNE = 5 * MIN;
 const TB = [3 * DAG, 7 * DAG, 14 * DAG], GLOM = 180 * DAG; // kom tillbaka efter 3, 7 och 14 dagar, sedan tyst
 const PER_VARV = 40;          // gratisnivån: högst 50 utgående anrop per körning
 const TACK_MAX = 500, TACK_PER_DYGN = 10, TACK_PAR = H; // tackguld: kläm, högst 10/långivare/dygn, 1/par/timme
+const GAVA_GULD = 40; // 1.1.3: en gåva om dagen till varje vän (40 guld), hämtas med /gava/hamta
 
 // ---------- språk och texter (15 språk; okänt → en) ----------
 const SPRAK = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
@@ -421,6 +422,13 @@ export default {
       return svar({ ok: true });
     }
     if (sok === '/tack/hamta') return svar(await hub.tackHamta(id, nu));
+    if (sok === '/gava') {
+      const kod = String(d.kod ?? '').replace(/\D/g, ''), dag = String(d.dag || '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
+      return svar(await hub.gava(id, kod, dag, nu));
+    }
+    if (sok === '/gava/hamta') return svar(await hub.gavaHamta(id, nu));
     if (sok === '/bort') return svar(await hub.bort(id));
     return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
@@ -445,7 +453,10 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS tack (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
         klass TEXT NOT NULL, hjalte TEXT, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0);
-      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);`);
+      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);
+      CREATE TABLE IF NOT EXISTS gava (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
+        dag TEXT NOT NULL, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0, UNIQUE (fran, till, dag));
+      CREATE INDEX IF NOT EXISTS gava_till ON gava (till, hamtad);`);
     // nv = 1 när «Frostfjällen har öppnat» skickats (1.1)
     try { this.sql.exec('ALTER TABLE spelare ADD COLUMN nv INTEGER NOT NULL DEFAULT 0'); } catch { /* finns redan */ }
   }
@@ -494,8 +505,10 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.lan_namn, s.lan_klass, s.lan_niva
-      FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.lan_namn, s.lan_klass, s.lan_niva,
+      (SELECT 1 FROM gava g WHERE g.fran = v.a AND g.till = s.kod AND g.dag = ?) AS gav
+      FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, dag || '', kod).map((s) => ({
+      gav: !!s.gav,
       kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak,
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
       inne: nu - s.sedd < INNE,
@@ -581,9 +594,28 @@ export class Hub extends DurableObject {
     if (fran.length) this.sql.exec('UPDATE tack SET hamtad = 1 WHERE till = ? AND hamtad = 0 AND nr <= ?', jag.kod, fran[fran.length - 1].nr);
     return { guld: fran.reduce((a, r) => a + r.guld, 0), fran: fran.map((r) => ({ namn: r.namn, klass: r.klass, guld: r.guld, hjalte: r.hjalte, t: r.t })) };
   }
+  // 1.1.3: en gåva om dagen (avsändarens dag) till en vän; guldet väntar hos vännen tills /gava/hamta
+  gava(id, kod, dag, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (kod === jag.kod) return { ok: false, fel: 'egen' };
+    if (!this.rad('SELECT 1 AS x FROM spelare WHERE kod = ?', kod)) return { ok: false, fel: 'kod' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    if (this.rad('SELECT 1 AS x FROM gava WHERE fran = ? AND till = ? AND dag = ?', jag.kod, kod, dag)) return { ok: false, fel: 'redan' };
+    this.sql.exec('INSERT INTO gava (till, fran, namn, dag, guld, t) VALUES (?, ?, ?, ?, ?, ?)', kod, jag.kod, jag.namn, dag, GAVA_GULD, nu);
+    return { ok: true, guld: GAVA_GULD };
+  }
+  gavaHamta(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', guld: 0, fran: [] };
+    const fran = this.rader('SELECT nr, namn, guld, t FROM gava WHERE till = ? AND hamtad = 0 ORDER BY nr', jag.kod);
+    if (fran.length) this.sql.exec('UPDATE gava SET hamtad = 1 WHERE till = ? AND hamtad = 0 AND nr <= ?', jag.kod, fran[fran.length - 1].nr);
+    return { guld: fran.reduce((a, r) => a + r.guld, 0), fran: fran.map((r) => ({ namn: r.namn, guld: r.guld, t: r.t })) };
+  }
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
     if (r) {
+      this.sql.exec('DELETE FROM gava WHERE till = ? OR fran = ?', r.kod, r.kod);
       this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod);
       this.sql.exec('DELETE FROM tack WHERE till = ? OR fran = ?', r.kod, r.kod);
       this.sql.exec('DELETE FROM spelare WHERE id = ?', id);
@@ -597,6 +629,7 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM tack WHERE till IN (SELECT kod FROM spelare WHERE sedd < ?) OR fran IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
     this.sql.exec('DELETE FROM tack WHERE hamtad = 1 AND t < ?', nu - 2 * DAG);
+    this.sql.exec('DELETE FROM gava WHERE t < ?', nu - 3 * DAG);
   }
   // kom tillbaka: steg 1 efter 3 dagar utan besök, steg 2 efter 7, steg 3 efter 14, sedan tyst.
   // Bara 17–20 i mottagarens egen tid och minst 3 dagar mellan två.

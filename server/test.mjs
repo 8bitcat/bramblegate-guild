@@ -116,6 +116,17 @@ try {
   check(lb && lb.namn.length <= 16 && lb.namn === 'Wilhelmina the P' && lb.klass === 'priest' && lb.niva === 50, `långt hjältenamn kortas till 16 tecken («${lb?.namn}»)`);
   check((await post('/lana', { id: B.id, hjalte: null })).ok && (await get(`/vanner?id=${A.id}`)).vanner.find((x) => x.kod === B.kod)?.lanad === null, '/lana med null tar tillbaka hjälten');
 
+  // ---- 1.1.3: gåvor /gava + /gava/hamta ----
+  const g1 = await post('/gava', { id: A.id, kod: B.kod, dag: idag });
+  check(g1.ok && g1.guld === 40, '/gava A → B ger 40 guld');
+  check((await post('/gava', { id: A.id, kod: B.kod, dag: idag })).fel === 'redan', "/gava samma dag igen → fel:'redan'");
+  check((await post('/gava', { id: A.id, kod: E.kod, dag: idag })).fel === 'van', "/gava till en som inte är vän → fel:'van'");
+  check((await post('/gava', { id: A.id, kod: A.kod, dag: idag })).fel === 'egen', "/gava till sig själv → fel:'egen'");
+  const lA = await get(`/vanner?id=${A.id}&dag=${idag}`);
+  check(lA.vanner.find((v) => v.kod === B.kod)?.gav === true && lA.vanner.find((v) => v.kod === C.kod)?.gav === false, '/vanner visar gav för den man gett i dag');
+  const gh = await post('/gava/hamta', { id: B.id });
+  check(gh.guld === 40 && gh.fran.length === 1 && gh.fran[0].namn === 'Foggy Owl', '/gava/hamta ger 40 guld från A');
+  check((await post('/gava/hamta', { id: B.id })).guld === 0, '/gava/hamta igen ger 0');
   // ---- tackguld: /tack + /tack/hamta ----
   const t1 = await post('/tack', { id: B.id, kod: A.kod, guld: 120, klass: 'knight', namn: 'Sir Bramble', nyckel, torr: true });
   check(t1.ok && t1.guld === 120 && t1.push?.kod === A.kod, '/tack: B tackar A, A (vaken, pushkod) får push');
