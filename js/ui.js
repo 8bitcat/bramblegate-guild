@@ -119,6 +119,7 @@ export function modal(c, w, h, title, onClose, kind = 'pap') {
   for (const [cx, cy] of [[x - 3, y - 3], [x + w - 1, y - 3], [x - 3, y + h - 1], [x + w - 1, y + h - 1]]) { rect(c, cx, cy, 4, 4, PAL.gul2); rect(c, cx, cy, 3, 1, PAL.gul0); }
   panel(c, x, y, w, h, kind);
   if (title) ribbon(c, V.W / 2, y - 8, title);
-  if (onClose) iconButton(c, x + w - 15, y - 10, 'close', onClose, { size: 20, kind: 'pap' });
+  // ✕ hålls inne på skärmen även på en 390-telefon (u2): knappen och dess tryckyta slutar innanför kanten
+  if (onClose) iconButton(c, Math.min(x + w - 15, V.cx + V.cw - 23), y - 10, 'close', onClose, { size: 20, kind: 'pap' });
   return { x: x + 8, y: y + 12, w: w - 16, h: h - 18 };
 }

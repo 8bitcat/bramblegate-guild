@@ -152,7 +152,7 @@ function makeQuest(seed, r, d, qi, extra = {}) {
   return {
     id: `${seed}`, qi, r, d, kind, min, need, client: base[2],
     gold: Math.round((8 + min * 1.2) * (1 + r * 0.9) * (0.85 + d * 0.1)),
-    xp: Math.round(6 * d * (1 + r * 0.5) + min * 0.3), rep: d + r, ...extra,
+    xp: Math.round(6 * d * (1 + r * 0.5) + min * 0.3), rep: d + r + 1, ...extra,   // m8 (1.1.2): +1 rykte per uppdrag
   };
 }
 function randomQuest(seed) {
@@ -194,7 +194,7 @@ export function chainNote() {
   if (S.stats.quests < 3) return null;     // först efter de tre första uppdragen
   const ci = Math.abs(dayNum(today()) / 7 | 0) % CHAINS.length, ch = CHAINS[ci], r = topRegion(), p = S.chain.part;
   const q = makeQuest(dayNum(today()) * 7 + p, r, 2 + p, QUESTS.findIndex((x) => x[3] === r), { min: [30, 60, 120][p], kind: ch.kind, chain: { c: ci, p } });
-  q.gold = Math.round(q.gold * 1.6); q.rep += 2;
+  q.gold = Math.round(q.gold * 1.6); q.rep += 4;
   return q;
 }
 
@@ -286,7 +286,7 @@ export function collect(p) {
   const names = hs.map((h) => h.name).concat(p.guest ? [p.guest.namn] : []);
   while (names.length < 3) names.push(names[names.length - 1] || '?');
   const list = STORIES[p.res], si = Math.floor(r() * list.length);
-  const entry = { t: now(), qi: q.qi, chain: q.chain || null, fest: q.fest ? 1 : 0, r: q.r, d: q.d, res: p.res, si, names, gold, rep, item, potion, trophy, ups, chainDone, curio, curiosDone, festN: fest, heroes: p.heroes.slice(), guest: p.guest };
+  const entry = { repAfter: S.rep, t: now(), qi: q.qi, chain: q.chain || null, fest: q.fest ? 1 : 0, r: q.r, d: q.d, res: p.res, si, names, gold, rep, item, rest: hs.filter((h) => h.hurt > now()).map((h) => h.id), potion, trophy, ups, chainDone, curio, curiosDone, festN: fest, heroes: p.heroes.slice(), guest: p.guest };
   S.log.unshift(entry); if (S.log.length > 60) S.log.pop();
   S.stats.quests++; if (great) S.stats.great++; if (!ok) S.stats.fails++;
   if (S.stats.today.d !== today()) S.stats.today = { d: today(), n: 0 };
@@ -410,7 +410,7 @@ export function festNote() {
   const pool = QUESTS.map((q, i) => [q, i]).filter(([q]) => q[3] === r);
   const qi = pool[dayNum(today()) % pool.length][1];
   const q = makeQuest(dayNum(today()) * 13 + 777, r, d, qi, { min: 15, fest: 1 });
-  q.gold = Math.round(q.gold * 1.5); q.rep += 1; q.need = [];
+  q.gold = Math.round(q.gold * 1.5); q.rep += 3; q.need = [];
   return q;
 }
 export const festGiftReady = () => festActive() && S.fest.gift !== today();
@@ -445,3 +445,44 @@ export function setBanner(id) { if (!bannerOwned(id)) return false; S.cos.banner
 export function setPet(id) { if (id && !petOwned(id)) return false; S.cos.pet = id || ''; persist(); return true; }
 export const cosCount = () => BANNERS.filter((b) => bannerOwned(b.id)).length + PETS.filter((p) => petOwned(p.id)).length;
 export const curioCount = () => CURIOS.filter((x) => S.curios[x.id]).length;
+
+// ======================================================================= 1.1.2 (apprapporten 18 dec)
+// köpknappar (snabba hästar) först från tredje speltillfället (p1); har man hästar visas knappen ändå
+export const horsesOk = () => S.horses > 0 || S.sessions >= 3;
+// bästa föremålet i kistan för en plats (högre än det hjälten har)
+export function bestFor(h, s) {
+  const cur = h.gear[s] ? ITEM[h.gear[s]].p : 0;
+  let best = null;
+  for (const id of S.inv) { const it = ITEM[id]; if (it.s === s && it.p > cur && (!best || it.p > ITEM[best].p)) best = id; }
+  return best;
+}
+export const canImprove = (h) => ['w', 'a', 't'].some((s) => bestFor(h, s));
+// «Utrusta bäst»: det starkaste ur kistan på varje plats → antal byten
+export function equipBest(h) { let n = 0; for (const s of ['w', 'a', 't']) { const id = bestFor(h, s); if (id && equip(h, id)) n++; } return n; }
+// vilken hjälte ett nytt föremål gör mest nytta hos (resultatets «Ta på», u4)
+export function bestHeroFor(itemId) {
+  const it = ITEM[itemId]; if (!it) return null;
+  let best = null, gain = 0;
+  for (const h of S.heroes) { const g = it.p - (h.gear[it.s] ? ITEM[h.gear[it.s]].p : 0); if (g > gain) { gain = g; best = h; } }
+  return best ? { h: best, gain } : null;
+}
+// när en hjälte är tillbaka (ute eller vilar) → ms, 0 om hemma
+export function backIn(h) {
+  const p = S.parties.find((x) => x.heroes.includes(h.id) && x.t1 > now());
+  if (p) return p.t1 - now();
+  return h.hurt > now() ? h.hurt - now() : 0;
+}
+export const partyOfHero = (h) => S.parties.find((x) => x.heroes.includes(h.id) && x.t1 > now()) || null;
+// ungefär hur många uppdrag till nästa område (snittet av de senaste lyckade)
+export function questsToNext() {
+  const n = nextUnlock(); if (!n) return 0;
+  const ok = S.log.filter((e) => e.res !== 'fail').slice(0, 10);
+  const avg = ok.length ? ok.reduce((a, e) => a + (e.rep || 0), 0) / ok.length : 2;
+  return Math.max(1, Math.ceil((n.rep - S.rep) / Math.max(1, avg)));
+}
+// områden som öppnades av den här hemkomsten (rykte, inte köp)
+export function openedBy(e) {
+  if (!e?.rep || e.repAfter == null) return [];
+  const before = e.repAfter - e.rep;
+  return REGIONS.map((reg, i) => i).filter((i) => i > 0 && REGIONS[i].rep > before && REGIONS[i].rep <= e.repAfter && !(goldKey() || (i === 3 && owns('askkarta')) || (i === FROST && owns('frostkarta'))));
+}

@@ -8,10 +8,10 @@ import {
   S, isNew, persist, markDay, markSession, touch, bumpStreak, owns, today, ensureStart, refreshBoard, collect, partiesHome,
   partiesOut, useHorse, heroById, streakNow, topRegion, nick, skip, now, pending, setFestDates, festActive,
 } from './state.js';
-import { CLASSES, BARKS, ACHS, DAILY, FROST, QUESTS } from './data.js';
+import { CLASSES, BARKS, ACHS, DAILY, FROST, QUESTS, REGIONS } from './data.js';
 import { checkAch } from './mal.js';
 import { gcStart, gcCheck } from './gamecenter.js';
-import { drawScreen, productName } from './screens.js';
+import { drawScreen, productName, regName } from './screens.js';
 import * as ST from './state.js';
 import { drawModal, drawTips, tipStep } from './modals.js';
 import './strid.js';
@@ -83,6 +83,8 @@ G.onWatch = () => tipStep(3);
 G.afterResult = (e) => {
   const st = G.lastStreak || {}; G.lastStreak = null;
   if (G.nextBark) { G.bark = { ...G.nextBark, t: G.t + 0.4 }; const cls = G.nextBark.cls; G.nextBark = null; setTimeout(() => play('bark_' + cls, 0.7), 400); }
+  const opened = ST.openedBy(e)[0];
+  if (opened != null) { const cls = Object.keys(CLASSES).find((c) => CLASSES[c].reg === opened); play('levelup'); G.show('reward', { icon: 'map', title: L(['New region: {0}!', 'Nytt område: {0}!'], regName(opened)), body: cls ? L(['Your reputation has reached {0}. New quests wait on the map, and the {1} can join the guild.', 'Ryktet har nått {0}. Nya uppdrag väntar på kartan, och {1} kan gå med i gillet.'], REGIONS[opened].rep, L(CLASSES[cls].name)) : L(['Your reputation has reached {0}. New quests wait on the map.', 'Ryktet har nått {0}. Nya uppdrag väntar på kartan.'], REGIONS[opened].rep) }); G.st8('omrade_' + opened); }
   if (st.milestone) { play('gift'); G.show('reward', { icon: 'star', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The guild has sent out a party {0} days running. The town is talking about you!', 'Gillet har skickat ut en grupp {0} dagar i rad. Hela staden pratar om er!'], st.milestone) }); G.st8('svit_' + st.milestone); }
   if (S.stats.quests === 1 && canAsk()) { G.show('notis'); return; }
   if (S.sessions >= 3 && S.hardWin && !owns('startgille') && !owns('guldnyckel') && !S.offer) { S.offer = now(); persist(); G.show('offer'); G.st8('startgille_visad'); G.st8('erbjudande_visat'); return; }
@@ -129,12 +131,15 @@ G.onScreen = (s) => {
   G.lastScreen = s;
   if (s === 'shop') G.st8('butik_oppnad');
   if (s === 'heroes') tipStep(5);
-  if (s === 'map') { tipStep(6); G.st8('karta_oppnad'); }
+  if (s === 'map') { tipStep(9); G.st8('karta_oppnad'); if (!S.seen.mapTab) { S.seen.mapTab = 1; persist(); } }
   if (s === 'friends') G.st8('vanner_oppnad');
 };
 // tipset om lappen följer med när rutan öppnas
 const show0 = G.show;
-G.show = (m, d) => { show0(m, d); if (m === 'quest') tipStep(1); if (m === 'more') loadMore(); if (['daily', 'curios', 'decor', 'ach', 'fest', 'news'].includes(m)) G.st8('ruta_' + m); };
+G.show = (m, d) => { show0(m, d); if (m === 'quest') tipStep(1); if (m === 'hero') tipStep(6); if (m === 'items') tipStep(7); if (m === 'more') loadMore(); if (['daily', 'curios', 'decor', 'ach', 'fest', 'news'].includes(m)) G.st8('ruta_' + m); };
+// Välj utrustning öppnas ovanpå hjälterutan (G.over) och ska också flytta guiden
+const over0 = G.over;
+G.over = (m, d) => { over0(m, d); if (m === 'items') tipStep(7); if (m === 'hero') tipStep(6); };
 G.onMapPage = (pg) => { if (pg === 'frost') { if (!S.seen.frost) { S.seen.frost = 1; persist(); } G.st8('frost_kartsida'); music(REG_MUSIC[4]); } };
 
 // 1.1: rutor och toast för det state.js och prestationerna har att säga (dagens uppgifter, nya prestationer)
@@ -142,14 +147,14 @@ let achT = 0;
 function drainNews() {
   while (pending.length) {
     const n = pending.shift();
-    if (n.t === 'daily') { play('coins'); say1(L(['Daily task done: {0} (+{1} gold)', 'Dagens uppgift klar: {0} (+{1} guld)'], L(DAILY[n.k].t), n.gold)); G.st8('daglig'); }
-    if (n.t === 'dailyAll') { play('gift'); say1(L(['All three daily tasks done! +{0} gold and a potion', 'Alla tre dagens uppgifter klara! +{0} guld och en dryck'], n.gold)); G.st8('daglig_alla'); }
+    if (n.t === 'daily') { play('coins'); say1(L(['Daily task done: {0} (+{1} gold)', 'Dagens uppgift klar: {0} (+{1} guld)'], L(DAILY[n.k].t), n.gold), 'news'); G.st8('daglig'); }
+    if (n.t === 'dailyAll') { play('gift'); say1(L(['All three daily tasks done! +{0} gold and a potion', 'Alla tre dagens uppgifter klara! +{0} guld och en dryck'], n.gold), 'news'); G.st8('daglig_alla'); }
   }
   if (G.t - achT > 2) {
     achT = G.t;
     const got = checkAch();
-    if (got.length === 1) { const a = ACHS.find((x) => x.id === got[0].id); play('levelup', 0.7); say1(L(['Achievement: {0} (+{1} gold)', 'Prestation: {0} (+{1} guld)'], L(a.n), got[0].gold)); }
-    else if (got.length > 1) { play('levelup', 0.7); say1(L(['{0} achievements! +{1} gold', '{0} prestationer! +{1} guld'], got.length, got.reduce((t, g) => t + g.gold, 0))); }
+    if (got.length === 1) { const a = ACHS.find((x) => x.id === got[0].id); play('levelup', 0.7); say1(L(['Achievement: {0} (+{1} gold)', 'Prestation: {0} (+{1} guld)'], L(a.n), got[0].gold), 'news'); }
+    else if (got.length > 1) { play('levelup', 0.7); say1(L(['{0} achievements! +{1} gold', '{0} prestationer! +{1} guld'], got.length, got.reduce((t, g) => t + g.gold, 0)), 'news'); }
     if (got.length) { got.forEach((g) => G.st8('prestation_' + g.id)); gcCheck(); }
   }
 }

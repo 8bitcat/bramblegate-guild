@@ -10,19 +10,32 @@ export const G = {
   go(screen, data = null) { G.screen = screen; G.data = data; G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; } G.onScreen?.(screen); },
   // rutor som ska visas efter varandra (belöning, erbjudande …): nästa visas när den förra stängs
   show(modal, data = null) { if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; play('oppna'); } },
+  // en ruta ovanpå den öppna (Välj utrustning, Språk, Tredje bordet): den öppna visas igen när den nya stängs
+  over(modal, data = null) { if (G.modal) G.queue.unshift([G.modal, G.mdata]); G.modal = modal; G.mdata = data; play('oppna'); },
   close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); } else play('stang', 0.6); },
   st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
 };
 
-// ---------- små meddelanden överst ----------
+// ---------- små meddelanden överst (a7: i kö, en åt gången, under överraden) ----------
+// kind: 'info' | 'bad' (svar på ett tryck, visas direkt) | 'news' (dagens uppgift, prestation: väntar tills ingen ruta är öppen)
 let toast = null;
-export function say1(msg, kind = 'info') { toast = { msg, kind, t: G.t }; }
+const toastQ = [];
+export function say1(msg, kind = 'info') {
+  if (toast && toast.msg === msg) { toast.t = G.t; return; }
+  if (toastQ.some((t) => t.msg === msg)) return;
+  if (kind === 'bad' || kind === 'info') { toast = { msg, kind, t: G.t }; return; }
+  toastQ.push({ msg, kind });
+}
 export function drawToast(c) {
+  if (toast && G.t - toast.t > (toastQ.length > 2 ? 1.8 : 2.6)) toast = null;
+  // en nyhet som visas när en ruta öppnas väntar tills rutan är stängd (läggs först i kön igen)
+  if (toast && toast.kind === 'news' && (G.modal || G.tipShown)) { toastQ.unshift({ msg: toast.msg, kind: 'news' }); toast = null; }
+  if (!toast && toastQ.length && !G.modal && !G.tipShown) toast = { ...toastQ.shift(), t: G.t };
   if (!toast) return;
   const age = G.t - toast.t;
-  if (age > 2.6) { toast = null; return; }
   const lines = wrap(toast.msg, V.cw - 40), w = Math.max(...lines.map((l) => textW(l))) + 16, h = lines.length * LINE + 9;
-  const y = V.top + 40 + Math.round(Math.max(0, 1 - age * 8) * -20), x = Math.round(V.W / 2 - w / 2);
+  const y0 = G.toastY ?? V.top + 32;
+  const y = y0 + Math.round(Math.max(0, 1 - age * 8) * -12), x = Math.round(V.W / 2 - w / 2);
   panel(c, x, y, w, h, toast.kind === 'bad' ? 'dark' : 'pap');
   lines.forEach((l, i) => text(c, l, V.W / 2, y + 5 + i * LINE, { align: 'c', color: toast.kind === 'bad' ? PAL.rod0 : PAL.ink }));
 }

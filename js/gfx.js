@@ -60,6 +60,8 @@ export function px(c, x, y, col) { c.fillStyle = col; c.fillRect(Math.round(x), 
 export const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 export const rnd = (n) => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
 export function blit(c, img, x, y) { if (img) c.drawImage(img, Math.round(x), Math.round(y)); }
+// samma sak spegelvänd (figurer som går åt vänster, a1)
+export function blitF(c, img, x, y, flip) { if (!img) return; if (!flip) { blit(c, img, x, y); return; } c.save(); c.translate(Math.round(x) + img.width, Math.round(y)); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); }
 // markskugga (platt ellips, varm)
 export function shadow(c, cx, cy, rx, ry = 2) {
   c.fillStyle = PAL.skugga;

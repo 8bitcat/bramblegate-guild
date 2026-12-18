@@ -3,13 +3,13 @@
 // ingenting, men ett tryck på en hjälte hejar på den (mätaren fylls snabbare). Utgången är den som redan är lottad
 // vid utskicket (p.res): striden här visar bara vägen dit, så kistan och berättelsen stämmer alltid med det man såg.
 // Allt ritas i Drömgårdens kit: 1 bildpunkt = 1 spelpixel, ljus uppifrån vänster, sel-out-kontur, varma skuggor.
-import { V, PAL, rect, panel, meter, shadow, blit, text, textW } from './gfx.js';
-import { hit, button, iconButton } from './ui.js';
+import { V, PAL, rect, panel, meter, shadow, blit, blitF, text, textW } from './gfx.js';
+import { hit, button } from './ui.js';
 import { G, say1 } from './app.js';
 import { L } from './i18n.js';
 import * as A from './art.js';
 import { REGIONS, CLASSES } from './data.js';
-import { S, now, heroById, power, useHorse, bumpDaily } from './state.js';
+import { S, now, heroById, power, useHorse, bumpDaily, horsesOk } from './state.js';
 import { SCR, area, fmtTime, qTitle, regName, fit } from './screens.js';
 import { priceText } from './shop.js';
 import { play } from './sound.js';
@@ -249,6 +249,9 @@ function drawLand(c, x0, y0, w, reg, scroll) {
 let B = null;                     // { id, phase, wave, heroes[], foes[], fx[], nums[], banner, t }
 const CLS_SPD = { knight: 0.33, witch: 0.3, thief: 0.46, archer: 0.4, priest: 0.32, smith: 0.28, skald: 0.36 };
 const H_POS = [[42, 122], [18, 138], [46, 156], [20, 172]];
+// närstrid springer fram till monstret och slår (a2); de andra skjuter eller kastar från platsen
+const MELEE = { knight: 1, thief: 1, smith: 1 };
+const actHit = (a, isH) => (isH && MELEE[a.cls] ? 0.28 : 0.16), actEnd = (a, isH) => (isH && MELEE[a.cls] ? 0.62 : 0.42);
 function partyOf(p) {
   const hs = p.heroes.map(heroById).filter(Boolean).map((h) => ({ h, cls: h.cls, name: h.name, pow: power(h), lvl: h.lvl }));
   if (p.guest) hs.push({ h: { cls: p.guest.klass, skin: 3, hair: 2, id: 'g' }, cls: p.guest.klass, name: p.guest.namn, pow: 6 + (p.guest.niva - 1) * 2, lvl: p.guest.niva, guest: true });
@@ -312,18 +315,22 @@ function stepBattle(dt, w) {
   for (const f of B.fx) { f.t += dt; if (f.on && f.t >= f.dur) { f.on(); f.on = null; } } B.fx = B.fx.filter((f) => f.t < (f.dur || 0.35) + 0.15);
   if (B.banner) B.banner.t += dt;
   if (B.phase !== 'fight' || B.retreat) return;
-  if (B.clear > 0) { B.clear -= dt; if (B.clear <= 0) { B.wave++; spawnWave(B.p, B.wave, B.wave >= waves(B.p)); B.banner = { s: L(['Fight {0}/{1}', 'Strid {0}/{1}'], Math.min(B.wave, waves(B.p)), waves(B.p)), t: 0, col: PAL.gul0 }; } return; }
+  if (B.clear > 0) { B.clear -= dt; return; }
+  if (B.won === B.wave) {
+    if (B.wave < waves(B.p) && (B.tw | 0) > B.wave) { B.wave++; spawnWave(B.p, B.wave, B.wave >= waves(B.p)); B.banner = { s: L(['Fight {0}/{1}', 'Strid {0}/{1}'], Math.min(B.wave, waves(B.p)), waves(B.p)), t: 0, col: PAL.gul0 }; B.alarm = 1; play('board_new', 0.4); }
+    return;
+  }
   const all = [...B.heroes.map((a) => [a, true]), ...B.foes.filter((f) => !f.dead).map((a) => [a, false])];
   for (const [a, isH] of all) {
     a.hurt = Math.max(0, a.hurt - dt); a.cheer = Math.max(0, (a.cheer || 0) - dt);
     if (isH && a.hp <= 0) continue;
-    if (a.act) { a.act.t += dt; if (!a.act.done && a.act.t >= 0.16) { a.act.done = true; act(a, isH, w); } if (a.act.t >= 0.42) a.act = null; continue; }
+    if (a.act) { a.act.t += dt; if (!a.act.done && a.act.t >= actHit(a, isH)) { a.act.done = true; act(a, isH, w); } if (a.act.t >= actEnd(a, isH)) a.act = null; continue; }
     a.atb += dt * (isH ? CLS_SPD[a.cls] || 0.3 : a.spd) * (a.cheer > 0 ? 1.8 : 1);
     if (a.atb >= 1) { a.atb = 0; a.act = { t: 0 }; }
   }
   for (const f of B.foes) if (f.dead) f.dead += dt;
   if (B.foes.length && B.foes.every((f) => f.dead)) {
-    B.clear = 2; B.banner = { s: L(['Victory!', 'Seger!']), t: 0, col: PAL.gul0 }; play('success', 0.5);
+    B.clear = 2; B.won = B.wave; B.banner = { s: L(['Victory!', 'Seger!']), t: 0, col: PAL.gul0 }; play('success', 0.5);
     for (const h of B.heroes) h.hp = Math.min(h.max, h.hp + Math.round(h.max * 0.25));
   }
 }
@@ -337,22 +344,26 @@ SCR.watch = (c, dt) => {
   const x = a.x, w = a.w, total = p.t1 - p.t0, left = p.t1 - now(), f = Math.max(0, Math.min(1, 1 - left / total)), home = left <= 0;
   const reg = p.q.r;
   // rubrik
-  iconButton(c, x + 4, a.y + 3, 'back', () => G.go(G.data?.from || 'guild'), { size: 20 });
-  text(c, fit(qTitle(p.q), w - 34), x + 30, a.y + 4, { color: PAL.pap0 });
-  text(c, regName(reg), x + 30, a.y + 14, { color: PAL.kri1 });
+  const bl = G.data?.from === 'map' ? L(['Map', 'Karta']) : L(['Guild', 'Gillet']), blw = Math.max(46, textW(bl) + 26);
+  button(c, x + 4, a.y + 3, blw, 20, bl, () => G.go(G.data?.from || 'guild'), { kind: 'wood', icon: 'back' });
+  text(c, fit(qTitle(p.q), w - blw - 12), x + blw + 9, a.y + 4, { color: PAL.pap0 });
+  text(c, fit(regName(reg), w - blw - 12), x + blw + 9, a.y + 14, { color: PAL.kri1 });
   // fas
   const phase = home ? 'home' : f < OUT ? 'out' : f < BACK ? 'fight' : 'back';
   if (phase !== B.phase) {
+    if (phase === 'back' || phase === 'home') { B.banner = null; B.foes = []; B.fx = []; B.clear = 0; }
     if (phase === 'fight') { B.wave = 1 + Math.min(waves(p) - 1, Math.floor((f - OUT) / (BACK - OUT) * waves(p))); spawnWave(p, B.wave, B.wave >= waves(p)); B.banner = { s: L(['Monsters ahead!', 'Monster framför!']), t: 0, col: PAL.gul0 }; play('board_new', 0.5); B.alarm = 1.2; }
     B.phase = phase;
   }
+  B.tw = 1 + Math.min(waves(p) - 1, Math.floor(Math.max(0, f - OUT) / (BACK - OUT) * waves(p)));
   stepBattle(dt, w);
   if (B.alarm) B.alarm = Math.max(0, B.alarm - dt);
   // scenen
   const sy = a.y + 26, shake = B.shake ? Math.round(Math.sin(G.t * 60) * 2) : 0;
   c.save(); c.beginPath(); c.rect(x, sy, w, SH); c.clip();
   const walking = phase === 'out' || phase === 'back';
-  B.scroll = (B.scroll || 0) + (walking ? dt * 16 * (phase === 'back' ? -1 : 1) : 0);
+  const run = phase === 'back' && p.res === 'fail';
+  B.scroll = (B.scroll || 0) + (walking ? dt * 16 * (phase === 'back' ? (run ? -2.4 : -1) : 1) : 0);
   drawLand(c, x + shake, sy, w, reg, B.scroll);
   // monstren som skymtar i slutet av vägen ut
   if (phase === 'out' && f > OUT - 0.04) { const pk = monSpr((FOES[p.q.kind] || FOES.fetch)[reg][0], reg, Math.floor(G.t * 3) % 2), m0 = MON[(FOES[p.q.kind] || FOES.fetch)[reg][0]]; blit(c, pk, x + w - 12 - m0.w / 2, sy + 130 - m0.h); }
@@ -360,14 +371,23 @@ SCR.watch = (c, dt) => {
   const ordered = B.heroes.slice().sort((h1, h2) => H_POS[h1.i][1] - H_POS[h2.i][1]);
   for (const h of ordered) {
     let [hx, hy] = heroPos(h);
-    const down = h.hp <= 0 || (B.retreat && h.hp <= h.max * 0.25);
-    let step = walking ? 1 + (Math.floor(G.t * 6 + h.i) % 2) : 0;
-    if (h.act) { const t = h.act.t; hx += t < 0.16 ? t / 0.16 * 10 : Math.max(0, 10 - (t - 0.16) / 0.26 * 10); step = 1; }
+    const down = phase === 'fight' && (h.hp <= 0 || (B.retreat && h.hp <= h.max * 0.25));
+    let step = walking ? 1 + (Math.floor(G.t * (run ? 13 : 6) + h.i) % 2) : 0;
+    if (h.act) {
+      const t = h.act.t, th = actHit(h, true), te = actEnd(h, true);
+      const tgt = MELEE[h.cls] && B.foes.find((fo) => !fo.dead);
+      const dist = tgt ? Math.max(10, foePos(tgt, w)[0] - hx - 14) : 10;
+      const k = t < th ? t / th : Math.max(0, 1 - (t - th) / (te - th));
+      hx += Math.round(dist * (MELEE[h.cls] ? k * k * (3 - 2 * k) : k)); step = 1;
+      if (MELEE[h.cls] && t < th) hy -= Math.round(Math.sin(k * Math.PI) * 4);
+    }
+    if (run) { hx -= 4; for (let k2 = 0; k2 < 3; k2++) { const ph = (G.t * 3 + h.i * 0.37 + k2 / 3) % 1; c.save(); c.globalAlpha = 0.7 * (1 - ph); rect(c, x + hx + 16 + ph * 16 + shake, sy + H_POS[h.i][1] - 3 - ph * 4, 3 + Math.round(ph * 3), 2 + Math.round(ph * 2), PAL.vit); c.restore(); } }
     if (h.hurt > 0) hx -= 2;
     if (B.clear > 0 || phase === 'home') hy -= Math.abs(Math.sin(G.t * 8 + h.i)) * 3 | 0;
     shadow(c, x + hx + 9 + shake, sy + H_POS[h.i][1], 6, 1);
-    if (h.hurt > 0 && Math.floor(G.t * 20) % 2) { c.save(); c.globalAlpha = 0.5; blit(c, A.hero(h.h, step, true), x + hx + shake, sy + hy); c.restore(); }
-    else blit(c, A.hero(h.h, step, down || Math.floor(G.t * 0.7 + h.i) % 7 === 0), x + hx + shake, sy + hy + (down ? 2 : 0));
+    const flip = phase === 'back';      // a1: på hemvägen tittar de åt hemhållet
+    if (h.hurt > 0 && Math.floor(G.t * 20) % 2) { c.save(); c.globalAlpha = 0.5; blitF(c, A.hero(h.h, step, true), x + hx + shake, sy + hy, flip); c.restore(); }
+    else blitF(c, A.hero(h.h, step, down || run || Math.floor(G.t * 0.7 + h.i) % 7 === 0), x + hx + shake, sy + hy + (down ? 2 : 0), flip);
     if (down) for (let k = 0; k < 3; k++) { const an = G.t * 4 + k * 2.1; rect(c, x + hx + 9 + Math.cos(an) * 6, sy + hy - 2 + Math.sin(an) * 2, 2, 2, PAL.gul0); }
     // utropstecken när monstren dyker upp
     if (B.alarm > 0 || (phase === 'out' && f > OUT - 0.04)) { rect(c, x + hx + 8, sy + hy - 10, 3, 6, PAL.kontur); rect(c, x + hx + 8, sy + hy - 3, 3, 2, PAL.kontur); rect(c, x + hx + 9, sy + hy - 9, 1, 4, PAL.rod1); rect(c, x + hx + 9, sy + hy - 2, 1, 1, PAL.rod1); }
@@ -413,6 +433,7 @@ SCR.watch = (c, dt) => {
   if (phase === 'home') { shadow(c, x + w - 49, sy + 152, 10, 1); blit(c, A.chestSpr(Math.floor(G.t * 2) % 2 === 0), x + w - 60, sy + 136); }
   c.restore();
   rect(c, x, sy + SH, w, 1, PAL.kontur);
+  G.toastY = sy + SH - 34;
   // resan som en linje: gillet → striden → hem
   let y = sy + SH + 6;
   const lx = x + 22, lw = w - 44;
@@ -421,9 +442,12 @@ SCR.watch = (c, dt) => {
   rect(c, lx, y + 6, Math.round(lw * f), 2, PAL.gul1);
   blit(c, A.mini(B.heroes[0]?.cls || 'knight', walking ? Math.floor(G.t * 5) % 2 : 0), lx + lw * f - 4, y);
   y += 20;
-  const status = phase === 'home' ? L(['Home! Open the chest', 'Hemma! Öppna kistan']) : phase === 'out' ? L(['On the road to {0}', 'På väg till {0}'], regName(reg)) : phase === 'back' ? (p.res === 'fail' ? L(['Heading home', 'På väg hem']) : L(['Heading home with the loot', 'På väg hem med bytet'])) : B.retreat ? L(['Too strong! Retreat!', 'För starka! Reträtt!']) : L(['Fight {0}/{1}', 'Strid {0}/{1}'], Math.min(B.wave, waves(p)), waves(p));
-  text(c, fit(status, w - 70), x + 4, y, { color: PAL.pap0 });
-  if (!home) text(c, fmtTime(left), x + w - 4, y, { align: 'r', color: PAL.gul1 });
+  const status = phase === 'home' ? L(['Home! Open the chest', 'Hemma! Öppna kistan']) : phase === 'out' ? L(['On the road to {0}', 'På väg till {0}'], regName(reg)) : phase === 'back' ? (p.res === 'fail' ? L(['Heading home', 'På väg hem']) : L(['Heading home with the loot', 'På väg hem med bytet'])) : B.retreat ? L(['Too strong! Retreat!', 'För starka! Reträtt!'])
+    : B.won === B.wave && B.clear <= 0 ? (B.wave >= waves(p) ? L(['All fights won!', 'Alla strider vunna!']) : L(['Resting before the next fight', 'Vilar inför nästa strid']))
+      : L(['Fight {0}/{1}', 'Strid {0}/{1}'], Math.min(B.wave, waves(p)), waves(p));
+  const hl = home ? '' : L(['Home in {0}', 'Hemma om {0}'], fmtTime(left));
+  text(c, fit(status, w - 12 - textW(hl)), x + 4, y, { color: PAL.pap0 });
+  if (!home) text(c, hl, x + w - 4, y, { align: 'r', color: PAL.gul1 });
   y += 14;
   // hjältarna: liv och laddning
   for (const h of B.heroes) {
@@ -436,11 +460,11 @@ SCR.watch = (c, dt) => {
     meter(c, mx, y + 13, mw, 4, phase === 'fight' ? h.atb : 1, h.cheer > 0 ? 'gul' : 'kri');
     y += 24;
   }
-  if (phase === 'fight' && !B.retreat) { text(c, L(['Tap a hero to cheer them on!', 'Tryck på en hjälte för att heja på!']), x + w / 2, y + 2, { align: 'c', color: PAL.gul1 }); }
+  if (phase === 'fight' && !B.retreat && B.won !== B.wave) { text(c, L(['Tap a hero to cheer them on!', 'Tryck på en hjälte för att heja på!']), x + w / 2, y + 2, { align: 'c', color: PAL.gul1 }); }
   // knapp längst ner
   const by = a.y + a.h - 28;
   if (home) button(c, x + 20, by, w - 40, 22, L(['Open the chest', 'Öppna kistan']), () => { const pp = p; G.go('guild'); G.openHome(pp); }, { kind: 'go', icon: 'chest' });
-  else if (left > 60e3) button(c, x + 20, by, w - 40, 22, S.horses > 0 ? L(['Swift Horses ({0})', 'Snabba hästar ({0})'], S.horses) : L(['Swift Horses {0}', 'Snabba hästar {0}'], priceText('hastar')), () => G.hurry(), { kind: 'gold', icon: 'horse' });
+  else if (horsesOk() && left > 10 * 60e3) button(c, x + 20, by, w - 40, 22, S.horses > 0 ? L(['Swift Horses ({0})', 'Snabba hästar ({0})'], S.horses) : L(['Swift Horses {0}', 'Snabba hästar {0}'], priceText('hastar')), () => G.hurry(), { kind: 'gold', icon: 'horse' });
   void CLASSES; void REGIONS; void useHorse; void say1;
 };
 // öppnar vyn för en grupp (från raden i gillet, kartan eller gruppens ruta)
