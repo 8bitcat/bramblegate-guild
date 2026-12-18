@@ -1,4 +1,16 @@
-# Överlämning – Bramblegate Guild / Hero Guild Manager (2026-12-18 morgon: 1.2 hos Apple)
+# Överlämning – Bramblegate Guild / Hero Guild Manager (2026-12-18 eftermiddag: 1.2 ute, 1.2.1 släppt)
+
+## Läge nu (eftermiddag 18 dec)
+- **App Store:** 1.2 «Hero Guild Manager: Idle RPG» är ute. Köpen festpass, hjalte3 och varpaket är APPROVED.
+- **Frostlyktefesten** (In-App Event) är godkänd, publiceras 19 dec, gäller 20 dec–10 jan.
+- **Självuppdatering 1.2.1** ligger på Pages (02d4963, tagg v1.2.1, sha256 ad237e67…9216, 0 Sonniss-filer).
+- Kvar: kolla på telefonen att miljöljudet (Sonniss-slingorna) hörs även efter självuppdateringen.
+- Nästa: Vårfestens In-App Event (tidigast 6 mars 2027) och musiken från gpu:45 när Carl godkänt den.
+- Inget jobb, ingen vakt och ingen loop körs.
+
+---
+Äldre överlämning (morgon 18 dec) nedan.
+
 
 ## Läge nu
 - **App Store:** 1.1 är ute (READY_FOR_SALE).
