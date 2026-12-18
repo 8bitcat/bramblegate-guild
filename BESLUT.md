@@ -96,3 +96,14 @@
   - a1 Hjältarna vänder sig åt hållet de går, i salen och på hemvägen. a2 Riddare, tjuv och smed springer fram till monstret och slår. a3 Strid N kommer när tiden når dit, med «Vilar inför nästa strid» emellan. Hemvägen rensar striden. a4 Ett misslyckat uppdrag springer hem med dammoln. a6 En ny nivå firas med ett hoppande porträtt och stjärnor. a7 Nyheterna (dagens uppgift, prestationer) står i kö och väntar tills ingen ruta eller guide är öppen.
   - s1 «Skicka igen»: samma grupp till nästa lapp i samma område direkt från resultatet (visas inte under guiden).
 - 2026-12-18 1.1.2 släppt som självuppdatering (d3d9ee5, tagg v1.1.2): version.json och sha256 62cb34be…9dcd stämmer på Pages, paketet har 0 Sonniss-filer (89 filer). Framsteg 26/40. Nästa omgång: a5, a8, a9, s2–s6, p6 och s7. Sedan App Store 1.2: p4 nytt namn, p5, p7 och s8.
+- 2026-12-18 Självuppdatering 1.1.3, apprapportens andra omgång (10 förslag). Prov: `node tools/prov-1.1.3.mjs --lang sv|pl` (salen med det byggda, odjuret, expeditionen, stjärnor, smedjan, egenskap, kistan i fyra bilder, gåvan, vänner) och `prov-1.1.2.mjs`, 0 fel. i18n-koll 0 fel på 13 språk (54 nya texter).
+  - a5 Kistan skakar och öppnas efter en halv sekund (stor kista ritad i 32×28, inte förstorad). Guld, rykte och föremål flyger till sina mätare och siffrorna räknas upp.
+  - a8 Vapnet syns i figurens hand och rustningen som axelskydd, med färg efter område. «+N styrka» glittrar i hjälterutan när något tas på.
+  - a9 Grupper går ut genom dörren (den öppnas) och kommer in samma väg när de är hemma.
+  - s2 Hjältar har 1–3 stjärnor (8 % tre, 32 % två) och en egenskap: Modig, Nattuggla, Snabbfotad, Tursam, Klumpig eller Seg. Startgruppen har två stjärnor. Gamla sparfiler får stjärnor och egenskaper vid start.
+  - s3 Smedjan (raden under hjältelistan och knappen i kistan): tre föremål av samma sort och område blir ett från nästa område.
+  - s4 Veckans odjur (från tredje uppdraget): varje grupp som kommer hem tar liv av det. Besegrat ger +15 rykte och en egen amulett. Nytt odjur varje måndag.
+  - s5 Det som är byggt syns i salen: träningsdocka, sjukbädd, hö och hästsko. Ett tryck öppnar Bygg.
+  - s6 Expedition över natten: en guldlapp med månen, 8 timmar, +6 rykte och säker utrustning, en gång om dagen.
+  - s7 Vänner: topplista på rykte och en gåva om dagen per vän (+40 guld till vännen). Servern fick tabellen `gava` och `/gava`, `/gava/hamta` (deploy 9ebe7d53, server/test.mjs 103 OK). Rättat: vännernas rykte visades som rykte/10.
+  - p6 Dag 4 i dagens gåva är två snabba hästar, och var fjärde gåva på guldagar ger två till. Inget köp ändrat.
