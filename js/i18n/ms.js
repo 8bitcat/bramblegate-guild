@@ -636,6 +636,7 @@ export default {
   "A second prize on every step of this festival: more gold, horses and gear.": "Ganjaran kedua di setiap tingkat pesta ini: lebih emas, kuda dan kelengkapan.",
   "Spring Pack": "Pek Musim Bunga",
   "The Spring Sun banner, a Spring Hare by the fire and 300 gold.": "Panji Mentari Musim Bunga, arnab di tepi api dan 300 emas.",
+  "For the next festival, {0} from {1}: a second prize on every step.": "Untuk pesta seterusnya, {0} mulai {1}: ganjaran kedua di setiap tingkat.",
   "Waiting for approval.": "Menunggu kelulusan.",
   "The purchase did not go through.": "Pembelian tidak berjaya.",
   "Offer": "Tawaran",

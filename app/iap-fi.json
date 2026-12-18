@@ -1,9 +1,42 @@
 {
-  "hastar": ["Pikaratsut", "Kaikki matkalla olevat ryhmät kotiin heti"],
-  "startgille": ["Aloituskilta", "Jousimies, lisäryhmäpaikka ja 500 kultaa"],
-  "bord3": ["Kolmas pöytä", "Yksi ryhmä lisää matkaan, ikuisesti"],
-  "askkarta": ["Tuhkahuippukartta", "Avaa Tuhkahuiput ja Hehkusepän heti"],
-  "guldnyckel": ["Killan kultaavain", "Kaikki alueet ja luokat, tuplakulta"],
-  "frostkarta": ["Hallatunturin retki", "Avaa Hallatunturin heti, mukana Riimulaulaja"],
-  "lyktpaket": ["Lyhtypaketti", "Tähtiyö-viiri, lumipöllö ja 300 kultaa"]
+ "hastar": [
+  "Pikaratsut",
+  "Kaikki matkalla olevat ryhmät kotiin heti"
+ ],
+ "startgille": [
+  "Aloituskilta",
+  "Jousimies, lisäryhmäpaikka ja 500 kultaa"
+ ],
+ "bord3": [
+  "Kolmas pöytä",
+  "Yksi ryhmä lisää matkaan, ikuisesti"
+ ],
+ "askkarta": [
+  "Tuhkahuippukartta",
+  "Avaa Tuhkahuiput ja Hehkusepän heti"
+ ],
+ "guldnyckel": [
+  "Killan kultaavain",
+  "Kaikki alueet ja luokat, tuplakulta"
+ ],
+ "frostkarta": [
+  "Hallatunturin retki",
+  "Avaa Hallatunturin heti, mukana Riimulaulaja"
+ ],
+ "lyktpaket": [
+  "Lyhtypaketti",
+  "Tähtiyö-viiri, lumipöllö ja 300 kultaa"
+ ],
+ "hjalte3": [
+  "Harvinainen sankari",
+  "Aurelia: kolme tähteä, +4 joka tehtävään"
+ ],
+ "festpass": [
+  "Juhlapassi",
+  "Lisäpalkinto juhlan joka portaalla"
+ ],
+ "varpaket": [
+  "Kevätpaketti",
+  "Kevätaurinko, kevätjänis ja 300 kultaa"
+ ]
 }

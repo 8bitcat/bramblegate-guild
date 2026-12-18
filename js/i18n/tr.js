@@ -636,6 +636,7 @@ export default {
   "A second prize on every step of this festival: more gold, horses and gear.": "Bu şenliğin her basamağında ikinci bir ödül: daha fazla altın, at ve teçhizat.",
   "Spring Pack": "Bahar Paketi",
   "The Spring Sun banner, a Spring Hare by the fire and 300 gold.": "Bahar Güneşi sancağı, ocak başında bir bahar tavşanı ve 300 altın.",
+  "For the next festival, {0} from {1}: a second prize on every step.": "Sonraki şenlik için, {1} tarihinden itibaren {0}: her basamakta ikinci bir ödül.",
   "Waiting for approval.": "Onay bekleniyor.",
   "The purchase did not go through.": "Satın alma gerçekleşmedi.",
   "Offer": "Teklif",

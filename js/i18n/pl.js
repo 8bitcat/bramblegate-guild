@@ -636,6 +636,7 @@ export default {
   "A second prize on every step of this festival: more gold, horses and gear.": "Druga nagroda na każdym stopniu tego święta: więcej złota, koni i ekwipunku.",
   "Spring Pack": "Pakiet Wiosenny",
   "The Spring Sun banner, a Spring Hare by the fire and 300 gold.": "Sztandar Wiosenne słońce, wiosenny zając przy kominku i 300 złota.",
+  "For the next festival, {0} from {1}: a second prize on every step.": "Na następne święto, {0} od {1}: druga nagroda na każdym stopniu.",
   "Waiting for approval.": "Czeka na zatwierdzenie.",
   "The purchase did not go through.": "Zakup się nie powiódł.",
   "Offer": "Oferta",

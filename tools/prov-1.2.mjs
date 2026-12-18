@@ -60,7 +60,7 @@ await run('2026-12-22', async ({ ev, shot, tapRect, closeAll, expect }) => {
   // butiken: passet syns inte när det är köpt, sällsynt hjälte och Lyktpaketet syns, Vårpaketet inte
   await ev(() => { window.__sh.G.go('shop'); });
   await shot('butik-lykta', 500);
-  await expect(() => ['hjalte3', 'lyktpaket', 'varpaket', 'festpass'].map((k) => window.__sh.ST.productOn(k) ? 1 : 0).join(''), '1100');
+  await expect(() => ['hjalte3', 'lyktpaket', 'varpaket', 'festpass'].map((k) => window.__sh.ST.productOn(k) ? 1 : 0).join(''), '1110');
   const before = await ev(() => window.__sh.S.heroes.length);
   await ev(() => window.__sh.ST.grantProduct('hjalte3'));
   await expect(() => window.__sh.S.heroes.length, before + 1);
@@ -80,8 +80,8 @@ await run('2027-03-25', async ({ ev, shot, tapRect, closeAll, expect }) => {
   await ev(() => window.__sh.G.show('fest')); await shot('fest-var');
   await tapRect('festpass'); await shot('pass-var');
   await closeAll();
-  await ev(() => { window.__sh.G.go('shop'); }); await shot('butik-var', 500);
-  await expect(() => ['varpaket', 'lyktpaket', 'festpass'].map((k) => window.__sh.ST.productOn(k) ? 1 : 0).join(''), '101');
+  await ev(() => { window.__sh.G.go('shop'); }); await shot('butik-var', 4500);
+  await expect(() => ['varpaket', 'lyktpaket', 'festpass'].map((k) => window.__sh.ST.productOn(k) ? 1 : 0).join(''), '111');
   await ev(() => window.__sh.G.show('decor')); await shot('utseende-fore', 400); await closeAll();
   await ev(() => window.__sh.ST.grantProduct('varpaket'));
   await expect(() => `${window.__sh.S.cos.banner} ${window.__sh.S.cos.pet}`, 'sun hare');
@@ -92,6 +92,15 @@ await run('2027-03-25', async ({ ev, shot, tapRect, closeAll, expect }) => {
   await closeAll();
   await ev(() => window.__sh.G.show('decor')); await shot('utseende', 400);
   await closeAll();
+});
+
+// mellan festerna (19 dec): festpasset till nästa fest, med datum; köpt sparas det och gäller när festen börjar
+await run('2026-12-19', async ({ ev, shot, expect }) => {
+  await expect(() => !!window.__sh.ST.festNow(), false);
+  await expect(() => window.__sh.ST.productOn('festpass'), true);
+  await ev(() => { window.__sh.G.go('shop'); }); await shot('butik-mellan', 500);
+  await ev(() => window.__sh.ST.grantProduct('festpass'));
+  await expect(() => `${window.__sh.S.passBank} ${window.__sh.ST.productOn('festpass')}`, '1 false');
 });
 
 console.log(errs.join('\n') || 'inga fel');

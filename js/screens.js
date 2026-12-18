@@ -4,7 +4,7 @@ import { V, PAL, rect, panel, band, meter, shadow, blit, blitF, text, textW } fr
 import { para, wrap, LINE } from './font.js';
 import { hit, button, iconButton, scroll, endScroll } from './ui.js';
 import { G, say1 } from './app.js';
-import { L } from './i18n.js';
+import { L, LANG } from './i18n.js';
 import * as A from './art.js';
 import { CLASSES, REGIONS, QUESTS, CHAINS, ITEM, UPGRADES, FROST, CURIOS, ACHS, FEST_NOTE, TRAITS, SLOTS } from './data.js';
 import {
@@ -12,7 +12,7 @@ import {
   refreshBoard, chainNote, nextRefill, partiesOut, partiesHome, freeTables, travelMin, needPower, recruitCost,
   market, itemPrice, buyItem, PRODUCTS, ORDER, owns, offerLeft, goldKey, giftReady, heal, healCost, nick,
   festNote, expNote, festActive, festGiftReady, dailyList, dailyLeft, banner, pet, curioCount, horsesOk, questsToNext, canImprove, forgeGroups, forgeReady, beast, beastOn,
-  festNow, productOn, passReady,
+  festNow, productOn, passReady, nextFest, festDates,
 } from './state.js';
 import { priceText, buy, restore, canBuy, hasProduct } from './shop.js';
 import { achCount, achUnseen } from './mal.js';
@@ -497,7 +497,12 @@ const PNAME = {
   varpaket: [['Spring Pack', 'Vårpaketet'], ['The Spring Sun banner, a Spring Hare by the fire and 300 gold.', 'Fanan Vårsolen, en vårhare vid brasan och 300 guld.']],
 };
 export const productName = (k) => L(PNAME[k][0]);
-export const productDesc = (k) => L(PNAME[k][1]);
+export const productDesc = (k) => {
+  if (k === 'festpass' && !festNow()) { const f = nextFest(); if (f) return L(['For the next festival, {0} from {1}: a second prize on every step.', 'Till nästa fest, {0} från {1}: en extra belöning på varje steg.'], L(f.name), dayText(festDates(f.id).start)); }
+  return L(PNAME[k][1]);
+};
+// «20 dec» på spelets språk
+const dayText = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString(LANG === 'nb' ? 'no' : LANG, { day: 'numeric', month: 'short' }).replace(/\.$/, ''); } catch { return d; } };
 export async function doBuy(k) {
   const r = await buy(k);
   if (r === 'ok') { play('buy'); }

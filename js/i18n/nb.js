@@ -636,6 +636,7 @@ export default {
   "A second prize on every step of this festival: more gold, horses and gear.": "En ekstra belønning på hvert trinn under denne festen: mer gull, hester og utstyr.",
   "Spring Pack": "Vårpakken",
   "The Spring Sun banner, a Spring Hare by the fire and 300 gold.": "Fanen Vårsolen, en vårhare ved peisen og 300 gull.",
+  "For the next festival, {0} from {1}: a second prize on every step.": "Til neste fest, {0} fra {1}: en ekstra belønning på hvert trinn.",
   "Waiting for approval.": "Venter på godkjenning.",
   "The purchase did not go through.": "Kjøpet gikk ikke gjennom.",
   "Offer": "Tilbud",

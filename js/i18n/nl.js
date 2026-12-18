@@ -636,6 +636,7 @@ export default {
   "A second prize on every step of this festival: more gold, horses and gear.": "Een tweede beloning op elke trede van dit feest: meer goud, paarden en uitrusting.",
   "Spring Pack": "Lentepakket",
   "The Spring Sun banner, a Spring Hare by the fire and 300 gold.": "Het vaandel Lentezon, een lentehaas bij het vuur en 300 goud.",
+  "For the next festival, {0} from {1}: a second prize on every step.": "Voor het volgende feest, {0} vanaf {1}: een tweede beloning op elke trede.",
   "Waiting for approval.": "Wacht op goedkeuring.",
   "The purchase did not go through.": "De aankoop is niet gelukt.",
   "Offer": "Aanbod",

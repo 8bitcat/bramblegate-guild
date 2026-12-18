@@ -636,6 +636,7 @@ export default {
   "A second prize on every step of this festival: more gold, horses and gear.": "Toinen palkinto juhlan jokaisella portaalla: lisää kultaa, hevosia ja varusteita.",
   "Spring Pack": "Kevätpaketti",
   "The Spring Sun banner, a Spring Hare by the fire and 300 gold.": "Lippu Kevätaurinko, kevätjänis takan ääressä ja 300 kultaa.",
+  "For the next festival, {0} from {1}: a second prize on every step.": "Seuraavaan juhlaan, {0} alkaen {1}: toinen palkinto jokaisella portaalla.",
   "Waiting for approval.": "Odottaa hyväksyntää.",
   "The purchase did not go through.": "Osto ei mennyt läpi.",
   "Offer": "Tarjous",

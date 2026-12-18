@@ -62,8 +62,9 @@ export const PRODUCTS = {
   varpaket: { once: true, usd: '$1.99', icon: 'blossom', nytt: true, fest: 'varfest-2027' },
 };
 export const ORDER = ['guldnyckel', 'frostkarta', 'bord3', 'festpass', 'hjalte3', 'askkarta', 'varpaket', 'lyktpaket', 'startgille', 'hastar'];
-// ett festköp visas under sin fest (och när det redan är köpt); festpasset bara medan en fest pågår och passet inte är köpt
-export const productOn = (k) => { const p = PRODUCTS[k]; if (!p) return false; if (p.pass) return !!festNow() && !S.fest.pass; if (p.fest) return owns(k) || festNow()?.id === p.fest || (p.fest === 'lyktfest-2026' && !festNow()); return true; };
+// paketen syns alltid (granskaren ska hitta dem). Festpasset syns medan en fest pågår och passet inte är köpt, och
+// mellan festerna som «till nästa fest» (köpt då sparas det i passBank och gäller när nästa fest börjar).
+export const productOn = (k) => { const p = PRODUCTS[k]; if (!p) return false; if (p.pass) return festNow() ? !S.fest.pass : !!nextFest() && !(S.passBank > 0); return true; };
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
@@ -445,6 +446,7 @@ export function festNow() {
   return f;
 }
 export const festActive = () => !!festNow();
+export const nextFest = () => { const t = today(); return FESTS.filter((x) => festD[x.id].start > t).sort((a, b) => (festD[a.id].start < festD[b.id].start ? -1 : 1))[0] || null; };
 export const festDaysLeft = () => { const f = festNow(); return f ? Math.max(0, dayNum(festD[f.id].end) - dayNum(today()) + 1) : 0; };
 export const festNotesOf = (id) => Math.max(S.festDone[id] | 0, S.fest.id === id ? S.fest.n | 0 : 0);
 // en festlapp om dagen, från det högsta öppna området
