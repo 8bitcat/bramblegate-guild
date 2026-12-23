@@ -53,7 +53,7 @@ function standet(c, x, y, b, varor) {
 const varukortH = (k, b) => 38 + bryt(kopText(k), b - 12).length * RAD + 32;
 function varukort(c, k, x, y, b, h) {
   papper(c, x, y, b, h); tavla(c, PRODUCTS[k].icon, x + 5, y + 6);
-  bryt(kopnamn(k).replace(/fjälls(?=exp)/, 'fjälls- '), b - 42).slice(0, 2).forEach((r, i, alla) => skriv(c, kort(r, b - 40), x + 37, y + (alla.length > 1 ? 9 : 15) + i * 11));
+  bryt(textW(kopnamn(k)) > b - 42 ? kopnamn(k).replace(/fjälls(?=exp)|-(?=[A-Z])/, (d) => (d === '-' ? '- ' : `${d}- `)) : kopnamn(k), b - 42).slice(0, 2).forEach((r, i, alla) => skriv(c, kort(r, b - 40), x + 37, y + (alla.length > 1 ? 9 : 15) + i * 11));
   stycke(c, kopText(k), x + 6, y + 38, b - 12, { farg: PAL.ink2 }); pris(c, k, x + 6, y + h - 30, b - 12, 'guld');
   if (okand(k)) ny(c, x - 2, y - 4); else if (k === 'bord3' && !agd(k)) skylt(c, kort(L(['Most popular', 'Populärast']), b - 16), x + b - 3, y - 6, { hoger: true, ton: 'rod' });
 }

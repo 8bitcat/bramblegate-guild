@@ -155,7 +155,7 @@ function remsa(c, p, x, y, b, forst) {
   }
   const lang = kvar > 18e5 && horsesOk(), hoger = x + b - (lang ? 60 : 32), del = 1 - kvar / (p.t1 - p.t0), vag = hoger - x - 22, tid = klockslag(kvar);
   skriv(c, kort(uppdrag(p.q), hoger - x - 12 - textW(tid)), x + 6, y + 4); skriv(c, tid, hoger, y + 4, { hoger: true, farg: PAL.kri3 });
-  const vagY = (f) => y + 30 + Math.round(Math.sin(f * 9 + p.id) * 2);
+  const vagY = (f) => y + 30 + Math.round(Math.sin(f * 9 + (p.seed | 0) % 7) * 2);
   for (let i = 0; i <= vag; i += 5) ruta(c, x + 10 + i, vagY(i / vag), 3, 2, i / vag < del ? PAL.glod2 : PAL.pap3);
   const kx = x + 10 + vag * 0.55, ky = vagY(0.55) - 2; for (let i = 0; i < 5; i++) { ruta(c, kx + i, ky + i, 2, 1, PAL.rod2); ruta(c, kx + 4 - i, ky + i, 2, 1, PAL.rod2); }     // krysset där jobbet är
   folk2.forEach((k, i) => { const f = Math.max(0, del - i * 0.055); bild(c, mini(k, Math.floor(G.t * 4 + i) % 2), x + 6 + vag * f, vagY(f) - 12); });

@@ -28,7 +28,8 @@ function bordet(c) {
     const mx = Math.round(V.cx + steg * (i + 0.5)), har = G.screen === namn, stor = namn === 'guild';
     yta(mx - steg / 2, y, steg, BORD, () => (har ? rullaTill(namn, 0) : G.go(namn)));
     mynt(c, mx, y + (stor ? 11 : 15), stor ? 17 : 13, ikon, () => (har ? rullaTill(namn, 0) : G.go(namn)), { ton: har ? 'guld' : 'papper', prick: vantar[namn]?.() });
-    skriv(c, kort(L(ord), steg - 2), mx, y + 33, { mitt: true, farg: har ? PAL.gul0 : PAL.pap1, skugga: PAL.tra4 });
+    const text = kort(L(ord), steg + 4), halv = textW(text) / 2 + 1;
+    skriv(c, text, Math.min(V.W - halv, Math.max(halv, mx)), y + 33, { mitt: true, farg: har ? PAL.gul0 : PAL.pap1, skugga: PAL.tra4 });
     plats('tab_' + namn, mx - steg / 2, y, steg, BORD);
   });
 }

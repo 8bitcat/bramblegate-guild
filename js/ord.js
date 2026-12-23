@@ -7,9 +7,10 @@ const tva = (n) => String(n).padStart(2, '0');
 // 4:05 eller 1:04:05, för det som räknar ner
 export function klockslag(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), delar = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]; if (!delar[0]) delar.shift(); return delar.map((d, i) => (i ? tva(d) : d)).join(':'); }
 // 42m eller 1h12, för trånga ställen
-export function snart(ms) { const m = Math.max(1, Math.ceil(ms / 6e4)); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${tva(m % 60)}`; }
+const timme = () => L(['h', 'h']), minut = () => L(['m', 'm']);
+export function snart(ms) { const m = Math.max(1, Math.ceil(ms / 6e4)); return m < 60 ? m + minut() : Math.floor(m / 60) + timme() + tva(m % 60); }
 // «24 min», «6h 24m», hur lång en resa är
-export function restid(min) { const t = Math.floor(min / 60), m = Math.round(min % 60); return t ? [`${t}h`, m && `${m}m`].filter(Boolean).join(' ') : `${m} min`; }
+export function restid(min) { const t = Math.floor(min / 60), m = Math.round(min % 60); return t ? [t + timme(), m && m + minut()].filter(Boolean).join(' ') : `${m} ${L(['min', 'min'])}`; }
 export const tal = (n) => { const s = String(Math.round(n)); return s.length < 5 ? s : s.replace(/(?!^)(?=(...)+$)/g, ' '); };
 export function datum(dag) { try { return new Intl.DateTimeFormat(LANG === 'nb' ? 'no' : LANG, { day: 'numeric', month: 'short' }).format(new Date(`${dag}T12:00:00`)).replace(/\.$/, ''); } catch { return dag; } }
 

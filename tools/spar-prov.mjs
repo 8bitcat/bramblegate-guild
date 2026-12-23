@@ -43,6 +43,8 @@ if (GOR) {
 } else {
   const F = JSON.parse(fs.readFileSync(FIL, 'utf8'));
   await ctx.addInitScript((l) => { if (!sessionStorage.x) { sessionStorage.x = 1; for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); } }, F.lager);
+  // klockan står på en minut efter att filen sparades, annars räknas ett nytt besök (20 minuter) som en skillnad
+  await ctx.clock.setSystemTime(Math.max(...Object.values(F.lager).map((v) => { try { return JSON.parse(v).lastSeen || 0; } catch { return 0; } })) + 6e4);
   const jamfor = (a, b, v) => { if (a && typeof a === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b || {})])) jamfor(a[k], b?.[k], v + '.' + k); } else if (a !== b) fel.push(`${v}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`); };
   await pg.goto(adr); await klar(); await pg.waitForTimeout(2600);
   jamfor(F.facit, await matt(), 'sparat');
