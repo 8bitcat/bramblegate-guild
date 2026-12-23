@@ -14,7 +14,7 @@
 
 ## Bygget
 1.3 (7) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (23 dec, job-000472 klart). inskickskoll: 0 fel. Bygget är kopplat till utkastet 1.3.
-De nya butiksbilderna laddas upp med `node asc/asc-app.mjs bilder --om` (logg: tools/out/ascbilder.log). Bryts det: kör utan `--om`.
+De nya butiksbilderna ligger i utkastet 1.3 på alla 15 språk (`asc-app.mjs bilder --om`, klart 23 dec).
 
 ## Läget 18 dec
 - **App Store:** 1.2 (bygge 6) «Hero Guild Manager: Idle RPG» är ute (inskick 73e3fb86, READY_FOR_DISTRIBUTION).
