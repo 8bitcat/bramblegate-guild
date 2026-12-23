@@ -201,7 +201,7 @@ export const boardSize = () => 6 + S.up.board;
 export function refreshBoard() {
   const t = today(), b = S.board;
   if (b.day !== t) {
-    b.day = t; b.refill = []; b.quick = [];
+    b.day = t; b.refill = []; delete b.quick;
     const base = dayNum(t) * 1013 + S.qn;
     if (!S.stats.quests && !S.parties.length) {   // första tavlan: korta, lätta uppdrag först
       b.notes = [makeQuest(base + 1, 0, 1, 0, { min: 1 }), makeQuest(base + 2, 0, 1, 4, { min: 3 }), makeQuest(base + 3, 0, 2, 2, { min: 6 }), makeQuest(base + 4, 0, 1, 1, { min: 4 }), makeQuest(base + 5, 0, 2, 3, { min: 10 }), makeQuest(base + 6, 0, 3, 5, { min: 20 })];
@@ -213,8 +213,9 @@ export function refreshBoard() {
   const n = now();
   let ch = false;
   b.refill = b.refill.filter((at) => { if (at <= n && b.notes.length < boardSize()) { S.qn++; b.notes.push(randomQuest(dayNum(t) * 1013 + S.qn * 101 + 7)); ch = true; return false; } return at > n; });
-  b.quick = (b.quick || []).filter((at) => { if (at <= n && b.notes.length < boardSize()) { S.qn++; b.notes.push(randomQuest(dayNum(t) * 1013 + S.qn * 101 + 7, true)); ch = true; return false; } return at > n; });
-  while (b.notes.length + b.refill.length + b.quick.length < boardSize()) { b.refill.push(n + 15 * MIN); ch = true; }
+  if (b.quick) b.quick = b.quick.filter((at) => { if (at <= n && b.notes.length < boardSize()) { S.qn++; b.notes.push(randomQuest(dayNum(t) * 1013 + S.qn * 101 + 7, true)); ch = true; return false; } return at > n; });
+  while (b.notes.length + b.refill.length + (b.quick?.length || 0) < boardSize()) { b.refill.push(n + 15 * MIN); ch = true; }
+  if (b.quick && !b.quick.length) delete b.quick;
   if (ch) persist();
 }
 export const nextRefill = () => { const a = [...S.board.refill, ...(S.board.quick || [])]; return a.length ? Math.max(0, Math.min(...a) - now()) : 0; };
