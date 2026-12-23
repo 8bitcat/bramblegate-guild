@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { startServer } from './serve.mjs';
-const [b, h, d] = (process.argv[2] || '375x667x2').split('x').map(Number), sprak = process.argv[3] || 'sv', PORT = 9100 + Math.floor(Math.random() * 6000), fel = [];
+const [b, h, d] = (process.argv[2] || '375x667x2').split('x').map(Number), sprak = process.argv[3] || 'sv', PORT = 21000 + Math.floor(Math.random() * 20000), fel = [];
 fs.mkdirSync('tools/out/guide', { recursive: true });
 const srv = await startServer(PORT), br = await chromium.launch(), pg = await (await br.newContext({ viewport: { width: b, height: h }, deviceScaleFactor: d })).newPage();
 pg.on('pageerror', (e) => fel.push('sidfel: ' + e.stack.split('\n').slice(0, 3).join(' ')));

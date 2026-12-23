@@ -1,7 +1,7 @@
 // Provark för typsnittet: node tools/typprov.mjs → tools/out/typ.png
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
-const PORT = 9100 + Math.floor(Math.random() * 6000), srv = await startServer(PORT), b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1200, height: 860 } });
+const PORT = 21000 + Math.floor(Math.random() * 20000), srv = await startServer(PORT), b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1200, height: 860 } });
 pg.on('pageerror', (e) => console.log(e.message));
 await pg.goto(`http://127.0.0.1:${PORT}/privacy.html`);
 await pg.evaluate(async () => {

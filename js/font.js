@@ -36,7 +36,8 @@ const OVER_B = { '\u0300': 2, '\u0301': 2, '\u0302': 3, '\u0303': 4, '\u0307': 1
 const UNDERM = { '\u0327': [2, '1/2', 0.5], '\u0328': [2, '2/1', 1] };
 
 class Tecken {
-  constructor(bredd, bitar) { this.bredd = bredd; this.bitar = bitar; }
+  // upp = så många rader som tecknet sticker upp ovanför raden (märket på en versal)
+  constructor(bredd, bitar, upp = 0) { this.bredd = bredd; this.bitar = bitar; this.upp = upp; }
   static tolka(bredd, siffror) { return new Tecken(bredd, [...siffror].map((s) => parseInt(s, 32))); }
   static bild(rader) { const b = Math.max(...rader.map((r) => r.length)); return new Tecken(b, rader.map((r) => [...r.padEnd(b, '.')].reduce((n, p) => n * 2 + (p === '#' ? 1 : 0), 0))); }
   // vågräta streck [x, y, längd] – så ritas tecknet med så få fyllningar som möjligt
@@ -46,7 +47,7 @@ class Tecken {
     this.bitar.forEach((rad, y) => { for (let x = 0, fran = -1; x <= this.bredd; x++) { const pa = x < this.bredd && (rad >> (this.bredd - 1 - x)) & 1; if (pa && fran < 0) fran = x; if (!pa && fran >= 0) { ut.push([fran, y, x - fran]); fran = -1; } } });
     return (this._s = ut);
   }
-  // samma tecken med ett märke. Versaler trycks ihop till sex rader så att märket får plats ovanför.
+  // samma tecken med ett märke. Versaler blir sju rader höga och märket börjar en rad ovanför dem.
   med(marke, versal) {
     let bredd = this.bredd, bitar = this.bitar.slice();
     if (UNDERM[marke]) {
@@ -55,12 +56,12 @@ class Tecken {
       return new Tecken(bredd, bitar);
     }
     if (!OVER[marke]) return null;
-    if (versal) bitar = [0, 0, ...[0, 1, 3, 4, 5, 7].map((i) => bitar[i])];
+    if (versal) bitar = [0, 0, ...[0, 1, 3, 4, 5, 6, 7].map((i) => bitar[i])];
     const behov = marke === '\u0308' ? 3 : OVER_B[marke];
     if (behov > bredd) { const luft = behov - bredd, h = luft >> 1; bitar = bitar.map((r) => r << h); bredd = behov; }
     if (marke === '\u0308') bitar[0] = (1 << (bredd - 1)) | 1;
     else { const at = Math.floor((bredd - behov) / 2); OVER[marke].split('/').forEach((s, i) => { bitar[i] = parseInt(s, 32) << at; }); }
-    return new Tecken(bredd, bitar);
+    return new Tecken(bredd, bitar, versal ? 1 : 0);
   }
 }
 
@@ -97,11 +98,11 @@ function rad(s, farg, skala, skugga, kant) {
   if (bild) { RADER.delete(nyckel); RADER.set(nyckel, bild); return bild; }      // senast använd hamnar sist
   const m = kant ? 1 : 0;
   bild = document.createElement('canvas');
-  bild.width = Math.max(1, (textW(s) + m * 2) * skala); bild.height = (UNDER + 1 + m * 2) * skala; bild.m = m * skala;
+  bild.width = Math.max(1, (textW(s) + m * 2) * skala); bild.height = (UNDER + 2 + m * 2) * skala; bild.m = m * skala; bild.topp = (m + 1) * skala;
   const c = bild.getContext('2d');
   const lagg = (dx, dy, col) => {
     c.fillStyle = col; let x = dx;
-    for (const ch of s) { if (ch === ' ') { x += ORD; continue; } const t = eller(ch); for (const [sx, sy, l] of t.streck) c.fillRect((x + sx) * skala, (dy + sy) * skala, l * skala, skala); x += t.bredd + MELLAN; }
+    for (const ch of s) { if (ch === ' ') { x += ORD; continue; } const t = eller(ch); for (const [sx, sy, l] of t.streck) c.fillRect((x + sx) * skala, (dy + 1 - t.upp + sy) * skala, l * skala, skala); x += t.bredd + MELLAN; }
   };
   if (kant) for (const [dx, dy] of RUNT) lagg(dx, dy, kant);
   if (skugga) lagg(m, m + 1, skugga);
@@ -115,7 +116,7 @@ function rad(s, farg, skala, skugga, kant) {
 export function skriv(c, s, x, y, stil = {}) {
   s = String(s ?? ''); if (!s) return;
   const skala = stil.skala || 1, b = textW(s, skala), im = rad(s, stil.farg || '#3a2622', skala, stil.skugga, stil.kant);
-  c.drawImage(im, Math.round(stil.mitt ? x - b / 2 : stil.hoger ? x - b : x) - im.m, Math.round(y) - im.m);
+  c.drawImage(im, Math.round(stil.mitt ? x - b / 2 : stil.hoger ? x - b : x) - im.m, Math.round(y) - im.topp);
 }
 
 const BRUTNA = new Map();
