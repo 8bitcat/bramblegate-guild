@@ -38,7 +38,7 @@ const API = 'https://api.appstoreconnect.apple.com';
 async function call(method, p, body, forsok = 0) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 429 && forsok < 8) {
-    const vant = 60 + 30 * forsok;
+    const vant = Math.max(60 + 30 * forsok, Math.min(3700, +(r.headers.get('retry-after') || 0) + 5));   // Apples egen väntetid när timkvoten är slut
     console.log(`ASC svarar 429 (för många anrop) – väntar ${vant} s och försöker igen`);
     await new Promise((res) => setTimeout(res, vant * 1000));
     return call(method, p, body, forsok + 1);

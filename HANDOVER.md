@@ -7,7 +7,7 @@
 - **App Store 1.3 (bygge 8):** VALID, IN_BETA_TESTING och INSTALLED hos Carl. Texter, 270 butiksbilder och granskningsanteckningar är nya.
   **Inskickad 23 dec 09:01**, inskick 231df82e-46bf-412b-8e0e-2fe3a0943fce, WAITING_FOR_REVIEW, AFTER_APPROVAL, Kina av (174 länder på).
 - **Game Center-bilderna är bara delvis bytta.** Klara på alla 15 språk: first_quest, quests_25, quests_100, great_10, mistwood, saltcoast (de som står i
-  `tools/out/gcbilder.log`). De andra tio har kvar sina gamla bilder. Ingen språkversion saknar bild (240 av 240 kollade 23 dec).
+  `tools/out/gcbilder.log`). **Återstår (gamla bilder):** ashpeaks, curios_all, daily_all, festival, frost_10, frostfell, full_guild, hero_lv10, streak_7, week_quest. Ingen språkversion saknar bild (240 av 240 kollade 23 dec).
   **Efter godkännandet av 1.3:** kör `node asc/asc-gamecenter.mjs bilder --om`, bara en uppladdning åt gången, och vänta till nästa timme vid 429
   (OMRITNING.md punkt 6: Apples timkvot delas av alla spel, inskicken går först).
 - **Koden:** rummen ligger i `js/rum/`, bladen i `js/blad/`, ritkoden i font, kit, yta, mobler, tryck och ikoner. Flödet ligger i gillet, flode, guide, grupp och main.

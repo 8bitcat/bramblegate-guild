@@ -41,7 +41,7 @@ async function call(method, p, body) {
   for (let forsok = 1; ; forsok++) {
     const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
     const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
-    if (r.status === 429 && forsok < 14) { const v = 60 + forsok * 30; console.log(`  (429 – väntar ${v} s, försök ${forsok + 1})`); await new Promise((res) => setTimeout(res, v * 1000)); continue; }   // nyckeln delas av alla sessioner
+    if (r.status === 429 && forsok < 14) { const v = Math.max(60 + forsok * 30, Math.min(3700, +(r.headers.get('retry-after') || 0) + 5)); console.log(`  (429 – väntar ${v} s, försök ${forsok + 1})`); await new Promise((res) => setTimeout(res, v * 1000)); continue; }   // nyckeln delas av alla sessioner
     if (r.status >= 500 && forsok < 5) { console.log(`  (${method} ${p} → ${r.status}, försök ${forsok + 1} om ${forsok * 5} s)`); await new Promise((res) => setTimeout(res, forsok * 5000)); continue; }
     if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
     return j;
