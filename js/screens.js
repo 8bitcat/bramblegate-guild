@@ -349,8 +349,8 @@ SCR.heroes = (c) => {
     panel(c, x, yy, w, rowH - 4, 'pap');
     heroFrame(c, h, x + 5, yy + 6, { dim: st !== 'home' });
     text(c, fit(h.name, w - 120), x + 30, yy + 3, { color: PAL.ink });
-    const cw2 = Math.min(56, textW(clsName(h.cls)));
-    text(c, fit(clsName(h.cls), 56), x + 30, yy + 12, { color: PAL.tra3 });
+    const cwm = 56 - ((h.stars || 1) - 1) * 7, cw2 = Math.min(cwm, textW(clsName(h.cls)));
+    text(c, fit(clsName(h.cls), cwm), x + 30, yy + 12, { color: PAL.tra3 });
     heroStars(c, x + 33 + cw2, yy + 14, h.stars);
     text(c, L(['Lv {0}', 'Nv {0}'], h.lvl), x + 30, yy + 21, { color: PAL.ink2 });
     meter(c, x + 52, yy + 23, 34, 5, h.xp / xpNeed(h.lvl), 'gul');
@@ -377,7 +377,7 @@ SCR.heroes = (c) => {
 
 // ======================================================================= KARTAN
 // Två sidor (1.1): hemlandet med de fyra första områdena, och Frostfjällen bortom norra passet.
-const FOG = { mist: [0.0, 0.03, 0.46, 0.53], salt: [0.7, 0.34, 1, 1], ash: [0.44, 0.0, 0.92, 0.4] };
+const FOG = { mist: [0.0, 0.03, 0.46, 0.53], salt: [0.68, 0.38, 0.985, 0.985], ash: [0.46, 0.02, 0.985, 0.4] };
 export const spotOf = (q) => { const reg = A.MAP_REG[REGIONS[q.r].id]; return reg.spots[(+q.id || q.qi) % reg.spots.length]; };
 const homeSpot = (q) => (q.r === FROST ? A.FROST_GATE : spotOf(q));
 function partyWalk(p, from, to, X, Y, c, gate) {
@@ -431,8 +431,7 @@ SCR.map = (c) => {
     if (i === 0 || i === FROST) return;
     const f = FOG[reg.id];
     if (!regionOpen(i)) {
-      c.save(); c.globalAlpha = 0.62; rect(c, X(f[0]), Y(f[1]), X(f[2]) - X(f[0]), Y(f[3]) - Y(f[1]), PAL.pap3); c.restore();
-      for (let yy = Y(f[1]); yy < Y(f[3]); yy += 2) for (let xx = X(f[0]) + ((yy >> 1) % 2); xx < X(f[2]); xx += 4) rect(c, xx, yy, 1, 1, PAL.pap4);
+      c.save(); c.globalAlpha = 0.82; blit(c, A.fogSpr(X(f[2]) - X(f[0]), Y(f[3]) - Y(f[1])), X(f[0]), Y(f[1])); c.restore();
     }
     const cxy = A.MAP_REG[reg.id].c, lx = X(cxy[0]), ly = Y(cxy[1]);
     hit(X(f[0]), Y(f[1]), X(f[2]) - X(f[0]), Y(f[3]) - Y(f[1]), () => G.show('region', { r: i }));

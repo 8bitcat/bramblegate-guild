@@ -62,15 +62,11 @@ idle,rpg,äventyr,rollspel,riddare,häxa,tjuv,bågskytt,fantasy,pixel,gille,grup
 
 **What's New** (används först från första uppdateringen)
 ```
-NYTT NAMN, MER ATT GÖRA
-• Bramblegate Guild heter nu Hero Guild Manager
-• Festpasset: åtta steg med belöningar varje fest, gratis för alla
-• Smedjan gör tre föremål till ett bättre
-• Veckans odjur: hela gillet jagar det tillsammans
-• Expeditioner över natten med större byte
-• Hjältarna har stjärnor och egenskaper, och utrustningen syns
-• Gåvor och topplista med vänner
-• Vårfesten i mars och en sällsynt hjälte i butiken
+HELT NYTT UTSEENDE
+• Alla hjältar, monster och föremål är omritade med fler detaljer
+• Nya landskap i varje område, från åkrarna till norrskenet
+• Gillesalen och båda kartorna är målade från grunden
+• Tydligare knappar, listor och ikoner
 ```
 
 **Support URL**

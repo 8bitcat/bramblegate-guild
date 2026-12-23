@@ -60,15 +60,11 @@ idle,rpg,petualangan,ksatria,penyihir,pencuri,pemanah,fantasi,piksel,serikat,reg
 
 **What's New** (only used from the first update on)
 ```
-NAMA BARU, LEBIH BANYAK KEGIATAN
-• Bramblegate Guild sekarang bernama Hero Guild Manager
-• Pas Festival: delapan tingkat hadiah tiap festival, gratis untuk semua
-• Tempat Tempa mengubah tiga barang jadi satu yang lebih baik
-• Monster minggu ini: seluruh guild memburunya bersama
-• Ekspedisi semalam dengan jarahan lebih besar
-• Pahlawan punya bintang dan sifat, dan perlengkapannya terlihat
-• Hadiah dan papan peringkat bersama teman
-• Festival Musim Semi di bulan Maret dan Pahlawan Langka di toko
+TAMPILAN SERBA BARU
+• Semua pahlawan, monster, dan barang digambar ulang dengan lebih detail
+• Pemandangan baru di setiap wilayah, dari ladang hingga aurora
+• Aula guild dan kedua peta dilukis dari awal
+• Tombol, daftar, dan ikon yang lebih jelas
 ```
 
 **Support URL**

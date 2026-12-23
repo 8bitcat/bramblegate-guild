@@ -60,15 +60,11 @@ idle,rpg,pengembaraan,kesatria,sihir,pencuri,pemanah,fantasi,piksel,persatuan,pa
 
 **What's New** (only used from the first update on)
 ```
-NAMA BAHARU, LEBIH BANYAK AKTIVITI
-• Bramblegate Guild kini bernama Hero Guild Manager
-• Pas Pesta: lapan tingkat ganjaran setiap pesta, percuma untuk semua
-• Bengkel Tempa menjadikan tiga barang satu yang lebih baik
-• Raksasa minggu ini: seluruh persatuan memburunya bersama
-• Ekspedisi semalaman dengan rampasan lebih besar
-• Wira ada bintang dan sifat, dan kelengkapan mereka kelihatan
-• Hadiah dan papan pendahulu bersama rakan
-• Pesta Musim Bunga pada Mac dan Wira Jarang di kedai
+RUPA SERBA BAHARU
+• Semua wira, raksasa dan barang dilukis semula dengan lebih terperinci
+• Landskap baharu di setiap wilayah, dari ladang hingga aurora
+• Dewan persatuan dan kedua-dua peta dilukis dari awal
+• Butang, senarai dan ikon yang lebih jelas
 ```
 
 **Support URL**

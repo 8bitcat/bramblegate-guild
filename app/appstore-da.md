@@ -60,15 +60,11 @@ idle,rpg,ridder,heks,tyv,bueskytte,fantasy,pixel,kro,laug,opgave,mission,hold,hv
 
 **What's New**
 ```
-NYT NAVN, MERE AT LAVE
-• Bramblegate Guild hedder nu Hero Guild Manager
-• Festpas: otte trin med belønninger hver fest, gratis for alle
-• Smedjen gør tre ting til én bedre
-• Ugens uhyre: hele lauget jager det sammen
-• Ekspeditioner natten over med større bytte
-• Helte har stjerner og egenskaber, og udstyret ses
-• Gaver og topliste med venner
-• Forårsfesten i marts og en sjælden helt i butikken
+ET HELT NYT UDSEENDE
+• Alle helte, monstre og ting er tegnet om med flere detaljer
+• Nye landskaber i hvert område, fra markerne til nordlyset
+• Laugssalen og begge kort er malet helt forfra
+• Tydeligere knapper, lister og ikoner
 ```
 
 **Support URL**

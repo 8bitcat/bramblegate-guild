@@ -60,15 +60,11 @@ idle,rpg,ridder,heks,dief,boogschutter,fantasy,pixel,taverne,gilde,opdracht,miss
 
 **What's New**
 ```
-NIEUWE NAAM, MEER TE DOEN
-• Bramblegate Guild heet nu Hero Guild Manager
-• Feestpas: acht treden met beloningen per feest, gratis voor iedereen
-• De Smidse maakt van drie voorwerpen één beter
-• Beest van de week: het hele gilde jaagt er samen op
-• Nachtelijke expedities met meer buit
-• Helden hebben sterren en eigenschappen, en hun uitrusting is te zien
-• Cadeaus en een ranglijst met vrienden
-• Het Lentefeest in maart en een zeldzame held in de winkel
+EEN HELEMAAL NIEUW UITERLIJK
+• Alle helden, monsters en voorwerpen opnieuw getekend met meer detail
+• Nieuwe landschappen in elk gebied, van de akkers tot het noorderlicht
+• De gildezaal en beide kaarten helemaal opnieuw geschilderd
+• Duidelijkere knoppen, lijsten en pictogrammen
 ```
 
 **Support URL**

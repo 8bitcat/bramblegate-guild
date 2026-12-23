@@ -13,11 +13,11 @@ await pg.goto(`http://127.0.0.1:${PORT}/?lang=en`);
 await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 15000 });
 const ms = Date.now() - t0;
 for (const m of ['friends', 'gift', 'more']) { await pg.evaluate((k) => { const G = window.__sh.G; G.modal = k; G.mdata = {}; }, m); await pg.waitForTimeout(1200); }
-for (const s of ['shop', 'house', 'more']) { await pg.evaluate((k) => { const G = window.__sh.G; G.modal = null; G.go(k); }, s); await pg.waitForTimeout(800); }
-await pg.evaluate(() => { const q = window.__sh; q.G.go('clean'); q.tidyAll(); });
+for (const s of ['shop', 'map', 'heroes', 'guild']) { await pg.evaluate((k) => { const G = window.__sh.G; G.modal = null; G.go(k); }, s); await pg.waitForTimeout(800); }
+// skicka ut en grupp från tavlan
+const ok = await pg.evaluate(() => { const { S, ST } = window.__sh; if (!S.heroes.length) ST.addHero('knight', 1); ST.refreshBoard(); const h = S.heroes.find((x) => ST.heroState(x) === 'home'); return !!ST.send(S.board.notes[0], [h.id]); });
 await pg.waitForTimeout(800);
-const ok = await pg.evaluate(() => window.__sh.curJob()?.stage === 'scrub');
 await pg.screenshot({ path: 'shots/utan-nat.png' });
-console.log(`start utan nät: ${ms} ms · städning går: ${ok} · sidfel: ${errs.length ? errs.join(' | ') : 'inga'}`);
+console.log(`start utan nät: ${ms} ms · uppdrag går: ${ok} · sidfel: ${errs.length ? errs.join(' | ') : 'inga'}`);
 await br.close(); srv.close?.();
 process.exit(ok && !errs.length ? 0 : 1);

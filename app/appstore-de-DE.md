@@ -60,15 +60,11 @@ idle,rpg,gilde,ritter,hexe,dieb,fantasy,pixel,taverne,quest,manager,rekrutieren,
 
 **What's New** (erst ab dem ersten Update)
 ```
-NEUER NAME, MEHR ZU TUN
-• Bramblegate Guild heißt jetzt Hero Guild Manager
-• Festpass: acht Stufen mit Belohnungen pro Fest, für alle gratis
-• Die Schmiede macht aus drei Gegenständen einen besseren
-• Ungeheuer der Woche: die ganze Gilde jagt es gemeinsam
-• Expeditionen über Nacht mit mehr Beute
-• Helden haben Sterne und Eigenschaften, ihre Ausrüstung ist sichtbar
-• Geschenke und Bestenliste mit Freunden
-• Das Frühlingsfest im März und eine seltene Heldin im Laden
+EIN GANZ NEUER LOOK
+• Alle Helden, Monster und Gegenstände sind neu und detaillierter gezeichnet
+• Neue Landschaften in jeder Region, von den Feldern bis zum Nordlicht
+• Die Gildenhalle und beide Karten sind von Grund auf neu gemalt
+• Klarere Knöpfe, Listen und Symbole
 ```
 
 **Support URL**

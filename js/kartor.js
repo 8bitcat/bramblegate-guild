@@ -80,6 +80,12 @@ export function mapBg(w) {
     P.ram(1, 1, w - 2, H - 2, PAP[4]);
   }, false);
 }
+// dimman över ett låst område: molntussar i rader, tätast i mitten
+export function fogSpr(w, h) {
+  return spr(`fog:${w}:${h}`, w, h, (P) => {
+    for (let r = 0, y = 9; y < h - 5; y += 11, r++) for (let i = 0, x = 11 + (r % 2) * 9; x < w - 8; x += 18, i++) { const q = R(r + 3, i + w), rx = Math.min(10 + q * 4, x, w - x), ry = Math.min(6.5 + q * 2, y, h - y); ball(P, x, y, rx, ry, [VIT[0], 0xf4ead8, 0xe4d6c0, 0xd0c0aa]); ball(P, x + 6, y + 4, Math.min(rx * 0.7, w - x - 6), ry * 0.7, [0xf4ead8, 0xe4d6c0, 0xd0c0aa]); }
+  }, false);
+}
 export function frostMapBg(w) {
   return spr('fmap:' + w, w, MAP_H, (P) => {
     const H = MAP_H, X = (f) => Math.round(f * w), Y = (f) => Math.round(f * H);
