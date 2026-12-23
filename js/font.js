@@ -114,7 +114,7 @@ function rad(s, farg, skala, skugga, kant) {
 // stil: { farg, mitt, hoger, skala, skugga, kant }. (x, y) är radens övre vänstra hörn, mitt eller högra kant.
 export function skriv(c, s, x, y, stil = {}) {
   s = String(s ?? ''); if (!s) return;
-  const skala = stil.skala || 1, b = textW(s, skala), im = rad(s, stil.farg || '#fff4dc', skala, stil.skugga, stil.kant);
+  const skala = stil.skala || 1, b = textW(s, skala), im = rad(s, stil.farg || '#3a2622', skala, stil.skugga, stil.kant);
   c.drawImage(im, Math.round(stil.mitt ? x - b / 2 : stil.hoger ? x - b : x) - im.m, Math.round(y) - im.m);
 }
 

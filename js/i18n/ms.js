@@ -676,4 +676,6 @@ export default {
   "All fights won!": "Semua pertarungan menang!",
   "Resting before the next fight": "Berehat sebelum pertarungan seterusnya",
   "Tap a hero to cheer them on!": "Ketik wira untuk bersorak!",
+  "Wanted": "Dikehendaki",
+  "Add a friend": "Tambah rakan",
 };

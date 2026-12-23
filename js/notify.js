@@ -2,7 +2,7 @@
 // - Lokalt, schemalagt när appen går i bakgrunden: «gruppen är hemma» när varje grupp kommer tillbaka, nya lappar på
 //   tavlan nästa dag vid den tid man brukar spela (texterna roterar), en räddning för sviten på kvällen och en sista
 //   efter 3 och 7 dagar. Högst 2 per dag utöver hemkomsterna, aldrig 21–08, och ingenting efter 14 dagar utan appen.
-// - Frågan ställs efter första uppdraget: först spelets egen ruta (modals.js «notis»), sedan Apples.
+// - Frågan ställs efter första uppdraget: först spelets egen ruta (js/blad/mer.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar tack när en kompis lånat din hjälte.
 import { L, LANG } from './i18n.js';
 import { S, streakNow, today, nick, nextUnlock } from './state.js';

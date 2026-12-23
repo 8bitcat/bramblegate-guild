@@ -676,4 +676,6 @@ export default {
   "All fights won!": "Tutti gli scontri vinti!",
   "Resting before the next fight": "Riposo prima del prossimo scontro",
   "Tap a hero to cheer them on!": "Tocca un eroe per fare il tifo!",
+  "Wanted": "Ricercato",
+  "Add a friend": "Aggiungi amico",
 };

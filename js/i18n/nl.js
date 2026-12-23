@@ -676,4 +676,6 @@ export default {
   "All fights won!": "Alle gevechten gewonnen!",
   "Resting before the next fight": "Rust voor het volgende gevecht",
   "Tap a hero to cheer them on!": "Tik op een held om hem aan te moedigen!",
+  "Wanted": "Gezocht",
+  "Add a friend": "Vriend toevoegen",
 };

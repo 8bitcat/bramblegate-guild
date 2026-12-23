@@ -676,4 +676,6 @@ export default {
   "All fights won!": "Tüm dövüşler kazanıldı!",
   "Resting before the next fight": "Sonraki dövüş öncesi dinleniyor",
   "Tap a hero to cheer them on!": "Tezahürat için bir kahramana dokun!",
+  "Wanted": "Aranıyor",
+  "Add a friend": "Arkadaş ekle",
 };

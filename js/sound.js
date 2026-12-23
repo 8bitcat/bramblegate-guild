@@ -1,207 +1,193 @@
-// Ljudet. Effekterna i audio/sfx är inspelade CC0-ljud ur ljudbiblioteket (tools/effekter.py, valen i BESLUT.md 17 dec).
-// Musiken i audio/music görs av vår lokala AI (gpu:45). Saknas en fil (404) spelas en enkel syntton i stället, så att
-// varje tryck alltid hörs. Medan en fil fortfarande laddas spelas den när den kommit, inte syntljudet.
-const KEY = 'bramblegate.ljud';
-const S = (() => { try { return { music: true, sfx: true, amb: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true, amb: true }; } })();
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
-export const soundOn = () => S.sfx, musicOn = () => S.music, ambOn = () => S.amb;
+// Gillets ljud. Tre delar som var för sig kan tystas: effekterna, musiken och miljön (brasan, värdshuset, landsbygden).
+//   Ljudbanken  läser filerna och minns vilka som saknas
+//   Kanal       en volymratt med mjuka övergångar
+//   Orkestern   vet vad som ska höras just nu och håller kanalerna i takt med det
+// Effekterna är inspelade CC0-ljud (tools/effekter.py), musiken är gjord lokalt. Saknas en effektfil (404) klingar en
+// kort syntton i stället. iPhone släpper fram ljud först efter ett tryck, så allt väntar på unlock().
+const NYCKEL = 'bramblegate.ljud';
+const val = Object.assign({ music: true, sfx: true, amb: true }, las());
+function las() { try { return JSON.parse(localStorage.getItem(NYCKEL)); } catch { return null; } }
+function spara(andring) { Object.assign(val, andring); try { localStorage.setItem(NYCKEL, JSON.stringify(val)); } catch { /* privat läge */ } }
+export const soundOn = () => val.sfx;
+export const musicOn = () => val.music;
+export const ambOn = () => val.amb;
 
-let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null, miljoBus = null;
-const bufs = new Map(), missing = new Set();
-const SFX = ['tap', 'oppna', 'stang', 'fel', 'hit', 'zap', 'arrow', 'blip', 'note_tear', 'door', 'coins', 'chest', 'depart', 'return', 'levelup', 'equip', 'fail', 'success', 'unlock', 'buy', 'gift', 'board_new', 'quill', 'heal', 'bark_knight', 'bark_witch', 'bark_thief', 'bark_archer', 'bark_priest', 'bark_smith'];
-const MUSIC = ['hall', 'vale', 'mistwood', 'saltcoast', 'ashpeaks'];
-
-function ctxOk() {
-  if (!ac) {
-    try {
-      ac = new (window.AudioContext || window.webkitAudioContext)();
-      master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
-      musicGain = ac.createGain(); musicGain.gain.value = 0; musicGain.connect(ac.destination);
-      ambGain = ac.createGain(); ambGain.gain.value = 0; ambGain.connect(ac.destination);
-      glideGain = ac.createGain(); glideGain.gain.value = 0; glideGain.connect(ac.destination);
-      miljoBus = ac.createGain(); miljoBus.gain.value = S.sfx && S.amb ? 1 : 0; miljoBus.connect(ac.destination);
-    } catch { return false; }
-  }
-  if (ac.state === 'suspended') ac.resume().catch(() => {});
-  return true;
-}
-async function loadBuf(path) {
-  if (bufs.has(path)) return bufs.get(path);
-  if (missing.has(path)) return null;
-  try {
-    const r = await fetch(path);
-    // iPhone: Capacitors filserver svarar ljudfiler med status 0 (ok = false) fast filen kom (APPLE-FEL.md, Beacon Beat 5c97e93).
-    if ((!r.ok && r.status !== 0)) throw 0;
-    const b = await ac.decodeAudioData(await r.arrayBuffer());
-    bufs.set(path, b);
-    if (path === 'audio/sfx/tap.m4a' && lager.size) miljo(miljoVill);   // AI-effekterna kom: miljön till sin vanliga nivå
-    return b;
-  } catch { missing.add(path); return null; }
-}
-export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`audio/sfx/${n}.m4a`); }
-
-// reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
+// ---------- vad som finns ----------
+// effekt: [vågform, toner, sekunder per ton, styrka] för reservljudet. En ton 0 är en paus.
+const fyrkant = (toner, tid, styrka) => ['square', toner, tid, styrka], mjuk = (toner, tid, styrka) => ['triangle', toner, tid, styrka];
+const rund = (toner, tid, styrka) => ['sine', toner, tid, styrka], skarp = (toner, tid, styrka) => ['sawtooth', toner, tid, styrka];
 const SYN = {
-  tap: ['square', [900], 0.025, 0.035], oppna: ['triangle', [392, 523], 0.05, 0.06], stang: ['triangle', [523, 392], 0.05, 0.06], fel: ['square', [150, 120], 0.08, 0.05],
-  note_tear: ['sawtooth', [1800, 0, 1200], 0.03, 0.03], door: ['square', [110, 90, 130], 0.08, 0.05], coins: ['square', [1568, 2093, 1760], 0.04, 0.05], chest: ['triangle', [392, 523, 784, 1047], 0.07, 0.09],
-  depart: ['triangle', [330, 440, 554, 659], 0.07, 0.08], return: ['triangle', [523, 659, 784, 1047], 0.08, 0.09], levelup: ['sine', [784, 988, 1175, 1568], 0.08, 0.1], equip: ['square', [660, 440], 0.04, 0.05],
-  fail: ['triangle', [392, 349, 311, 262], 0.12, 0.07], success: ['triangle', [523, 659, 784, 1047, 1319], 0.09, 0.1], unlock: ['sine', [523, 784, 1047, 1568, 2093], 0.1, 0.1], buy: ['triangle', [1047, 1319, 1568], 0.08, 0.09],
-  gift: ['triangle', [523, 784, 1047, 1568], 0.08, 0.1], board_new: ['square', [220, 0, 220], 0.03, 0.05], quill: ['sawtooth', [3000, 0, 2600], 0.015, 0.012], heal: ['sine', [440, 660, 880], 0.07, 0.07],
-  bark_knight: ['square', [180, 150], 0.08, 0.05], bark_witch: ['sine', [500, 400, 300], 0.1, 0.05], bark_thief: ['square', [600, 700, 600], 0.05, 0.04], bark_archer: ['sine', [1200, 1600], 0.07, 0.05], bark_priest: ['sine', [330, 392], 0.15, 0.05], bark_smith: ['square', [140, 0, 140], 0.06, 0.06],
+  tap: fyrkant([900], 0.025, 0.035), equip: fyrkant([660, 440], 0.04, 0.05), door: fyrkant([110, 90, 130], 0.08, 0.05), coins: fyrkant([1568, 2093, 1760], 0.04, 0.05), board_new: fyrkant([220, 0, 220], 0.03, 0.05), fel: fyrkant([150, 120], 0.08, 0.05), hit: fyrkant([220, 140], 0.04, 0.03),
+  oppna: mjuk([392, 523], 0.05, 0.06), stang: mjuk([523, 392], 0.05, 0.06), chest: mjuk([392, 523, 784, 1047], 0.07, 0.09), depart: mjuk([330, 440, 554, 659], 0.07, 0.08), return: mjuk([523, 659, 784, 1047], 0.08, 0.09), fail: mjuk([392, 349, 311, 262], 0.12, 0.07), success: mjuk([523, 659, 784, 1047, 1319], 0.09, 0.1), buy: mjuk([1047, 1319, 1568], 0.08, 0.09), gift: mjuk([523, 784, 1047, 1568], 0.08, 0.1), zap: mjuk([880, 1320, 1760], 0.03, 0.035), blip: mjuk([250], 0.05, 0.028),
+  levelup: rund([784, 988, 1175, 1568], 0.08, 0.1), unlock: rund([523, 784, 1047, 1568, 2093], 0.1, 0.1), heal: rund([440, 660, 880], 0.07, 0.07),
+  note_tear: skarp([1800, 0, 1200], 0.03, 0.03), quill: skarp([3000, 0, 2600], 0.015, 0.012), arrow: skarp([1400, 700], 0.02, 0.03),
+  bark_knight: fyrkant([180, 150], 0.08, 0.05), bark_thief: fyrkant([600, 700, 600], 0.05, 0.04), bark_smith: fyrkant([140, 0, 140], 0.06, 0.06), bark_witch: rund([500, 400, 300], 0.1, 0.05), bark_archer: rund([1200, 1600], 0.07, 0.05), bark_priest: rund([330, 392], 0.15, 0.05),
 };
-SYN.klick = SYN.tap;
-// striden: slag, trolldom, pil (reserv om filerna saknas)
-SYN.hit = ['square', [220, 140], 0.04, 0.03]; SYN.zap = ['triangle', [880, 1320, 1760], 0.03, 0.035]; SYN.arrow = ['sawtooth', [1400, 700], 0.02, 0.03];
-function synth(name, vol) {
-  const d = SYN[name]; if (!d) return;
-  const [type, freqs, len, gain] = d;
-  freqs.forEach((f, i) => {
-    if (!f) return;
-    const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + i * len;
-    o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gain * vol, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0008, t0 + len * 1.8);
-    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + len * 2);
-  });
-}
-// samma effekt tätare än så här spelas inte igen (quill anropas varje bildruta medan sagan skrivs fram)
-const GAP = { quill: 110, tap: 40, hit: 60, zap: 60, arrow: 60 }, senast = new Map();
-// små tonhöjdsskillnader så att täta effekter inte låter som samma inspelning om och om igen
-const VARIERA = { tap: 0.06, quill: 0.12, hit: 0.08, zap: 0.06, arrow: 0.08, coins: 0.05, equip: 0.05, bark_smith: 0.04 };
-function spela(b, vol, rate) {
-  const src = ac.createBufferSource(), g = ac.createGain();
-  src.buffer = b; src.playbackRate.value = rate; g.gain.value = vol;
-  src.connect(g); g.connect(master); src.start();
-}
-export function play(name, vol = 1, rate = 1) {
-  if (!S.sfx || !ctxOk()) return;
-  if (name === 'klick') name = 'tap';
-  const now = performance.now();
-  if (now - (senast.get(name) || -1e9) < (GAP[name] || 25)) return;
-  senast.set(name, now);
-  if (VARIERA[name]) rate *= 1 + (Math.random() * 2 - 1) * VARIERA[name];
-  const path = `audio/sfx/${name}.m4a`, b = bufs.get(path);
-  if (b) { spela(b, vol, rate); return; }
-  if (missing.has(path)) { synth(name, vol); return; }
-  // filen laddas fortfarande (första trycket): spela den när den kommit, om det går fort, annars syntljudet vid 404
-  loadBuf(path).then((b2) => { if (b2) { if (performance.now() - now < 350) spela(b2, vol, rate); } else synth(name, vol); });
-}
-// figurens röst när texten skrivs fram: en kort stavelse ur en röst (audio/sfx/blip.m4a) i figurens tonläge, med
-// slumpad tonhöjd så att det blir ett mjukt mummel. Syntljud bara om filen saknas.
-let lastBlip = 0;
-export function blip(pitch = 'mellan') {
-  if (!S.sfx || !ctxOk()) return;
-  const now = performance.now();
-  if (now - lastBlip < 70) return;
-  lastBlip = now;
-  const b = bufs.get('audio/sfx/blip.m4a');
-  if (b) { spela(b, 0.8, (({ lag: 0.75, mellan: 1, hog: 1.3 })[pitch] || 1) * (0.88 + Math.random() * 0.24)); return; }
-  if (!missing.has('audio/sfx/blip.m4a')) { loadBuf('audio/sfx/blip.m4a'); return; }
-  const f = ({ lag: 150, mellan: 250, hog: 380 })[pitch] || 250;
-  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
-  o.type = 'triangle'; o.frequency.value = f * (0.9 + Math.random() * 0.25);
-  g.gain.setValueAtTime(0.028, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
-  o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.06);
+const SFX = Object.keys(SYN);
+// [minsta tid mellan två likadana i ms, hur mycket tonhöjden får vandra] – täta effekter ska inte låta som en maskin
+const TATT = { quill: [110, 0.12], tap: [40, 0.06], hit: [60, 0.08], zap: [60, 0.06], arrow: [60, 0.08], coins: [25, 0.05], equip: [25, 0.05], bark_smith: [25, 0.04] };
+const effektfil = (namn) => `audio/sfx/${namn}.m4a`;
+
+const MUSIC = ['hall', 'vale', 'mistwood', 'saltcoast', 'ashpeaks'];
+const LATFIL = (lat) => `audio/music/${MUSIC.includes(lat) ? lat : 'ashpeaks'}.m4a`;      // Frostfjällen lånar Askbergens låt
+const MUSIKNIVA = 0.34;
+
+// Miljöslingorna är −23 LUFS. Nivåerna är uppmätta med tools/miljo-niva.mjs: miljön ligger 10–14 dB under effekterna.
+// MILJO gäller när de inspelade effekterna finns, MILJO_SYNT när bara synttonerna (som är svagare) hörs.
+export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.17, brand: 0.17 };
+export const MILJO_SYNT = { brasa: 0.08, tavern: 0.04, landsbygd: 0.034, brand: 0.028 };
+// Sonniss-slingorna (app: true) får bara ligga i appens egna filer (tillägget Miljo), aldrig på webben eller i en
+// självuppdatering. Där hörs CC0-slingan efter dem i stället, så att det aldrig blir tyst.
+const SLINGOR = {
+  brasa: [{ fil: 'brasa_oppen_spis' }], tavern: [{ fil: 'tavern_medeltid' }],
+  landsbygd: [{ fil: 'landsbygd_gok', app: true }, { fil: 'bondgard_djur' }], brand: [{ fil: 'brand_stor', app: true }, { fil: 'lagereld' }],
+};
+
+// ---------- ljudbanken ----------
+class Ljudbank {
+  constructor() { this.klara = new Map(); this.saknas = new Set(); this.pagar = new Map(); }
+  hamta(ac, adress) {
+    if (this.klara.has(adress)) return Promise.resolve(this.klara.get(adress));
+    if (this.saknas.has(adress)) return Promise.resolve(null);
+    if (!this.pagar.has(adress)) this.pagar.set(adress, this.las(ac, adress).finally(() => this.pagar.delete(adress)));
+    return this.pagar.get(adress);
+  }
+  async las(ac, adress) {
+    try {
+      const svar = await fetch(adress);
+      // iPhone: Capacitors filserver svarar status 0 på ljudfiler fast filen kom (APPLE-FEL.md)
+      if (!svar.ok && svar.status !== 0) throw new Error(String(svar.status));
+      const ljud = await ac.decodeAudioData(await svar.arrayBuffer());
+      this.klara.set(adress, ljud);
+      return ljud;
+    } catch { this.saknas.add(adress); return null; }
+  }
 }
 
-// musik och bakgrundsljud: en slinga i taget av varje, mjuk övergång
-const loops = { music: { name: null, src: null, gain: () => musicGain, vol: 0.34 }, amb: { name: null, src: null, gain: () => ambGain, vol: 0.3 }, glide: { name: null, src: null, gain: () => glideGain, vol: 0.5 } };
-async function setLoop(kind, name, path, alt) {
-  const L = loops[kind];
-  if (L.name === name) return;
-  L.name = name;
-  if (!ctxOk()) return;
-  const g = L.gain(), t = ac.currentTime;
-  g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.25);
-  const old = L.src; L.src = null;
-  if (old) setTimeout(() => { try { old.stop(); } catch { /* ok */ } }, 900);
-  if (!name) return;
-  const b = (await loadBuf(path)) || (alt ? await loadBuf(alt) : null);
-  if (!b || L.name !== name) return;
-  const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.connect(g);
-  src.start(ac.currentTime + (kind === 'glide' ? 0 : 0.6)); L.src = src;
-  const on = kind === 'music' ? S.music : S.sfx;
-  g.gain.setTargetAtTime(on ? L.vol : 0, ac.currentTime + (kind === 'glide' ? 0.02 : 0.6), kind === 'glide' ? 0.08 : 0.5);
+// ---------- en volymratt ----------
+class Kanal {
+  constructor(ac, till, niva = 0) { this.ac = ac; this.nod = ac.createGain(); this.nod.gain.value = niva; this.nod.connect(till); }
+  get niva() { return this.nod.gain.value; }
+  // glider till en nivå på `tid` sekunder, med start om `om` sekunder
+  glid(niva, tid, om = 0) {
+    const g = this.nod.gain, t = this.ac.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); if (om) g.setValueAtTime(g.value, t + om);
+    g.linearRampToValueAtTime(niva, t + om + tid);
+  }
+  spela(ljud, { fart = 1, slinga = false, om = 0, fran = 0 } = {}) {
+    const kalla = this.ac.createBufferSource();
+    kalla.buffer = ljud; kalla.playbackRate.value = fart; kalla.loop = slinga; kalla.connect(this.nod); kalla.start(this.ac.currentTime + om, fran);
+    return kalla;
+  }
+  slack(kalla, tid) { this.glid(0, tid); setTimeout(() => { try { kalla?.stop(); } catch { /* redan tyst */ } this.nod.disconnect(); }, tid * 1000 + 200); }
 }
-// en låt som inte finns än (t.ex. frostfell före AI-ljudet) spelar en närliggande
-const MUSIC_ALT = { frostfell: 'ashpeaks' };
-export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`, MUSIC_ALT[name] && `audio/music/${MUSIC_ALT[name]}.m4a`);
-export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
-// stenens glid: en slinga som går medan stenen rör sig
-export function loopOn(name, vol = 0.5) { loops.glide.vol = vol; setLoop('glide', name, `audio/sfx/${name}.m4a`); }
-export function loopOff() { setLoop('glide', null, null); }
-export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }
-export function setSfx(on) { S.sfx = !!on; persist(); miljoOnOff(); if (ac) { ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); glideGain.gain.setTargetAtTime(on && loops.glide.src ? loops.glide.vol : 0, ac.currentTime, 0.1); } }
 
-// ---------- miljöljudet (slingorna Carl godkände 16 dec, BESLUT.md 2026-12-17) ----------
-// Flera lager samtidigt (brasan + värdshuset i salen, landsbygden + branden i uppdragsvyn). miljo({namn: andel})
-// tonar in lagren som nämns (2 s), tonar ut de andra (1,5 s) och ändrar nivån mjukt på de som redan spelar.
-// Filerna är -23 LUFS (tools/miljoljud.mjs). Nivån = andel × MILJO (AI-effekterna finns) eller MILJO_SYNT (bara
-// syntljud, som är 10–20 dB svagare). Uppmätt med tools/miljo-niva.mjs: miljön ska ligga 10–14 dB under effekterna.
-// Saknas en fil (t.ex. Sonniss-slingorna i webbläsaren, de finns bara i App Store-bygget) blir det tyst, utan syntljud.
-// Miljöljudet har en egen av-knapp (Mer → Miljöljud) och tystnar också när Ljud är av.
-export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.17, brand: 0.17 };            // 17 dec, med effektfilerna
-export const MILJO_SYNT = { brasa: 0.08, tavern: 0.04, landsbygd: 0.034, brand: 0.028 };   // 17 dec: salen −12, striden −10 dB
-const aiFx = () => bufs.has('audio/sfx/tap.m4a');
-export const miljoNiva = (n, ai = aiFx()) => (ai ? MILJO : MILJO_SYNT)[n] || 0;
-// Kandidater i tur och ordning. Sonniss-filer (s: 1) får inte ligga på webben/i självuppdateringen: de läses först ur
-// appens egna filer (tillägget Miljo, res/miljo i app-skalet, från nästa App Store-bygge), sedan ur audio/amb/ (finns i
-// 1.1 bygge 4:s inbyggda paket) och annars spelas CC0-reserven, så att en självuppdatering ger CC0-ljud och inte tystnad.
-const MILJO_FIL = {
-  brasa: [{ f: 'brasa_oppen_spis' }], tavern: [{ f: 'tavern_medeltid' }],
-  landsbygd: [{ f: 'landsbygd_gok', s: 1 }, { f: 'bondgard_djur' }], brand: [{ f: 'brand_stor', s: 1 }, { f: 'lagereld' }],
-};
-let miljoSokvag;   // undefined = inte frågat än, null = tillägget finns inte
-async function appFil(f) {
-  if (miljoSokvag === undefined) {
-    miljoSokvag = null;
-    try { const M = window.Capacitor?.Plugins?.Miljo; if (M?.sokvag) { const r = await M.sokvag(); if (r?.sokvag) miljoSokvag = String(r.sokvag).replace(/\/?$/, '/'); } } catch { /* ok */ }
-  }
-  return miljoSokvag ? window.Capacitor.convertFileSrc('file://' + miljoSokvag + f + '.m4a') : null;
-}
-async function miljoBuf(n) {
-  for (const k of MILJO_FIL[n] || []) {
-    const app = k.s ? await appFil(k.f) : null;
-    for (const u of [app, `audio/amb/${k.f}.m4a`]) { const b = u && await loadBuf(u); if (b) return [b, u]; }
-  }
-  return [null, null];
-}
-const lager = new Map();   // namn → { src, g, vol }
-let miljoVill = {};
-function miljoOnOff() { if (miljoBus) miljoBus.gain.setTargetAtTime(S.sfx && S.amb ? 1 : 0, ac.currentTime, 0.25); }
-export function miljo(andel = {}) {
-  miljoVill = andel;
-  if (!ac) return;      // före första trycket: unlock() spelar det som önskats
-  const t = ac.currentTime, vill = Object.fromEntries(Object.entries(andel).map(([n, k]) => [n, +(miljoNiva(n) * k).toFixed(4)]));
-  for (const [n, L] of lager) {
-    if (vill[n] > 0) continue;
-    lager.delete(n);
-    L.g.gain.cancelScheduledValues(t); L.g.gain.setValueAtTime(L.g.gain.value, t); L.g.gain.linearRampToValueAtTime(0, t + 1.5);
-    setTimeout(() => { try { L.src?.stop(); L.g.disconnect(); } catch { /* ok */ } }, 1700);
-  }
-  for (const [n, vol] of Object.entries(vill)) {
-    if (!(vol > 0) || !MILJO_FIL[n]) continue;
-    const L = lager.get(n);
-    if (L) {
-      if (Math.abs(L.vol - vol) > 0.001) { L.vol = vol; if (L.src) { L.g.gain.cancelScheduledValues(t); L.g.gain.setValueAtTime(L.g.gain.value, t); L.g.gain.linearRampToValueAtTime(vol, t + 1.5); } }
-      continue;
+// ---------- orkestern ----------
+class Orkester {
+  constructor() { this.bank = new Ljudbank(); this.senast = {}; this.lat = null; this.latSpelar = null; this.onskad = {}; this.lager = new Map(); this.ac = null; }
+  // startar ljudet om det går. Före första trycket svarar telefonen nej, och då väntar vi.
+  vaken() {
+    if (!this.ac) {
+      const Ljud = window.AudioContext || window.webkitAudioContext;
+      try { this.ac = new Ljud(); } catch { return false; }
+      this.effekter = new Kanal(this.ac, this.ac.destination, 0.9);
+      this.miljobuss = new Kanal(this.ac, this.ac.destination, this.miljoPa() ? 1 : 0);
     }
-    const nytt = { src: null, g: ac.createGain(), vol };
-    nytt.g.gain.value = 0; nytt.g.connect(miljoBus);
-    lager.set(n, nytt);
-    miljoBuf(n).then(([b, fil]) => {
-      if (!b || lager.get(n) !== nytt) { if (!b) lager.delete(n); return; }
-      const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.connect(nytt.g);
-      const t0 = ac.currentTime + 0.05;
-      src.start(t0, Math.random() * b.duration * 0.8);   // olika startläge, så att samma ställe inte hörs varje gång
-      nytt.src = src; nytt.fil = fil;
-      nytt.g.gain.setValueAtTime(0, t0); nytt.g.gain.linearRampToValueAtTime(nytt.vol, t0 + 2);
+    if (this.ac.state === 'suspended') this.ac.resume().catch(() => {});
+    return true;
+  }
+  miljoPa() { return val.sfx && val.amb; }
+
+  effekt(namn, styrka, fart) {
+    if (!val.sfx || !this.vaken()) return;
+    const nu = performance.now(), [glest, vandring] = TATT[namn] || [25, 0];
+    if (nu - (this.senast[namn] ?? -1e9) < glest) return;
+    this.senast[namn] = nu;
+    const hojd = fart * (1 + (Math.random() - 0.5) * 2 * vandring), fil = effektfil(namn);
+    const klinga = (ljud) => { const k = new Kanal(this.ac, this.effekter.nod, styrka); k.spela(ljud, { fart: hojd }).onended = () => k.nod.disconnect(); };
+    const redan = this.bank.klara.get(fil);
+    if (redan) return klinga(redan);
+    if (this.bank.saknas.has(fil)) return this.synt(namn, styrka);
+    // filen är på väg: spela den om den hinner fram medan trycket ännu känns
+    this.bank.hamta(this.ac, fil).then((ljud) => { if (!ljud) this.synt(namn, styrka); else if (performance.now() - nu < 350) klinga(ljud); });
+  }
+  synt(namn, styrka) {
+    if (!SYN[namn]) return;
+    const [vag, toner, tid, max] = SYN[namn];
+    toner.forEach((ton, i) => {
+      if (!ton) return;
+      const start = this.ac.currentTime + i * tid, slut = start + tid * 2, k = new Kanal(this.ac, this.effekter.nod), svang = this.ac.createOscillator(), g = k.nod.gain;
+      svang.type = vag; svang.frequency.value = ton; svang.connect(k.nod);
+      g.setValueAtTime(0, start); g.linearRampToValueAtTime(max * styrka, start + 0.005); g.exponentialRampToValueAtTime(8e-4, slut - tid * 0.2);
+      svang.start(start); svang.stop(slut); svang.onended = () => k.nod.disconnect();
     });
   }
-}
-export function setAmb(on) { S.amb = !!on; persist(); miljoOnOff(); }
-export const _miljo = () => ({ bus: miljoBus ? miljoBus.gain.value : null, lager: [...lager].map(([n, L]) => ({ n, vol: L.vol, gain: L.g.gain.value, spelar: !!L.src, fil: L.fil })) });
 
-// iOS: ljudet får starta först efter ett tryck
-export function unlock() { if (ctxOk()) { preload(); miljo(miljoVill); } }
-document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
-export const _sound = { SFX, MUSIC, SYN, bufs, missing };
+  async byt(lat) {
+    if (this.lat === lat) return;
+    this.lat = lat;
+    if (!this.vaken()) return;
+    const gammal = this.latSpelar; this.latSpelar = null;
+    gammal?.kanal.slack(gammal.kalla, 0.8);
+    if (!lat) return;
+    const ljud = await this.bank.hamta(this.ac, LATFIL(lat));
+    if (!ljud || this.lat !== lat) return;                         // bytt igen medan filen lästes
+    const kanal = new Kanal(this.ac, this.ac.destination);
+    this.latSpelar = { kanal, kalla: kanal.spela(ljud, { slinga: true, om: 0.6 }) };
+    if (val.music) kanal.glid(MUSIKNIVA, 1.4, 0.6);
+  }
+
+  // önskan är { brasa: 1, tavern: 0.6 … }: det som nämns tonas in, resten tonas bort
+  miljo(onskad) {
+    this.onskad = onskad;
+    if (!this.ac) return;
+    for (const [namn, l] of this.lager) if (!(onskad[namn] > 0)) { this.lager.delete(namn); l.kanal.slack(l.kalla, 1.5); }
+    for (const namn of Object.keys(onskad)) {
+      const niva = +(miljoNiva(namn) * onskad[namn]).toFixed(4), l = this.lager.get(namn);
+      if (!(niva > 0) || !SLINGOR[namn]) continue;
+      if (!l) this.nyttLager(namn, niva);
+      else if (Math.abs(l.niva - niva) > 0.001) { l.niva = niva; if (l.kalla) l.kanal.glid(niva, 1.5); }
+    }
+  }
+  async nyttLager(namn, niva) {
+    const l = { kanal: new Kanal(this.ac, this.miljobuss.nod), niva, kalla: null, fil: null };
+    this.lager.set(namn, l);
+    for (const slinga of SLINGOR[namn]) for (const adress of [slinga.app && await this.appfil(slinga.fil), `audio/amb/${slinga.fil}.m4a`]) {
+      const ljud = adress && await this.bank.hamta(this.ac, adress);
+      if (!ljud) continue;
+      if (this.lager.get(namn) !== l) return;                      // hann tonas bort medan filen lästes
+      l.fil = adress; l.kalla = l.kanal.spela(ljud, { slinga: true, fran: Math.random() * ljud.duration * 0.8 });   // nytt ställe varje gång
+      l.kanal.glid(l.niva, 2);
+      return;
+    }
+    if (this.lager.get(namn) === l) this.lager.delete(namn);
+  }
+  // var appens egna miljöfiler ligger (frågas en gång); null utan tillägget
+  appfil(fil) {
+    const C = window.Capacitor, M = C?.Plugins?.Miljo;
+    this.mapp ??= M?.sokvag ? M.sokvag().then((r) => String(r?.sokvag || '').replace(/\/+$/, ''), () => '') : Promise.resolve('');
+    return this.mapp.then((mapp) => (mapp ? C.convertFileSrc(`file://${mapp}/${fil}.m4a`) : null));
+  }
+
+  // allt läses in vid första trycket; när tryckljudet har kommit höjs miljön till sin vanliga nivå
+  las() { for (const namn of SFX) this.bank.hamta(this.ac, effektfil(namn)).then((ljud) => { if (ljud && namn === 'tap') this.miljo(this.onskad); }); }
+}
+const orkester = new Orkester();
+
+export const miljoNiva = (namn, inspelat = orkester.bank.klara.has(effektfil('tap'))) => (inspelat ? MILJO : MILJO_SYNT)[namn] || 0;
+export const play = (namn, styrka = 1, fart = 1) => orkester.effekt(namn, styrka, fart);
+export const blip = (rost = 'mellan') => orkester.effekt('blip', 0.8, { lag: 0.75, hog: 1.3 }[rost] || 1);
+export const music = (lat) => orkester.byt(lat);
+export const miljo = (onskad = {}) => orkester.miljo(onskad);
+export function unlock() { if (orkester.vaken()) { orkester.las(); orkester.miljo(orkester.onskad); } }
+
+export function setMusic(pa) { spara({ music: !!pa }); orkester.latSpelar?.kanal.glid(pa ? MUSIKNIVA : 0, 0.5); }
+export function setSfx(pa) { spara({ sfx: !!pa }); orkester.miljobuss?.glid(orkester.miljoPa() ? 1 : 0, 0.6); }
+export function setAmb(pa) { spara({ amb: !!pa }); orkester.miljobuss?.glid(orkester.miljoPa() ? 1 : 0, 0.6); }
+
+// tyst i bakgrunden
+document.addEventListener('visibilitychange', () => orkester.ac?.[document.hidden ? 'suspend' : 'resume']().catch(() => {}));
+
+// för proven
+export const _miljo = () => ({ bus: orkester.miljobuss?.niva ?? null, lager: [...orkester.lager].map(([n, l]) => ({ n, vol: l.niva, gain: l.kanal.niva, spelar: !!l.kalla, fil: l.fil })) });
+export const _sound = { SFX, MUSIC, SYN, bufs: orkester.bank.klara, missing: orkester.bank.saknas };

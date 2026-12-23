@@ -676,4 +676,6 @@ export default {
   "All fights won!": "Kaikki taistelut voitettu!",
   "Resting before the next fight": "Lepää ennen seuraavaa taistelua",
   "Tap a hero to cheer them on!": "Napauta sankaria kannustaaksesi!",
+  "Wanted": "Etsitään",
+  "Add a friend": "Lisää ystävä",
 };

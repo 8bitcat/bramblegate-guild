@@ -676,4 +676,6 @@ export default {
   "All fights won!": "Alle kamper vunnet!",
   "Resting before the next fight": "Hviler før neste kamp",
   "Tap a hero to cheer them on!": "Trykk på en helt for å heie!",
+  "Wanted": "Etterlyst",
+  "Add a friend": "Legg til venn",
 };
