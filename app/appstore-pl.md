@@ -60,15 +60,11 @@ idle,rpg,przygoda,rycerz,wiedźma,złodziej,łucznik,fantasy,pixel,gildia,karczm
 
 **What's New** (only used from the first update on)
 ```
-NOWA NAZWA, WIĘCEJ DO ROBOTY
-• Bramblegate Guild nazywa się teraz Hero Guild Manager
-• Przepustka święta: osiem stopni nagród w każde święto, za darmo dla wszystkich
-• Kuźnia zamienia trzy przedmioty w jeden lepszy
-• Bestia tygodnia: cała gildia poluje na nią razem
-• Nocne wyprawy z większym łupem
-• Bohaterowie mają gwiazdki i cechy, a ich ekwipunek widać
-• Prezenty i ranking ze znajomymi
-• Święto Wiosny w marcu i rzadka bohaterka w sklepie
+ZUPEŁNIE NOWY WYGLĄD
+• Wszyscy bohaterowie, potwory i przedmioty narysowane od nowa, z większą liczbą szczegółów
+• Nowe krajobrazy w każdej krainie, od pól po zorzę polarną
+• Sala gildii i obie mapy namalowane od zera
+• Czytelniejsze przyciski, listy i ikony
 ```
 
 **Support URL**

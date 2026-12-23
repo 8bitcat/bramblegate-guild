@@ -63,15 +63,11 @@ bramblegate,cozy,quest,adventure,party,knight,witch,thief,archer,fantasy,tavern,
 
 **What's New** (only used from the first update on)
 ```
-NEW NAME, MORE TO DO
-• Bramblegate Guild is now Hero Guild Manager
-• Festival Pass: eight steps of rewards each festival, free for all
-• The Forge turns three items into one better
-• Beast of the Week: the whole guild hunts it together
-• Overnight expeditions with bigger loot
-• Heroes have stars and traits, and their gear shows
-• Gifts and a leaderboard with friends
-• The Spring Festival in March and a Rare Hero in the shop
+A WHOLE NEW LOOK
+• Every hero, monster and item is redrawn with more detail
+• New landscapes in every region, from the farm fields to the northern lights
+• The guild hall and both maps are painted from scratch
+• Clearer buttons, lists and icons
 ```
 
 **Support URL**

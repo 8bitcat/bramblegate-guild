@@ -24,7 +24,7 @@ function stubCanvas(w = 0, h = 0) {
 globalThis.window = globalThis;
 globalThis.document = { createElement: () => stubCanvas() };
 vm.runInThisContext(fs.readFileSync(path.join(ROT, 'js', 'kit.js'), 'utf8'), { filename: 'kit.js' });
-const ART = await import('data:text/javascript;base64,' + Buffer.from(fs.readFileSync(path.join(ROT, 'js', 'art.js'), 'utf8')).toString('base64'));
+const ART = await import('../js/art.js');
 const A = window.ARK, C = A.PAL;
 
 // en ikon ur spelet som 16×16 RGBA

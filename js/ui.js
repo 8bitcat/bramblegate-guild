@@ -1,6 +1,6 @@
 // Gränssnittets grund: tryck, rullning och knappar. Allt ritas om varje bildruta; varje knapp anmäler sin yta
 // med hit(), och ett tryck går till den yta som anmäldes sist (överst). block() spärrar allt under en ruta.
-import { V, PAL, rect, panel, ribbon } from './gfx.js';
+import { V, PAL, rect, panel, ribbon, platta } from './gfx.js';
 import { icon } from './art.js';
 import { text, textW } from './font.js';
 import { play } from './sound.js';
@@ -82,17 +82,17 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   const K = o.disabled ? KINDS.dark : kindOf(o.kind || 'wood');
   const down = hit(x, y - 2, w, h + 2, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
   const lip = h >= 16 ? 2 : 1, dy = down ? lip : 0;
-  rect(c, x + 1, y + h, w - 2, 1, PAL.skugga);
-  rect(c, x + 1, y + dy, w - 2, h - dy, K.edge); rect(c, x, y + 1 + dy, w, h - 2 - dy, K.edge);
-  rect(c, x + 1, y + 1 + dy, w - 2, h - 2 - dy, K.mid);
-  if (!down) rect(c, x + 1, y + h - 1 - lip, w - 2, lip, K.low);
-  rect(c, x + 2, y + 1 + dy, w - 4, 1, K.top); rect(c, x + 1, y + 2 + dy, 1, Math.max(1, h - 5 - lip), K.top);
+  rect(c, x + 2, y + h, w - 4, 1, PAL.skugga);
+  platta(c, x, y + dy, w, h - dy, K.edge);
+  platta(c, x + 1, y + 1 + dy, w - 2, h - 2 - dy, down ? K.mid : K.low, 1); if (!down) platta(c, x + 1, y + 1, w - 2, h - 2 - lip, K.mid, 1);
+  rect(c, x + 3, y + 1 + dy, w - 6, 1, K.top); rect(c, x + 1, y + 3 + dy, 1, Math.max(1, h - 7 - lip), K.top);
+  if (h >= 16) { rect(c, x + 3, y + 3 + dy, 3, 1, K.top); rect(c, x + 3, y + 4 + dy, 1, 1, K.top); }   // glans i hörnet
   const tw = textW(label) + (o.icon ? (label ? 18 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - lip - 9) / 2) + 1 + dy;
   if (o.icon) icon(c, o.icon, tx, y + Math.round((h - lip - 16) / 2) + dy, o.disabled ? { alpha: 0.5 } : {});
   if (label) text(c, label, tx + (o.icon ? 18 : 0), ty, { color: o.disabled ? PAL.sten2 : K.ink });
   if (o.dot) dot(c, x + w - 5, y - 2);
 }
-export function dot(c, x, y) { rect(c, x, y, 6, 6, PAL.kontur); rect(c, x + 1, y + 1, 4, 4, PAL.rod1); rect(c, x + 1, y + 1, 2, 1, PAL.rod0); }
+export function dot(c, x, y) { platta(c, x, y, 6, 6, PAL.kontur, 1); rect(c, x + 1, y + 1, 4, 4, PAL.rod1); rect(c, x + 1, y + 1, 2, 1, PAL.rod0); }
 // rund ikonknapp: en träbricka
 export function iconButton(c, x, y, name, fn, o = {}) {
   x = Math.round(x); y = Math.round(y);
@@ -114,9 +114,11 @@ export function modal(c, w, h, title, onClose, kind = 'pap') {
   w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 20);
   const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 6 + (V.H - V.top - V.bot - h) / 2);
   hit(x, y, w, h, null, { quiet: true });
-  // träram
-  rect(c, x - 3, y - 3, w + 6, h + 6, PAL.kontur); rect(c, x - 2, y - 2, w + 4, h + 4, PAL.tra2); rect(c, x - 2, y - 2, w + 4, 1, PAL.tra1); rect(c, x - 2, y + h + 1, w + 4, 1, PAL.tra4);
-  for (const [cx, cy] of [[x - 3, y - 3], [x + w - 1, y - 3], [x - 3, y + h - 1], [x + w - 1, y + h - 1]]) { rect(c, cx, cy, 4, 4, PAL.gul2); rect(c, cx, cy, 3, 1, PAL.gul0); }
+  // träram med fasad kant, ådring och mässingsbeslag i hörnen
+  platta(c, x - 4, y - 4, w + 8, h + 8, PAL.kontur); platta(c, x - 3, y - 3, w + 6, h + 6, PAL.tra2, 1); rect(c, x - 2, y - 3, w + 4, 1, PAL.tra0); rect(c, x - 3, y - 2, 1, h + 4, PAL.tra1); rect(c, x - 2, y + h + 2, w + 4, 1, PAL.tra4); rect(c, x + w + 2, y - 2, 1, h + 4, PAL.tra3);
+  for (let i = 14; i < w - 14; i += 23) { rect(c, x + i, y - 2, 9, 1, PAL.tra3); rect(c, x + i + 5, y + h + 1, 9, 1, PAL.tra3); }
+  for (let i = 14; i < h - 14; i += 23) { rect(c, x - 2, y + i, 1, 9, PAL.tra3); rect(c, x + w + 1, y + i + 5, 1, 9, PAL.tra4); }
+  for (const [cx, cy] of [[x - 4, y - 4], [x + w - 4, y - 4], [x - 4, y + h - 4], [x + w - 4, y + h - 4]]) { platta(c, cx, cy, 8, 8, PAL.gul3); platta(c, cx + 1, cy + 1, 6, 6, PAL.gul2, 1); rect(c, cx + 2, cy + 1, 4, 1, PAL.gul0); rect(c, cx + 1, cy + 2, 1, 3, PAL.gul1); rect(c, cx + 3, cy + 3, 2, 2, PAL.gul3); rect(c, cx + 3, cy + 3, 1, 1, PAL.gul0); }
   panel(c, x, y, w, h, kind);
   if (title) ribbon(c, V.W / 2, y - 8, title);
   // ✕ hålls inne på skärmen även på en 390-telefon (u2): knappen och dess tryckyta slutar innanför kanten

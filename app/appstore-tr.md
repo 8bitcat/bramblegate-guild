@@ -60,15 +60,11 @@ idle,rpg,şövalye,cadı,hırsız,okçu,fantastik,piksel,lonca,görev,ekip,strat
 
 **What's New** (only used from the first update on)
 ```
-YENİ AD, DAHA FAZLA İÇERİK
-• Bramblegate Guild'in yeni adı Hero Guild Manager
-• Şenlik Kartı: her şenlikte sekiz basamak ödül, herkese ücretsiz
-• Demirhane üç eşyayı daha iyi bir eşyaya dönüştürür
-• Haftanın canavarı: tüm lonca onu birlikte avlar
-• Daha büyük ganimetli gece seferleri
-• Kahramanların yıldızları ve özellikleri var, teçhizatları görünür
-• Arkadaşlarla hediyeler ve sıralama
-• Mart'ta Bahar Şenliği ve dükkânda Nadir Kahraman
+YEPYENİ BİR GÖRÜNÜM
+• Tüm kahramanlar, canavarlar ve eşyalar daha ayrıntılı olarak yeniden çizildi
+• Tarlalardan kuzey ışıklarına, her bölgede yeni manzaralar
+• Lonca salonu ve iki harita baştan boyandı
+• Daha net düğmeler, listeler ve simgeler
 ```
 
 **Support URL**

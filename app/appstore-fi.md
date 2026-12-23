@@ -60,15 +60,11 @@ idle,rpg,seikkailu,ritari,noita,varas,jousimies,fantasia,pikseli,kilta,tehtävä
 
 **What's New** (only used from the first update on)
 ```
-UUSI NIMI, LISÄÄ TEKEMISTÄ
-• Bramblegate Guild on nyt Hero Guild Manager
-• Juhlapassi: kahdeksan palkintoporrasta joka juhlassa, ilmainen kaikille
-• Paja tekee kolmesta esineestä yhden paremman
-• Viikon peto: koko kilta jahtaa sitä yhdessä
-• Yön yli kestävät retkikunnat ja isompi saalis
-• Sankareilla on tähdet ja ominaisuudet, ja varusteet näkyvät
-• Lahjat ja kärkilista ystävien kanssa
-• Kevätjuhla maaliskuussa ja harvinainen sankari kaupassa
+AIVAN UUSI ULKOASU
+• Kaikki sankarit, hirviöt ja esineet on piirretty uudelleen tarkemmin
+• Uudet maisemat joka alueella, pelloilta revontuliin
+• Killan sali ja molemmat kartat on maalattu alusta asti
+• Selkeämmät painikkeet, luettelot ja kuvakkeet
 ```
 
 **Support URL**

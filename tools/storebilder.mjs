@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 9100 + Math.floor(Math.random() * 300);
+const PORT = 9100 + Math.floor(Math.random() * 6000);
 const IAP = process.argv[2] === 'iap';
 const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
 const SPRAK = IAP ? ['en'] : process.argv[2] ? process.argv[2].split(',') : ALLA;
@@ -30,6 +30,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=${DAG}${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
   await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 20000 });
   const ev = (f, a) => pg.evaluate(f, a);
+  await ev(() => { window.__utanToast = true; });
   // en spelare en bit in: sex hjältar med utrustning, Dimskogen och Saltkusten öppna, sex dagar i rad, gåvan tagen
   await ev((DAG) => {
     const { S, ST, G } = window.__sh;

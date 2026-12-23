@@ -1,11 +1,12 @@
 // Rutorna i Bramblegate Guild: uppdraget och gruppen, gruppen på väg, hemkomsten med berättelsen, hjälten och
 // utrustningen, värvning, uppgraderingar, loggen, dagens gåva, erbjudanden, kartområden, Mer, guiden och Fler spel.
-import { V, PAL, rect, panel, meter, blit, shadow, text, textW } from './gfx.js';
+import { V, PAL, rect, panel, meter, blit, shadow, text, textW, klocka } from './gfx.js';
 import { para, wrap, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, focusOnly } from './ui.js';
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import * as A from './art.js';
+import { drawLand } from './landskap.js';
 import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEM, SLOTS, TRAITS, STORIES, GIFTS, UPGRADES, UP_ORDER, CLIENTS, BARKS, FROST, CURIOS, CURIO_REWARD, BANNERS, PETS, HOW, DAILY, DAILY_GOLD, DAILY_BONUS, ACHS, FEST, FEST_NAME, PASS } from './data.js';
 import {
   S, now, persist, heroById, heroState, power, xpNeed, chance, needPower, partyPower, travelMin, send, freeTables, homeHeroes,
@@ -47,8 +48,8 @@ M.quest = (c) => {
   const cl = L(CLIENTS[q.client] || CLIENTS.farmer);
   text(c, fit(q.exp ? L(['Overnight · bigger loot and gear for sure', 'Över natten · större byte och utrustning säkert']) : L(['Pinned by {0} · {1}', 'Uppsatt av {0} · {1}'], cl, regName(q.r)), r.w), r.x, y, { color: q.exp ? PAL.kri3 : PAL.tra3 });
   y += 12;
-  stars(c, r.x, y + 2, q.d); text(c, L(['Risk', 'Risk']), r.x + 33, y, { color: PAL.ink2 });
-  A.icon(c, 'clock', r.x + 64, y - 4); text(c, fmtMin(travelMin(q)), r.x + 81, y, { color: PAL.ink });
+  stars(c, r.x, y + 2, q.d); text(c, L(['Risk', 'Risk']), r.x + 38, y, { color: PAL.ink2 });
+  klocka(c, r.x + 70, y); text(c, fmtMin(travelMin(q)), r.x + 82, y, { color: PAL.ink });
   A.icon(c, 'coin', r.x + r.w - 54, y - 4); text(c, fmtN(q.gold * (goldKey() ? 2 : 1)), r.x + r.w, y, { align: 'r', color: PAL.tra3 });
   y += 14;
   A.icon(c, 'rep', r.x - 2, y - 4); text(c, `+${q.rep}`, r.x + 15, y, { color: PAL.ink });
@@ -95,7 +96,7 @@ M.quest = (c) => {
     text(c, String(power(h)), cx + cellW - 6, cy + 3, { align: 'r', color: PAL.ink });
     if (fits) A.icon(c, 'star', cx + cellW - 19, cy + 12);
     text(c, fit(h.name, cellW - 5), cx + 1, cy + 27, { color: st === 'home' ? PAL.ink : PAL.sten3 });
-    if (st !== 'home') { const t = short(backIn(h)); rect(c, cx + 1, cy + 15, cellW - 5, 10, PAL.tra4); A.icon(c, st === 'hurt' ? 'heart' : 'clock', cx - 1, cy + 12); text(c, t, cx + cellW - 6, cy + 16, { align: 'r', color: PAL.vit }); }
+    if (st !== 'home') { const t = short(backIn(h)); rect(c, cx + 1, cy + 15, cellW - 5, 10, PAL.tra4); if (st === 'hurt') A.icon(c, 'heart', cx - 1, cy + 12); else klocka(c, cx + 2, cy + 15); text(c, t, cx + cellW - 6, cy + 16, { align: 'r', color: PAL.vit }); }
     hit(cx, cy, cellW - 3, 37, () => {
       if (st === 'out') { say1(L(['{0} is out on a quest, home in {1}.', '{0} är ute på uppdrag, hemma om {1}.'], h.name, short(backIn(h))), 'bad'); return; }
       if (st === 'hurt') { G.over('hero', { id: h.id }); return; }
@@ -366,7 +367,7 @@ M.forge = (c) => {
 M.beast = (c) => {
   const b = beast(), r = modal(c, 220, 250, L(b.n), close);
   let y = r.y + 4;
-  rect(c, r.x, y, r.w, 50, PAL.kri3); rect(c, r.x, y + 36, r.w, 14, PAL.gras2); rect(c, r.x, y + 36, r.w, 1, PAL.gras1);
+  rect(c, r.x - 1, y - 1, r.w + 2, 52, PAL.tra4); c.save(); c.beginPath(); c.rect(r.x, y, r.w, 50); c.clip(); drawLand(c, r.x, y - 58, r.w, b.r, 40, G.t); c.restore();
   const sz = G.beastSize(b.type); shadow(c, r.x + r.w / 2, y + 44, Math.max(6, sz.w / 2), 2);
   if (!b.done) blit(c, G.beastSpr(b.type, b.r), r.x + r.w / 2 - sz.w / 2, y + 44 - sz.h);
   else A.icon(c, 'medal', r.x + r.w / 2 - 8, y + 20);

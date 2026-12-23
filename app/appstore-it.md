@@ -60,15 +60,11 @@ idle,rpg,gilda,avventura,cavaliere,strega,ladro,arciera,fantasy,pixel,taverna,ge
 
 **What's New** (solo dal primo aggiornamento)
 ```
-NUOVO NOME, PIÙ COSE DA FARE
-• Bramblegate Guild ora si chiama Hero Guild Manager
-• Pass della festa: otto gradini di premi a ogni festa, gratis per tutti
-• La Forgia trasforma tre oggetti in uno migliore
-• Bestia della settimana: tutta la gilda la caccia insieme
-• Spedizioni notturne con un bottino più grande
-• Gli eroi hanno stelle e tratti, e l'equipaggiamento si vede
-• Regali e classifica con gli amici
-• La Festa di Primavera a marzo e un'eroina rara nel negozio
+UN ASPETTO TUTTO NUOVO
+• Tutti gli eroi, i mostri e gli oggetti ridisegnati con più dettagli
+• Nuovi paesaggi in ogni regione, dai campi all'aurora boreale
+• La sala della gilda e le due mappe dipinte da zero
+• Pulsanti, elenchi e icone più chiari
 ```
 
 **Support URL**

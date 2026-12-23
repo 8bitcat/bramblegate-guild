@@ -5,41 +5,48 @@
 // figurer ur js/art.js. tools/ikon.mjs sparar dem som RGB utan alfa.
 // Motiv: riddaren i den för stora hjälmen framför uppdragstavlan, med en lapp och brasans varma sken.
 import * as A from '../js/art.js';
+import { ball } from '../js/form.js';
 import { text, textW } from '../js/font.js';
 const ARK = window.ARK, C = ARK.PAL;
 const PLUM = [0x54405a, 0x3c2a3e, 0x2a1d2e], GLOD = [0xffb070, 0xf0843c, 0xd9532b, 0x9a3420];
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
+// ikonen ritas för sig på 64×64 bildpunkter (×16): riddaren i närbild framför uppdragstavlan
 function ikonLiten() {
-  const P = ARK.Pix(32, 32);
-  // bakgrund: korkbrun tavla med träram uppe, plommon nere, varmt sken i mitten (platta band med Bayer-övergång)
-  P.rect(0, 0, 32, 32, PLUM[1]);
-  P.rect(0, 0, 32, 20, C.tra[3]);
-  P.dither(0, 18, 32, 3, C.tra[3], PLUM[1], 0.5);
-  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
-    const d = Math.hypot(x - 15.5, (y - 17) * 1.1);
-    if (d < 9) P.px(x, y, ARK.bayer(x, y) < 0.55 ? 0xb8683a : C.tra[2]);
-    else if (d < 13 && ARK.bayer(x, y) < 0.35) P.px(x, y, C.tra[2]);
-  }
-  P.rect(0, 0, 32, 2, C.tra[1]); P.rect(0, 2, 32, 1, C.tra[4]);
-  // lappen uppe till höger, med röd nål
-  P.rect(21, 5, 8, 9, C.papper[1]); P.rect(21, 5, 8, 1, C.papper[0]); P.rect(28, 6, 1, 8, C.papper[3]); P.rect(21, 13, 8, 1, C.papper[2]);
-  for (let y = 8; y < 13; y += 2) P.rect(23, y, 4 + (y % 4 ? 0 : -1), 1, C.papper[4]);
-  P.rect(24, 4, 2, 2, C.rod[1]); P.px(24, 4, C.rod[0]);
-  // en gyllene lapp till vänster, halvt skymd
-  P.rect(3, 7, 7, 7, C.gul[0]); P.rect(3, 7, 7, 1, 0xfff8d0); P.rect(9, 8, 1, 6, C.gul[2]); P.rect(5, 10, 3, 1, C.gul[2]); P.px(6, 6, C.rod[1]);
+  const P = ARK.Pix(64, 64), S7 = [0xfffaf0, 0xe8e6e0, 0xc8cad0, 0xa2a4b0, 0x7c7e90, 0x5c5a70, 0x403c52], HUD = [0xffe2c0, 0xf8c8a0, 0xe4a478, 0xc07c58], RO = [0xffb09a, 0xf0705a, 0xd64a40, 0xac3038, 0x741e32];
+  // korktavlan med ett varmt sken bakom hjälmen
+  P.rect(0, 0, 64, 64, 0xb87a40);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const d = Math.hypot(x - 31, y - 33), n = ARK.hash(x >> 1, y >> 1, 3); P.px(x, y, d < 27 ? (n < 0.1 ? 0xffd890 : 0xf8c068) : d < 33 ? (n < 0.12 ? 0xf8c068 : 0xe49c4c) : d < 40 ? (n < 0.12 ? 0xe49c4c : 0xc88040) : n < 0.12 ? 0xc88040 : n > 0.9 ? 0x8a5630 : 0xa86a38); }
+  // träramen uppe och på sidan
+  P.rect(0, 0, 64, 6, C.tra[2]); P.rect(0, 0, 64, 1, C.tra[0]); P.rect(0, 1, 64, 1, C.tra[1]); P.rect(0, 5, 64, 1, C.tra[4]); P.rect(0, 6, 64, 1, 0x7a4a28); for (const [x, y, l] of [[4, 3, 11], [24, 2, 8], [40, 3, 14]]) P.rect(x, y, l, 1, C.tra[3]);
+  // lapparna
+  const lapp = (x, y, w, h, r, nal) => { P.rect(x + 1, y + 1, w, h, 0x8a5630); P.rect(x, y, w, h, r[1]); P.rect(x, y, w, 1, r[0]); P.rect(x + w - 1, y + 1, 1, h - 1, r[2]); P.rect(x, y + h - 1, w, 1, r[2]); for (let k = 5; k < h - 2; k += 3) P.rect(x + 2, y + k, w - 5 - (k % 2) * 2, 1, r[3]); ball(P, x + w / 2, y + 1, 2, 2, nal); };
+  lapp(3, 11, 13, 16, [0xfff8d0, 0xffe890, 0xe0b040, 0xb88428], RO); lapp(48, 9, 13, 17, [C.vitt[0], C.papper[1], C.papper[3], C.papper[4]], [0xb8d8ff, 0x5a90dc, 0x3d6cb8, 0x284a88]); lapp(51, 31, 11, 13, [C.vitt[0], C.papper[1], C.papper[3], C.papper[4]], RO);
+  const F = ARK.Pix(64, 64);
+  // manteln, axlarna och harnesket
+  ball(F, 31, 66, 27, 18, [0x9ad4cc, 0x6cb8b0, 0x4f9d9a, 0x36706e, 0x28585a]);
+  ball(F, 31, 65, 16, 14, S7); F.rect(30, 53, 2, 11, S7[1]); F.rect(32, 53, 1, 11, S7[4]);
+  ball(F, 13, 58, 9, 8, S7); ball(F, 49, 58, 9, 8, S7.slice(1)); for (const [cx, r] of [[13, 7], [49, 7]]) for (let x = -r; x <= r; x++) { const y = 62 - Math.round(Math.sqrt(r * r - x * x) * 0.3); F.px(cx + x, y, x < 0 ? C.gul[0] : C.gul[1]); F.px(cx + x, y + 1, C.gul[2]); }
+  // plymen: böljar bakåt åt höger
+  for (const [x, y, rx, ry] of [[50, 27, 5, 7], [49, 19, 7, 7], [44, 13, 8, 6], [37, 9.5, 8, 6], [30, 10, 6, 5]]) ball(F, x, y, rx, ry, RO);
+  for (const [x0, y0, x1, y1] of [[33, 11, 41, 12], [41, 13, 48, 20], [48, 21, 51, 30], [36, 7, 43, 9]]) F.linje(x0, y0, x1, y1, RO[1]); for (const [x0, y0, x1, y1] of [[34, 14, 42, 16], [42, 17, 47, 25]]) F.linje(x0, y0, x1, y1, RO[3]);
+  // hjälmen
+  ball(F, 29, 33, 20, 20.5, S7); F.rect(10, 34, 38, 14, -1);
+  for (let y = 34; y < 51; y++) { const a = 9 + (y > 46 ? y - 46 : 0), b = 49 - (y > 46 ? y - 46 : 0); for (let x = a; x < b; x++) { const t = (x - 9) / 40; F.px(x, y, S7[Math.min(6, Math.floor(t < 0.06 ? 2 : t < 0.2 ? 1 : t < 0.45 ? 2 : t < 0.65 ? 3 : t < 0.85 ? 4 : 5))]); } }
+  // ansiktet i hjälmens öppning
+  F.rect(13, 32, 29, 17, 0x33202c); F.rect(14, 31, 27, 19, 0x33202c); F.rect(15, 34, 25, 15, HUD[1]); F.rect(15, 33, 25, 2, HUD[3]); F.rect(15, 35, 25, 1, HUD[2]); F.rect(37, 35, 3, 14, HUD[2]); F.rect(15, 47, 25, 2, HUD[2]); F.rect(16, 37, 3, 6, HUD[0]);
+  for (const x of [19, 31]) { F.rect(x, 37, 5, 7, 0x3a2226); F.rect(x + 1, 36, 3, 9, 0x3a2226); F.rect(x + 1, 37, 2, 3, 0xfffaf0); F.px(x + 3, 42, 0xc08a6a); F.rect(x + 1, 42, 2, 1, 0x7a4a3c); }
+  F.rect(15, 43, 4, 2, 0xf49c8c); F.rect(36, 43, 3, 2, 0xe08878); F.rect(27, 41, 2, 2, HUD[2]); F.rect(24, 45, 7, 1, 0x8a3c34); F.px(23, 44, 0x8a3c34); F.px(31, 44, 0x8a3c34);
+  // guldlist runt öppningen och mittkammen
+  F.rect(11, 29, 33, 3, C.gul[1]); F.rect(11, 29, 33, 1, C.gul[0]); F.rect(11, 31, 33, 1, C.gul[3]); F.rect(11, 32, 2, 18, C.gul[1]); F.rect(11, 32, 1, 18, C.gul[0]); F.rect(42, 32, 2, 18, C.gul[2]); F.rect(43, 32, 1, 18, C.gul[3]); F.rect(12, 49, 31, 2, C.gul[2]); F.rect(12, 49, 31, 1, C.gul[1]);
+  for (const x of [15, 22, 29, 36]) { F.px(x, 30, C.gul[3]); F.px(x - 1, 29, C.vitt[0]); } for (let y = 13; y < 29; y++) { F.rect(26, y, 3, 1, C.gul[1]); F.px(26, y, C.gul[0]); F.px(29, y, C.gul[3]); }
+  for (let i = 0; i < 6; i++) F.rect(15 - Math.round(i * 0.7), 20 + i, 2, 1, 0xffffff & C.vitt[0]);
+  F.kontur(); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = F.get(x, y); if (v >= 0) P.px(x, y, v); }
   return P;
 }
 function ikon() {
-  const P = ikonLiten(), bg = P.canvas();
-  const c = document.createElement('canvas'); c.width = 32; c.height = 32;
-  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.drawImage(bg, 0, 0);
-  // markskugga och riddaren (hela figuren, nederkanten utanför)
-  g.fillStyle = 'rgba(42,28,30,0.45)'; g.fillRect(9, 30, 14, 2);
-  g.drawImage(A.hero({ cls: 'knight', skin: 0, hair: 0 }, 0, false), 7, 5);
   const ut = document.createElement('canvas'); ut.width = 1024; ut.height = 1024;
-  const u = ut.getContext('2d'); u.imageSmoothingEnabled = false; u.drawImage(c, 0, 0, 1024, 1024);
+  const u = ut.getContext('2d'); u.imageSmoothingEnabled = false; u.drawImage(ikonLiten().canvas(), 0, 0, 1024, 1024);
   return ut;
 }
 function splash() {
@@ -51,9 +58,9 @@ function splash() {
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = Math.hypot(x - N / 2, (y - 100) * 1.3); if (d < 34) P.px(x, y, ARK.bayer(x, y) < 0.5 ? PLUM[0] : PLUM[1]); else if (d < 48) P.px(x, y, PLUM[1]); }
   g.drawImage(P.canvas(), 0, 0);
   const hs = [{ cls: 'witch', skin: 1, hair: 5 }, { cls: 'knight', skin: 0, hair: 0 }, { cls: 'thief', skin: 2, hair: 2 }];
-  hs.forEach((h, i) => { const x = N / 2 - 30 + i * 21, y = 84 + (i === 1 ? -2 : 0); g.fillStyle = 'rgba(42,28,30,0.5)'; g.fillRect(x + 3, y + 27, 12, 2); g.drawImage(A.hero(h, 0, false), x, y); });
-  text(g, 'Bramblegate', N / 2, 122, { align: 'c', color: '#efd9a7', shadow: '#2a1c1e' });
-  text(g, 'Guild', N / 2, 133, { align: 'c', color: '#d9532b', shadow: '#2a1c1e' });
+  hs.forEach((h, i) => { const x = N / 2 - 30 + i * 21, y = 84 + (i === 1 ? -2 : 0); g.fillStyle = 'rgba(42,28,30,0.5)'; g.fillRect(x + 3, y + 27, 12, 2); { const im = A.hero(h, 0, false); g.drawImage(im, x - im.ox, y - im.oy); } });
+  text(g, 'Hero Guild', N / 2, 122, { align: 'c', color: '#efd9a7', shadow: '#2a1c1e' });
+  text(g, 'Manager', N / 2, 133, { align: 'c', color: '#d9532b', shadow: '#2a1c1e' });
   const ut = document.createElement('canvas'); ut.width = 2732; ut.height = 2732;
   const u = ut.getContext('2d'); u.imageSmoothingEnabled = false; u.drawImage(c, -2, -2, N * 12, N * 12);
   return ut;

@@ -60,15 +60,11 @@ idle,rpg,guilde,aventure,chevalier,sorcière,voleur,archer,fantasy,pixel,taverne
 
 **What's New** (seulement à partir de la première mise à jour)
 ```
-NOUVEAU NOM, PLUS À FAIRE
-• Bramblegate Guild s'appelle désormais Hero Guild Manager
-• Pass de fête : huit paliers de récompenses à chaque fête, gratuit pour tous
-• La Forge transforme trois objets en un meilleur
-• Bête de la semaine : toute la guilde la chasse ensemble
-• Expéditions de nuit avec plus de butin
-• Les héros ont des étoiles et des traits, et leur équipement se voit
-• Cadeaux et classement entre amis
-• La Fête du Printemps en mars et une héroïne rare dans la boutique
+UN TOUT NOUVEAU LOOK
+• Tous les héros, monstres et objets redessinés avec plus de détails
+• De nouveaux paysages dans chaque région, des champs aux aurores boréales
+• La salle de la guilde et les deux cartes repeintes de zéro
+• Des boutons, listes et icônes plus clairs
 ```
 
 **Support URL**

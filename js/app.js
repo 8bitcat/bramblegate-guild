@@ -31,7 +31,7 @@ export function drawToast(c) {
   // en nyhet som visas när en ruta öppnas väntar tills rutan är stängd (läggs först i kön igen)
   if (toast && toast.kind === 'news' && (G.modal || G.tipShown)) { toastQ.unshift({ msg: toast.msg, kind: 'news' }); toast = null; }
   if (!toast && toastQ.length && !G.modal && !G.tipShown) toast = { ...toastQ.shift(), t: G.t };
-  if (!toast) return;
+  if (!toast || window.__utanToast) return;   // __utanToast: butiksbilderna (tools/storebilder.mjs)
   const age = G.t - toast.t;
   const lines = wrap(toast.msg, V.cw - 40), w = Math.max(...lines.map((l) => textW(l))) + 16, h = lines.length * LINE + 9;
   const y0 = G.toastY ?? V.top + 32;
