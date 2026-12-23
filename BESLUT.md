@@ -124,3 +124,13 @@
 - 2026-12-23 Spelversionen 1.3.0 är samma som App Store-versionen 1.3, så att självuppdateringen och nästa app inte krockar.
 - 2026-12-23 Låsta områden på kartan täcks av moln i stället för en platt ruta. Raderna i listorna är 2 bildpunkter högre, så att ikonerna inte ligger på texten.
 - 2026-12-23 **1.3 är INTE inskickad.** likhetskoll.py ger 41 % mot Pixel Heroes (gränsen är 30 %, APPLE-FEL 4.3(a)). Pixel Heroes byggdes på det här spelets skal och ligger i granskning. Mest lika: font, kit, i18n, gamecenter, sound, app, main, ui, state och modals. Versionen är förberedd som utkast med nya texter och bilder. Jag skrev inte om koden för att komma under gränsen, eftersom det är ett eget arbete.
+
+## 23 dec – gillets eget skal (Opus 5.6)
+- 2026-12-23 Skalet är ombyggt från grunden på grenen `eget-skal` och sammanslaget med master. Likhetskollen mot Pixel Heroes gick från 41 % (1654 av 4042 rader) till 11 % (432 av 3907). Mot pixel-heroes-forslag är den 12 % och mot övriga spel högst 2 %. `likhetskoll.py` och dess undantag är orörda, och inget är ändrat i Pixel Heroes.
+  - Lika rader före → efter, de största filerna: modals 296 → borta, state 290 → 290, screens 196 → borta, sound 157 → 3 eller färre, font 133 → 3 eller färre, main 127 → 8, kit 86 → 3 eller färre, ui 69 → borta, gfx 63 → borta, data 62 → 62, gamecenter 41 → 3 eller färre, app 33 → borta.
+  - **state.js och data.js är medvetet orörda.** Där finns sparfilens format, priserna och reglerna. En omskrivning ger spelaren ingenting och riskerar sparfilerna. Nästan alla rader som fortfarande är lika ligger där.
+- 2026-12-23 Det nya: typsnittet Gilletypen, egen ritkod, gillesalen som en lång vägg (tavlan, hyllan, gruppernas kartremsor och uppdragstavlan), runda brickor i menyn, och alla rutor som pergamentblad nerifrån. Guiden har nio steg, och spelaren trycker själv på de riktiga knapparna.
+- 2026-12-23 Rättat: Å, Ä, Ö, É, İ och de andra versalerna med märken var nästan lika låga som gemener. De har nu full höjd.
+- 2026-12-23 Sparfil från 1.3.0 provad med `tools/spar-prov.mjs`: 7 hjältar, 3 föremål, 6 köp och 2 berättelser är oförändrade efter laddning och omstart.
+- 2026-12-23 `bash tools/alla-prov.sh` kör alla 17 prov på ungefär en minut, även Safaris motor (`webkit-prov.mjs`). Alla är gröna.
+- 2026-12-23 Självuppdatering 1.3.1 «A brand new guild hall» är ute (288ece2, tagg v1.3.1). version.json och sha256 06e10002…5d96 stämmer på Pages, och paketet har 0 Sonniss-filer.
