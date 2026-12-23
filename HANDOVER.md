@@ -1,27 +1,18 @@
-# Överlämning – Hero Guild Manager (2026-12-23: omritningen ute som 1.3.0, App Store-versionen 1.3 väntar)
+# Överlämning – Hero Guild Manager (2026-12-23: eget skal ute som 1.3.1)
 
-## Omritningen (läs först)
-- **Självuppdatering 1.3.0** är ute med all ny grafik (master, tagg v1.3.0). Före och efter:
-  https://kingensdator.taildec823.ts.net/rapport/bramblegate-guild-omritning/
-- **App Store 1.3 är ett utkast och är inte inskickat.** Ikonen, App Store-bilderna och Game Center-bilderna i butiken är
-  alltså fortfarande de gamla. TestFlight-bygget står under Bygget nedan.
-- **Stoppet:** `likhetskoll.py` ger 41 % mot Pixel Heroes (gräns 30 %, APPLE-FEL 4.3(a)). Pixel Heroes 1.0 låg i granskning
-  när det mättes. Skicka inte in 1.3 förrän koden är under 30 % eller Carl har sagt ja trots siffran.
-- **När stoppet är löst:** `node asc/asc-gamecenter.mjs bilder --om`, `node asc/asc-gamecenter.mjs koppla 1.3`,
-  `node asc/asc-app.mjs bygge`, sedan `node asc/asc-app.mjs skicka`. PPO-test: inget pågår (kollat 23 dec).
-- Game Center-bilderna är ritade (`app/store/gamecenter/`) men inte uppladdade.
-- Verktyg: `node tools/omritning.mjs efter [filter]` (alla vyer på 20 s) och `python tools/omritning-sida.py "<läge>"` (tornsidan).
-
-## Bygget
-1.3 (7) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (23 dec, job-000472 klart). inskickskoll: 0 fel. Bygget är kopplat till utkastet 1.3.
-De nya butiksbilderna ligger i utkastet 1.3 på alla 15 språk (`asc-app.mjs bilder --om`, klart 23 dec).
-
-## Senaste väckningen (23 dec, job-000472 klart)
-- Bygget var redan omhändertaget. Inget nytt är byggt, släppt eller inskickat. Inget jobb och ingen vakt körs.
-- Likhetskollen är omkörd: fortfarande 41 % mot Pixel Heroes. Stoppet gäller.
-- **Carl ska välja:** 1) vänta tills Pixel Heroes är godkänd och skriva om de likaste delarna till under 30 % (rekommenderat),
-  eller 2) skicka in 1.3 ändå. Frågan är ställd i chatten 23 dec och är obesvarad.
-- Apple svarade 429 (för många anrop) vid läsning. Läs tillbaka utkastet med `node asc/asc-app.mjs koll` före inskicket.
+## Läget (läs först)
+- **Självuppdatering 1.3.1** är ute (master, tagg v1.3.1): gillets eget skal med ny gillesal, nya blad, ny meny, eget typsnitt och ny guide.
+- **Likhetskollen:** 11 % mot Pixel Heroes (41 % före), 12 % mot pixel-heroes-forslag och högst 2 % mot övriga spel. Gränsen är 30 %.
+  state.js och data.js är medvetet orörda (sparfil, priser, regler). Nästan alla rader som fortfarande är lika ligger där.
+- **App Store 1.3 (bygge 8):** VALID, IN_BETA_TESTING och INSTALLED hos Carl. Texter, 270 butiksbilder och granskningsanteckningar är nya.
+  **Inskickad 23 dec 09:01**, inskick 231df82e-46bf-412b-8e0e-2fe3a0943fce, WAITING_FOR_REVIEW, AFTER_APPROVAL, Kina av (174 länder på).
+- **Game Center-bilderna är bara delvis bytta.** Klara på alla 15 språk: first_quest, quests_25, quests_100, great_10, mistwood, saltcoast (de som står i
+  `tools/out/gcbilder.log`). **Återstår (gamla bilder):** ashpeaks, curios_all, daily_all, festival, frost_10, frostfell, full_guild, hero_lv10, streak_7, week_quest. Ingen språkversion saknar bild (240 av 240 kollade 23 dec).
+  **Efter godkännandet av 1.3:** kör `node asc/asc-gamecenter.mjs bilder --om`, bara en uppladdning åt gången, och vänta till nästa timme vid 429
+  (OMRITNING.md punkt 6: Apples timkvot delas av alla spel, inskicken går först).
+- **Koden:** rummen ligger i `js/rum/`, bladen i `js/blad/`, ritkoden i font, kit, yta, mobler, tryck och ikoner. Flödet ligger i gillet, flode, guide, grupp och main.
+- **Alla prov:** `bash tools/alla-prov.sh` (17 prov, cirka en minut). Vyer: `node tools/omritning.mjs efter [filter] [--lang xx] [--vp BxHxD]`.
+- **Före inskick:** `node asc/forkoll.mjs <version> <bygge>` (få anrop: Kina, bygge, Game Center, bilagor), sedan `node asc/asc-app.mjs skicka`.
 
 ## Läget 18 dec
 - **App Store:** 1.2 (bygge 6) «Hero Guild Manager: Idle RPG» är ute (inskick 73e3fb86, READY_FOR_DISTRIBUTION).
@@ -36,7 +27,7 @@ De nya butiksbilderna ligger i utkastet 1.3 på alla 15 språk (`asc-app.mjs bil
 - Det finns ett tomt inskick i ASC (231df82e, READY_FOR_REVIEW) utan innehåll. Det är ofarligt, så rör det inte.
 
 ## Väntar
-1. **1.3 väntar på likhetsstoppet,** se Omritningen ovan.
+1. **Game Center-bilderna** byts efter godkännandet av 1.3, se Läget ovan.
 2. **Grafikkortet:** gpu:45 (job-000119, AI-musiken) står som pausad. Starta inte om den själv.
 
 ## Nästa steg när jag väcks
@@ -64,7 +55,7 @@ De nya butiksbilderna ligger i utkastet 1.3 på alla 15 språk (`asc-app.mjs bil
 - **Rör inte** `app/ios/App/CapApp-SPM/Package.swift`. Bygget ändrar den, och den ska inte committas.
 
 ## Öppna frågor
-1.3: vänta och skilja spelen åt, eller skicka in nu? Se Senaste väckningen.
+Inga.
 
 ## Bevis
 - **BESLUT.md 18 dec:** sista raden om 1.2 ute och 1.2.1 (prov, sha256, 0 Sonniss).

@@ -30,7 +30,7 @@ async function call(method, p, body, varv = 0) {
   try { return await call1(method, p, body); } catch (e) {
     if (e.status >= 500 && varv < 4) { const s = 5 * (varv + 1); console.log(`  (${e.status} – försöker igen om ${s} s)`); await new Promise((r) => setTimeout(r, s * 1000)); return call(method, p, body, varv + 1); }
     if (e.status !== 429 || varv >= 12) throw e;
-    const s = 60 + varv * 30; console.log(`  (429 – väntar ${s} s, försök ${varv + 2})`);
+    const s = Math.max(60 + varv * 30, Math.min(3700, (e.vanta || 0) + 5)); console.log(`  (429 – väntar ${s} s, försök ${varv + 2})`);
     await new Promise((r) => setTimeout(r, s * 1000)); return call(method, p, body, varv + 1);
   }
 }
@@ -38,7 +38,7 @@ async function call1(method, p, body) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text();
   let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
-  if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; e.vanta = +(r.headers.get('retry-after') || 0); throw e; }
   return j;
 }
 const get = (p) => call('GET', p);
