@@ -3,16 +3,21 @@
 // ingenting, men ett tryck på en hjälte hejar på den (mätaren fylls snabbare). Utgången är den som redan är lottad
 // vid utskicket (p.res): striden här visar bara vägen dit, så kistan och berättelsen stämmer alltid med det man såg.
 // Allt ritas i Drömgårdens kit: 1 bildpunkt = 1 spelpixel, ljus uppifrån vänster, sel-out-kontur, varma skuggor.
-import { V, PAL, rect, panel, meter, shadow, blit, blitF, text, textW, wall } from './gfx.js';
-import { hit, button } from './ui.js';
-import { G, say1 } from './app.js';
+import { V, PAL, ruta, bild, skugga, blek, inom } from './yta.js';
+import { rum as bakgrund, papper, ror, skylt, kloss } from './mobler.js';
+import { skriv, kort, textW } from './font.js';
+import { hero, mini } from './figurer.js';
+import { chestSpr } from './saker.js';
+import { icon } from './ikoner.js';
+import { yta } from './tryck.js';
+import { knapp, mynt } from './knappar.js';
+import { G, hander } from './gillet.js';
 import { L } from './i18n.js';
-import * as A from './art.js';
 import { MON, monSpr } from './monster.js';
 import { SH, drawLand } from './landskap.js';
-import { REGIONS, CLASSES } from './data.js';
-import { S, now, heroById, power, useHorse, bumpDaily, horsesOk } from './state.js';
-import { SCR, area, fmtTime, qTitle, regName, fit } from './screens.js';
+import { S, now, heroById, power, bumpDaily, horsesOk } from './state.js';
+import { rum } from './rum/ram.js';
+import { klockslag, uppdrag, omrade, niva } from './ord.js';
 import { priceText } from './shop.js';
 import { play } from './sound.js';
 
@@ -122,142 +127,129 @@ function stepBattle(dt, w) {
   }
 }
 
-// ======================================================================= SKÄRMEN
-SCR.watch = (c, dt) => {
-  const a = area(), p = S.parties.find((x) => x.id === G.data?.id);
-  wall(c, 0, a.y, V.W, a.h);
-  if (!p) { G.go('guild'); return; }
-  if (!B || B.id !== p.id) newBattle(p);
-  const x = a.x, w = a.w, total = p.t1 - p.t0, left = p.t1 - now(), f = Math.max(0, Math.min(1, 1 - left / total)), home = left <= 0;
-  const reg = p.q.r;
-  // rubrik
-  const bl = G.data?.from === 'map' ? L(['Map', 'Karta']) : L(['Guild', 'Gillet']), blw = Math.max(46, textW(bl) + 26);
-  button(c, x + 4, a.y + 3, blw, 20, bl, () => G.go(G.data?.from || 'guild'), { kind: 'wood', icon: 'back' });
-  text(c, fit(qTitle(p.q), w - blw - 12), x + blw + 9, a.y + 4, { color: PAL.pap0 });
-  text(c, fit(regName(reg), w - blw - 12), x + blw + 9, a.y + 14, { color: PAL.kri1 });
-  // fas
-  const phase = home ? 'home' : f < OUT ? 'out' : f < BACK ? 'fight' : 'back';
-  if (phase !== B.phase) {
-    if (phase === 'back' || phase === 'home') { B.banner = null; B.foes = []; B.fx = []; B.clear = 0; }
-    if (phase === 'fight') { B.wave = 1 + Math.min(waves(p) - 1, Math.floor((f - OUT) / (BACK - OUT) * waves(p))); spawnWave(p, B.wave, B.wave >= waves(p)); B.banner = { s: L(['Monsters ahead!', 'Monster framför!']), t: 0, col: PAL.gul0 }; play('board_new', 0.5); B.alarm = 1.2; }
-    B.phase = phase;
+// ======================================================================= VYN
+const RESAN = { out: OUT, fight: BACK, back: 1 };
+const fasFor = (del, hemma) => (hemma ? 'home' : Object.keys(RESAN).find((f) => del < RESAN[f]) || 'back');
+const vagFor = (p, del) => 1 + Math.min(waves(p) - 1, Math.floor(Math.max(0, del - OUT) / (BACK - OUT) * waves(p)));
+function bytFas(p, fas, del) {
+  if (fas === 'fight') { B.wave = vagFor(p, del); spawnWave(p, B.wave, B.wave >= waves(p)); B.banner = { s: L(['Monsters ahead!', 'Monster framför!']), t: 0, col: PAL.gul0 }; B.alarm = 1.2; play('board_new', 0.5); }
+  else if (fas !== 'out') Object.assign(B, { banner: null, foes: [], fx: [], clear: 0 });
+  B.phase = fas;
+}
+const blinkar = () => Math.floor(G.t * 20) % 2 > 0;
+
+// en hjälte i scenen. s = { x, y (scenens hörn), fas, flyr, gar, w, skymt }
+function malaHjalte(c, h, s) {
+  const [px, py] = heroPos(h), fot = s.y + H_POS[h.i][1], nere = s.fas === 'fight' && (h.hp <= 0 || (B.retreat && h.hp <= h.max * 0.25));
+  let x = s.x + px, y = s.y + py, bit = s.gar ? 1 + Math.floor(G.t * (s.flyr ? 13 : 6) + h.i) % 2 : 0;
+  if (h.act) {                                        // utfallet: närstrid springer fram, de andra tar ett steg
+    const { t } = h.act, traff = actHit(h, true), k = t < traff ? t / traff : Math.max(0, 1 - (t - traff) / (actEnd(h, true) - traff)), nara = MELEE[h.cls], mal = nara && B.foes.find((f) => !f.dead);
+    x += Math.round((mal ? Math.max(10, foePos(mal, s.w)[0] - px - 14) : 10) * (nara ? k * k * (3 - 2 * k) : k)); bit = 1; if (nara && t < traff) y -= Math.round(Math.sin(k * Math.PI) * 4);
   }
-  B.tw = 1 + Math.min(waves(p) - 1, Math.floor(Math.max(0, f - OUT) / (BACK - OUT) * waves(p)));
-  stepBattle(dt, w);
-  if (B.alarm) B.alarm = Math.max(0, B.alarm - dt);
-  // scenen
-  const sy = a.y + 26, shake = B.shake ? Math.round(Math.sin(G.t * 60) * 2) : 0;
-  c.save(); c.beginPath(); c.rect(x, sy, w, SH); c.clip();
-  const walking = phase === 'out' || phase === 'back';
-  const run = phase === 'back' && p.res === 'fail';
-  B.scroll = (B.scroll || 0) + (walking ? dt * 16 * (phase === 'back' ? (run ? -2.4 : -1) : 1) : 0);
-  drawLand(c, x + shake, sy, w, reg, B.scroll, G.t);
-  // monstren som skymtar i slutet av vägen ut
-  if (phase === 'out' && f > OUT - 0.04) { const pk = monSpr((FOES[p.q.kind] || FOES.fetch)[reg][0], reg, Math.floor(G.t * 3) % 2), m0 = MON[(FOES[p.q.kind] || FOES.fetch)[reg][0]]; blit(c, pk, x + w - 12 - m0.w / 2, sy + 130 - m0.h); }
-  // hjältarna
-  const ordered = B.heroes.slice().sort((h1, h2) => H_POS[h1.i][1] - H_POS[h2.i][1]);
-  for (const h of ordered) {
-    let [hx, hy] = heroPos(h);
-    const down = phase === 'fight' && (h.hp <= 0 || (B.retreat && h.hp <= h.max * 0.25));
-    let step = walking ? 1 + (Math.floor(G.t * (run ? 13 : 6) + h.i) % 2) : 0;
-    if (h.act) {
-      const t = h.act.t, th = actHit(h, true), te = actEnd(h, true);
-      const tgt = MELEE[h.cls] && B.foes.find((fo) => !fo.dead);
-      const dist = tgt ? Math.max(10, foePos(tgt, w)[0] - hx - 14) : 10;
-      const k = t < th ? t / th : Math.max(0, 1 - (t - th) / (te - th));
-      hx += Math.round(dist * (MELEE[h.cls] ? k * k * (3 - 2 * k) : k)); step = 1;
-      if (MELEE[h.cls] && t < th) hy -= Math.round(Math.sin(k * Math.PI) * 4);
-    }
-    if (run) { hx -= 4; for (let k2 = 0; k2 < 3; k2++) { const ph = (G.t * 3 + h.i * 0.37 + k2 / 3) % 1; c.save(); c.globalAlpha = 0.7 * (1 - ph); rect(c, x + hx + 16 + ph * 16 + shake, sy + H_POS[h.i][1] - 3 - ph * 4, 3 + Math.round(ph * 3), 2 + Math.round(ph * 2), PAL.vit); c.restore(); } }
-    if (h.hurt > 0) hx -= 2;
-    if (B.clear > 0 || phase === 'home') hy -= Math.abs(Math.sin(G.t * 8 + h.i)) * 3 | 0;
-    shadow(c, x + hx + 9 + shake, sy + H_POS[h.i][1], 6, 1);
-    const flip = phase === 'back';      // a1: på hemvägen tittar de åt hemhållet
-    if (h.hurt > 0 && Math.floor(G.t * 20) % 2) { c.save(); c.globalAlpha = 0.5; blitF(c, A.hero(h.h, step, true), x + hx + shake, sy + hy, flip); c.restore(); }
-    else blitF(c, A.hero(h.h, step, down || run || Math.floor(G.t * 0.7 + h.i) % 7 === 0), x + hx + shake, sy + hy + (down ? 2 : 0), flip);
-    if (down) for (let k = 0; k < 3; k++) { const an = G.t * 4 + k * 2.1; rect(c, x + hx + 9 + Math.cos(an) * 6, sy + hy - 2 + Math.sin(an) * 2, 2, 2, PAL.gul0); }
-    // utropstecken när monstren dyker upp
-    if (B.alarm > 0 || (phase === 'out' && f > OUT - 0.04)) { rect(c, x + hx + 8, sy + hy - 10, 3, 6, PAL.kontur); rect(c, x + hx + 8, sy + hy - 3, 3, 2, PAL.kontur); rect(c, x + hx + 9, sy + hy - 9, 1, 4, PAL.rod1); rect(c, x + hx + 9, sy + hy - 2, 1, 1, PAL.rod1); }
-    if (h.cheer > 0) A.icon(c, 'heart', x + hx + 1, sy + hy - 14 - (1 - h.cheer / 1.2) * 8, { alpha: Math.min(1, h.cheer * 2) });
-    if (phase === 'back' && p.res !== 'fail' && h.i === 0) A.icon(c, 'bag', x + hx + 1, sy + hy - 16);
-    if (phase === 'fight' || phase === 'home') hit(x + hx - 2, sy + hy - 2, 22, 33, () => { if (h.hp > 0 && phase === 'fight') { h.cheer = 1.2; h.atb = Math.min(0.99, h.atb + 0.3); play('tap', 0.5, 1.4); bumpDaily('cheer5'); if (!S.seen.cheer) { S.seen.cheer = 1; G.st8('heja'); } } }, { quiet: true });
-  }
-  // monstren
-  if (phase === 'fight') for (const fo of B.foes) {
-    const m = MON[fo.type], [fx, fy0] = foePos(fo, w); let fx2 = fx, fy = fy0;
-    if (fo.dead && fo.dead > 0.6) continue;
-    if (fo.act) { const t = fo.act.t; fx2 -= t < 0.16 ? t / 0.16 * 10 : Math.max(0, 10 - (t - 0.16) / 0.26 * 10); }
-    if (fo.hurt > 0) fx2 += 2;
-    if (m.fly) fy += Math.round(Math.sin(G.t * 4 + fo.i) * 2);
-    const im = monSpr(fo.type, reg, Math.floor(G.t * 3 + fo.i) % 2);
-    shadow(c, x + fx + m.w / 2 + shake, sy + F_FEET[fo.i], Math.max(4, m.w / 3), 1);
-    c.save();
-    if (fo.dead) { c.globalAlpha = Math.max(0, 1 - fo.dead / 0.6); fy += fo.dead * 10; }
-    else if (fo.hurt > 0 && Math.floor(G.t * 20) % 2) c.globalAlpha = 0.45;
-    if (fo.type === 'ghost' && !fo.dead) c.globalAlpha *= 0.85;
-    blit(c, im, x + fx2 + shake, sy + fy); c.restore();
-    if (!fo.dead) { const bw = Math.max(12, m.w - 2); rect(c, x + fx + (m.w - bw) / 2 - 1, sy + fy0 - 5, bw + 2, 4, PAL.kontur); rect(c, x + fx + (m.w - bw) / 2, sy + fy0 - 4, Math.round(bw * fo.hp / fo.max), 2, fo.hp / fo.max > 0.35 ? PAL.rod1 : PAL.glod1); }
-  }
-  // effekter
-  for (const e of B.fx) {
-    const ex = (v) => x + v + shake;
-    if (e.k === 'slash') { const n = Math.min(5, Math.floor(e.t / 0.05)); for (let i = 0; i < n; i++) { rect(c, ex(e.x - 6 + i * 3), sy + e.y - 6 + i * 3, 3, 2, i % 2 ? PAL.vit : PAL.sten0); } }
-    else if (e.k === 'stab') { if (e.t < 0.25) { rect(c, ex(e.x - 7), sy + e.y - 1, 12, 1, PAL.gul0); rect(c, ex(e.x - 4), sy + e.y + 3, 9, 1, PAL.vit); } }
-    else if (e.k === 'slam') { const r = 4 + e.t * 40; for (let k = 0; k < 10; k++) { const an = k / 10 * Math.PI * 2; rect(c, ex(e.x + Math.cos(an) * r), sy + e.y + Math.sin(an) * r * 0.5, 2, 2, k % 2 ? PAL.glod1 : PAL.gul0); } }
-    else if (e.k === 'claw') { if (e.t < 0.25) for (let i = 0; i < 3; i++) rect(c, ex(e.x - 4 + i * 3), sy + e.y - 5, 1, 9, PAL.rod1); }
-    else if (e.k === 'heal') { for (let k = 0; k < 4; k++) { const yy = sy + e.y - e.t * 30 - k * 5; rect(c, ex(e.x - 5 + k * 3), yy, 3, 1, PAL.gras0); rect(c, ex(e.x - 4 + k * 3), yy - 1, 1, 3, PAL.gras0); } }
-    else if (e.dur) {
-      const t = Math.min(1, e.t / e.dur), px0 = e.x0 + (e.x1 - e.x0) * t, py0 = e.y0 + (e.y1 - e.y0) * t - Math.sin(t * Math.PI) * (e.k === 'arrow' ? 6 : 10);
-      if (t < 1) {
-        if (e.k === 'arrow') { rect(c, ex(px0 - 6), sy + py0, 7, 1, PAL.tra2); rect(c, ex(px0), sy + py0 - 1, 2, 3, PAL.sten0); rect(c, ex(px0 - 7), sy + py0 - 1, 2, 3, PAL.rod1); }
-        else { const col = e.k === 'water' ? PAL.vat1 : PAL.lila1; rect(c, ex(px0 - 2), sy + py0 - 2, 5, 5, PAL.kontur); rect(c, ex(px0 - 1), sy + py0 - 1, 3, 3, col); rect(c, ex(px0 - 1), sy + py0 - 1, 1, 1, PAL.vit); for (let k = 1; k < 4; k++) rect(c, ex(px0 - k * 4), sy + py0 + Math.sin(G.t * 20 + k) * 2, 1, 1, col); }
-      } else { for (let k = 0; k < 6; k++) { const an = k + e.t * 9, r2 = (e.t - e.dur) * 60; rect(c, ex(e.x1 + Math.cos(an) * r2), sy + e.y1 + Math.sin(an) * r2, 2, 2, e.k === 'water' ? PAL.vat0 : PAL.lila0); } }
-    }
-  }
-  for (const n of B.nums) text(c, n.s, x + n.x + shake, sy + n.y - n.t * 14, { align: 'c', color: n.col, outline: PAL.kontur });
-  // banderoll
-  if (B.banner && B.banner.t < 1.8) { const bw = textW(B.banner.s) + 16; panel(c, x + w / 2 - bw / 2, sy + 8, bw, 15, 'dark'); text(c, B.banner.s, x + w / 2, sy + 11, { align: 'c', color: B.banner.col }); }
-  if (phase === 'home') { shadow(c, x + w - 49, sy + 152, 10, 1); blit(c, A.chestSpr(Math.floor(G.t * 2) % 2 === 0), x + w - 60, sy + 136); }
-  c.restore();
-  rect(c, x, sy + SH, w, 1, PAL.kontur);
-  G.toastY = sy + SH - 34;
-  // resan som en linje: gillet → striden → hem
-  let y = sy + SH + 6;
-  const lx = x + 22, lw = w - 44;
-  A.icon(c, 'guild', x + 3, y - 2); A.icon(c, 'risk', lx + lw * (OUT + BACK) / 2 - 8, y - 2); A.icon(c, 'chest', x + w - 19, y - 2);
-  rect(c, lx, y + 6, lw, 2, PAL.tra3); rect(c, lx + lw * OUT, y + 6, lw * (BACK - OUT), 2, PAL.rod2);
-  rect(c, lx, y + 6, Math.round(lw * f), 2, PAL.gul1);
-  blit(c, A.mini(B.heroes[0]?.cls || 'knight', walking ? Math.floor(G.t * 5) % 2 : 0), lx + lw * f - 4, y);
-  y += 20;
-  const status = phase === 'home' ? L(['Home! Open the chest', 'Hemma! Öppna kistan']) : phase === 'out' ? L(['On the road to {0}', 'På väg till {0}'], regName(reg)) : phase === 'back' ? (p.res === 'fail' ? L(['Heading home', 'På väg hem']) : L(['Heading home with the loot', 'På väg hem med bytet'])) : B.retreat ? L(['Too strong! Retreat!', 'För starka! Reträtt!'])
-    : B.won === B.wave && B.clear <= 0 ? (B.wave >= waves(p) ? L(['All fights won!', 'Alla strider vunna!']) : L(['Resting before the next fight', 'Vilar inför nästa strid']))
-      : L(['Fight {0}/{1}', 'Strid {0}/{1}'], Math.min(B.wave, waves(p)), waves(p));
-  const hl = home ? '' : L(['Home in {0}', 'Hemma om {0}'], fmtTime(left));
-  text(c, fit(status, w - 12 - textW(hl)), x + 4, y, { color: PAL.pap0 });
-  if (!home) text(c, hl, x + w - 4, y, { align: 'r', color: PAL.gul1 });
-  y += 14;
-  // hjältarna: liv och laddning
-  for (const h of B.heroes) {
-    panel(c, x + 4, y, w - 8, 22, 'pap');
-    A.portrait(c, h.h, x + 6, y + 2);
-    text(c, fit(h.name, 70), x + 27, y + 2, { color: PAL.ink });
-    text(c, L(['Lv {0}', 'Nv {0}'], h.lvl), x + 27, y + 11, { color: PAL.tra3 });
-    const mx = x + 104, mw = w - 116;
-    meter(c, mx, y + 4, mw, 5, h.hp / h.max, h.hp / h.max > 0.35 ? 'gras' : 'rod');
-    meter(c, mx, y + 13, mw, 4, phase === 'fight' ? h.atb : 1, h.cheer > 0 ? 'gul' : 'kri');
-    y += 24;
-  }
-  if (phase === 'fight' && !B.retreat && B.won !== B.wave) { text(c, L(['Tap a hero to cheer them on!', 'Tryck på en hjälte för att heja på!']), x + w / 2, y + 2, { align: 'c', color: PAL.gul1 }); }
-  // knapp längst ner
-  const by = a.y + a.h - 28;
-  if (home) button(c, x + 20, by, w - 40, 22, L(['Open the chest', 'Öppna kistan']), () => { const pp = p; G.go('guild'); G.openHome(pp); }, { kind: 'go', icon: 'chest' });
-  else if (horsesOk() && left > 10 * 60e3) button(c, x + 20, by, w - 40, 22, S.horses > 0 ? L(['Swift Horses ({0})', 'Snabba hästar ({0})'], S.horses) : L(['Swift Horses {0}', 'Snabba hästar {0}'], priceText('hastar')), () => G.hurry(), { kind: 'gold', icon: 'horse' });
-  void CLASSES; void REGIONS; void useHorse; void say1;
+  if (s.flyr) { x -= 4; for (let i = 0; i < 3; i++) { const u = (G.t * 3 + h.i * 0.37 + i / 3) % 1; blek(c, 0.7 * (1 - u), () => ruta(c, x + 20 + u * 16, fot - 3 - u * 4, 3 + Math.round(u * 3), 2 + Math.round(u * 2), PAL.vit)); } }
+  if (h.hurt > 0) x -= 2;
+  if (B.clear > 0 || s.fas === 'home') y -= Math.floor(Math.abs(Math.sin(G.t * 8 + h.i)) * 3);
+  skugga(c, x + 9, fot, 6, 1);
+  const blundar = nere || s.flyr || h.hurt > 0 || Math.floor(G.t * 0.7 + h.i) % 7 === 0;
+  blek(c, h.hurt > 0 && blinkar() ? 0.5 : 1, () => bild(c, hero(h.h, bit, blundar), x, y + (nere ? 2 : 0), s.fas === 'back'));
+  if (nere) for (let i = 0; i < 3; i++) { const v = G.t * 4 + i * 2.1; ruta(c, x + 9 + Math.cos(v) * 6, y - 2 + Math.sin(v) * 2, 2, 2, PAL.gul0); }
+  if (B.alarm > 0 || s.skymt) skriv(c, '!', x + 9, y - 11, { mitt: true, farg: PAL.rod1, kant: PAL.kontur });
+  if (h.cheer > 0) blek(c, Math.min(1, h.cheer * 2), () => icon(c, 'heart', x + 1, y - 14 - (1 - h.cheer / 1.2) * 8));
+  if (s.fas === 'back' && B.p.res !== 'fail' && !h.i) icon(c, 'bag', x + 1, y - 16);
+  if (s.fas === 'fight') yta(s.x + px - 3, s.y + py - 3, 24, 35, () => heja(h), true);
+}
+function heja(h) {
+  if (h.hp <= 0) return;
+  h.cheer = 1.2; h.atb = Math.min(0.99, h.atb + 0.3); play('tap', 0.5, 1.4); bumpDaily('cheer5');
+  if (!S.seen.cheer) { S.seen.cheer = 1; G.st8('heja'); }
+}
+function malaMonster(c, f, s) {
+  if (f.dead > 0.6) return;
+  const m = MON[f.type], [px, py] = foePos(f, s.w), t = f.act?.t; let x = px, y = py;
+  if (f.act) x -= t < 0.16 ? t / 0.016 : Math.max(0, 10 - (t - 0.16) / 0.026);
+  if (f.hurt > 0) x += 2; if (m.fly) y += Math.round(Math.sin(G.t * 4 + f.i) * 2); if (f.dead) y += f.dead * 10;
+  skugga(c, s.x + px + m.w / 2, s.y + F_FEET[f.i], Math.max(4, m.w / 3), 1);
+  blek(c, f.dead ? 1 - f.dead / 0.6 : f.hurt > 0 && blinkar() ? 0.45 : f.type === 'ghost' ? 0.85 : 1, () => bild(c, monSpr(f.type, B.p.q.r, Math.floor(G.t * 3 + f.i) % 2), s.x + x, s.y + y));
+  if (!f.dead) { const b = Math.max(14, m.w); ror(c, s.x + px + (m.w - b) / 2, s.y + py - 6, b, 4, f.hp / f.max, f.hp / f.max > 0.35 ? 'liv' : 'glod'); }
+}
+// en ring av gnistor
+const ring = (c, x, y, r, n, tonA, tonB, platt = 1, vrid = 0) => { for (let i = 0; i < n; i++) { const v = i / n * Math.PI * 2 + vrid; ruta(c, x + Math.cos(v) * r, y + Math.sin(v) * r * platt, 2, 2, i % 2 ? tonA : tonB); } };
+const EFFEKT = {
+  slash(c, x, y, t) { for (let i = 0; i < Math.min(5, t * 20); i++) ruta(c, x - 6 + i * 3, y - 6 + i * 3, 3, 2, i % 2 ? PAL.vit : PAL.sten0); },
+  stab(c, x, y, t) { if (t < 0.25) { ruta(c, x - 7, y - 1, 12, 1, PAL.gul0); ruta(c, x - 4, y + 3, 9, 1, PAL.vit); } },
+  slam(c, x, y, t) { ring(c, x, y, 4 + t * 40, 10, PAL.glod1, PAL.gul0, 0.5); },
+  claw(c, x, y, t) { if (t < 0.25) for (const dx of [-4, -1, 2]) ruta(c, x + dx, y - 5, 1, 9, PAL.rod1); },
+  heal(c, x, y, t) { for (let i = 0; i < 4; i++) { const gx = x - 5 + i * 3, gy = y - t * 30 - i * 5; ruta(c, gx, gy, 3, 1, PAL.gras0); ruta(c, gx + 1, gy - 1, 1, 3, PAL.gras0); } },
 };
-// öppnar vyn för en grupp (från raden i gillet, kartan eller gruppens ruta)
-export function watch(p, from = G.screen) { if (!p) return; if (G.modal) G.close(); G.go('watch', { id: p.id, from: from === 'watch' ? 'guild' : from }); bumpDaily('watch1'); G.onWatch?.(); G.st8(S.seen.watched ? 'titta' : 'forsta_titta'); if (!S.seen.watched) S.seen.watched = 1; }
+const SKOTT = { arrow: [6, PAL.rod1], water: [10, PAL.vat1, PAL.vat0], orb: [10, PAL.lila1, PAL.lila0] };
+function malaEffekt(c, e, s) {
+  if (!e.dur) return EFFEKT[e.k](c, s.x + e.x, s.y + e.y, e.t);
+  const [bage, ton, ljus] = SKOTT[e.k], t = e.t / e.dur;
+  if (t >= 1) return ring(c, s.x + e.x1, s.y + e.y1, (e.t - e.dur) * 60, 6, ljus || PAL.gul0, ton, 1, e.t * 9);
+  const x = s.x + e.x0 + (e.x1 - e.x0) * t, y = s.y + e.y0 + (e.y1 - e.y0) * t - Math.sin(t * Math.PI) * bage;
+  if (e.k === 'arrow') { ruta(c, x - 6, y, 7, 1, PAL.tra2); ruta(c, x, y - 1, 2, 3, PAL.sten0); ruta(c, x - 7, y - 1, 2, 3, ton); return; }
+  kloss(c, x - 2, y - 2, 5, 5, PAL.kontur); ruta(c, x - 1, y - 1, 3, 3, ton); ruta(c, x - 1, y - 1, 1, 1, PAL.vit); for (let i = 1; i < 4; i++) ruta(c, x - i * 4, y + Math.sin(G.t * 20 + i) * 2, 1, 1, ton);
+}
+function scenen(c, x, y, w, p, fas, del, dt) {
+  const skak = B.shake ? Math.round(Math.sin(G.t * 60) * 2) : 0, flyr = fas === 'back' && p.res === 'fail', gar = fas === 'out' || fas === 'back', skymt = fas === 'out' && del > OUT - 0.04;
+  const s = { x: x + skak, y, w, fas, flyr, gar, skymt };
+  if (gar) B.scroll = (B.scroll || 0) + dt * (fas === 'out' ? 16 : flyr ? -38 : -16);
+  inom(c, x, y, w, SH, () => {
+    drawLand(c, s.x, y, w, p.q.r, B.scroll || 0, G.t);
+    if (skymt) { const typ = (FOES[p.q.kind] || FOES.fetch)[p.q.r][0], m = MON[typ]; bild(c, monSpr(typ, p.q.r, Math.floor(G.t * 3) % 2), x + w - 12 - m.w / 2, y + 130 - m.h); }
+    for (const h of [...B.heroes].sort((a, b) => H_POS[a.i][1] - H_POS[b.i][1])) malaHjalte(c, h, s);
+    if (fas === 'fight') for (const f of B.foes) malaMonster(c, f, s);
+    for (const e of B.fx) malaEffekt(c, e, s);
+    for (const n of B.nums) skriv(c, n.s, s.x + n.x, y + n.y - n.t * 14, { mitt: true, farg: n.col, kant: PAL.kontur });
+    if (fas === 'home') { skugga(c, x + w - 49, y + 152, 10, 1); bild(c, chestSpr(Math.floor(G.t * 2) % 2 === 0), x + w - 60, y + 136); }
+    if (B.banner && B.banner.t < 1.8) skylt(c, B.banner.s, x + w / 2, y + 26, { mitt: true, ton: 'natt', farg: B.banner.col });
+  });
+}
+function laget(p, fas, reg) {
+  if (fas === 'home') return L(['Home! Open the chest', 'Hemma! Öppna kistan']);
+  if (fas === 'out') return L(['On the road to {0}', 'På väg till {0}'], reg);
+  if (fas === 'back') return p.res === 'fail' ? L(['Heading home', 'På väg hem']) : L(['Heading home with the loot', 'På väg hem med bytet']);
+  if (B.retreat) return L(['Too strong! Retreat!', 'För starka! Reträtt!']);
+  if (B.won !== B.wave || B.clear > 0) return L(['Fight {0}/{1}', 'Strid {0}/{1}'], Math.min(B.wave, waves(p)), waves(p));
+  return B.wave >= waves(p) ? L(['All fights won!', 'Alla strider vunna!']) : L(['Resting before the next fight', 'Vilar inför nästa strid']);
+}
+// Överst scenen, kant i kant. Under den resan på en pergamentremsa och hjältarna sida vid sida med liv och laddning.
+rum('watch', (c, a, dt) => {
+  const p = S.parties.find((q) => q.id === G.data?.id); bakgrund(c, a.y, a.h);
+  if (!p) return void G.go('guild');
+  if (B?.id !== p.id) newBattle(p);
+  const kvar = p.t1 - now(), hemma = kvar <= 0, del = Math.max(0, Math.min(1, 1 - kvar / (p.t1 - p.t0))), fas = fasFor(del, hemma), reg = omrade(p.q.r), { x, b } = a;
+  if (fas !== B.phase) bytFas(p, fas, del);
+  B.tw = vagFor(p, del); B.alarm = Math.max(0, (B.alarm || 0) - dt); stepBattle(dt, b);
+  let y = a.y + 2; scenen(c, x, y, b, p, fas, del, dt);
+  mynt(c, x + 17, y + 18, 12, 'back', () => G.go(G.data?.from || 'guild'), { ton: 'tra' });
+  skylt(c, kort(`${uppdrag(p.q)} · ${reg}`, b - 46), x + 34, y + 10); y += SH; ruta(c, 0, y, V.W, 2, PAL.kontur); G.toastY = y - 34;
+
+  papper(c, x + 4, y + 5, b - 8, 38); const vx = x + 24, vb = b - 48, vy = y + 33;
+  const tid = hemma ? '' : L(['Home in {0}', 'Hemma om {0}'], klockslag(kvar)); skriv(c, kort(laget(p, fas, reg), b - 26 - textW(tid)), x + 10, y + 9); skriv(c, tid, x + b - 10, y + 9, { hoger: true, farg: PAL.kri3 });
+  for (let i = 0; i < vb; i += 5) { const f = i / vb; ruta(c, vx + i, vy, 3, 2, f < del ? PAL.glod2 : f > OUT && f < BACK ? PAL.rod0 : PAL.pap3); }
+  icon(c, 'guild', x + 6, y + 23); icon(c, 'risk', vx + vb * (OUT + BACK) / 2 - 8, y + 21); icon(c, 'chest', x + b - 23, y + 23); bild(c, mini(B.heroes[0]?.cls || 'knight', fas === 'out' || fas === 'back' ? Math.floor(G.t * 5) % 2 : 0), vx + vb * del - 4, y + 21); y += 48;
+
+  const kb = Math.floor((b - 8 - 4 * (B.heroes.length - 1)) / B.heroes.length), smal = Math.min(kb, 112), start = x + (b - smal * B.heroes.length - 4 * (B.heroes.length - 1)) / 2;
+  B.heroes.forEach((h, i) => {
+    const hx = Math.round(start + i * (smal + 4)), del2 = h.hp / h.max, mitt = hx + smal / 2;
+    papper(c, hx, y, smal, 53, h.cheer > 0 ? 'guld' : 'papper'); if (fas === 'fight') yta(hx, y, smal, 53, () => heja(h), true);
+    skriv(c, kort(h.name, smal - 8), mitt, y + 4, { mitt: true }); skriv(c, niva(h.lvl), mitt, y + 15, { mitt: true, farg: PAL.tra3 });
+    ror(c, hx + 5, y + 28, smal - 10, 7, del2, del2 > 0.35 ? 'kraft' : 'liv'); ror(c, hx + 5, y + 39, smal - 10, 5, fas === 'fight' ? h.atb : 1, h.cheer > 0 ? 'guld' : 'rykte');
+  }); y += 60;
+  if (fas === 'fight' && !B.retreat && B.won !== B.wave) skriv(c, kort(L(['Tap a hero to cheer them on!', 'Tryck på en hjälte för att heja på!']), b - 8), x + b / 2, y, { mitt: true, farg: PAL.gul1, skugga: PAL.kontur });
+  const ky = a.y + a.h - 29;
+  if (hemma) knapp(c, x + 18, ky, b - 36, 25, L(['Open the chest', 'Öppna kistan']), () => { G.go('guild'); G.openHome(p); }, { ton: 'glod', ikon: 'chest' });
+  else if (horsesOk() && kvar > 6e5) knapp(c, x + 18, ky, b - 36, 25, S.horses > 0 ? L(['Swift Horses ({0})', 'Snabba hästar ({0})'], S.horses) : L(['Swift Horses {0}', 'Snabba hästar {0}'], priceText('hastar')), () => G.hurry(), { ton: 'guld', ikon: 'horse' });
+});
+// öppnar vyn för en grupp
+export function watch(p, fran = G.screen) {
+  if (!p) return;
+  if (G.modal) G.close();
+  G.go('watch', { id: p.id, from: fran === 'watch' ? 'guild' : fran }); bumpDaily('watch1'); hander('titta');
+  G.st8(S.seen.watched ? 'titta' : 'forsta_titta'); S.seen.watched = 1;
+}
 G.watch = watch;
 export const _strid = { MON, FOES, get B() { return B; } };
-// s4: odjuret på tavlan och i rutan
-G.beastSpr = (type, reg) => monSpr(type, reg, Math.floor(G.t * 2) % 2);
-G.beastSize = (type) => MON[type];
+// provens grafikark ritar odjuren härifrån
+G.beastSpr = (typ, r) => monSpr(typ, r, 0);

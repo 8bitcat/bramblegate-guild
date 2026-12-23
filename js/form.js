@@ -14,7 +14,7 @@ export function spr(key, w, h, fn, outline = true, ox = 0, oy = 0) {
   let c = cache.get(key);
   if (!c) {
     const P = A.Pix(w + ox * 2, h + oy * 2); let Q = P;
-    if (ox || oy) { Q = Object.create(P); for (const f of ['px', 'get', 'rect', 'ram', 'ellips', 'dither', 'skugga']) Q[f] = (x, y, ...r) => P[f](x + ox, y + oy, ...r); Q.linje = (a, b, d, e, col) => P.linje(a + ox, b + oy, d + ox, e + oy, col); }
+    if (ox || oy) { Q = Object.create(P); for (const f of ['px', 'get', 'rect', 'ram', 'ellips', 'skugga']) Q[f] = (x, y, ...r) => P[f](x + ox, y + oy, ...r); Q.linje = (a, b, d, e, col) => P.linje(a + ox, b + oy, d + ox, e + oy, col); }
     fn(Q); if (outline) P.kontur();
     c = P.canvas(); c.ox = ox; c.oy = oy; cache.set(key, c);
   }

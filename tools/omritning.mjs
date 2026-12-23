@@ -6,6 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const LANG = (process.argv.join(' ').match(/--lang (\w+)/) || [])[1] || 'sv', [VB, VH, VD] = ((process.argv.join(' ').match(/--vp (\S+)/) || [])[1] || '390x844x2').split('x').map(Number);
 const LAGE = process.argv[2] || 'efter', FILTER = (process.argv[3] || '').startsWith('--') ? '' : process.argv[3] || '';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const ROOT = path.resolve(arg('root', LAGE === 'fore' ? 'tools/out/fore-src' : '.')), UT = arg('ut', 'tools/out/omritning');
@@ -83,6 +84,11 @@ export const SCENER = [
   ['ruta-utseende', [() => { const { S, G } = window.__sh; S.stats.quests = 200; G.show('decor'); }], 500],
   ['ruta-prestationer', ruta('ach'), 500], ['ruta-fest', ruta('fest'), 500, LYKT], ['ruta-festpass', ruta('pass'), 500, LYKT],
   ['ruta-omrade', ruta('region', { r: 2 }), 500], ['ruta-mer', ruta('more'), 600], ['ruta-sprak', ruta('lang'), 500], ['ruta-guide', ruta('guide'), 500], ['ruta-smedja', ruta('forge'), 500],
+  ['mer-ute', [() => { const { S, ST } = window.__sh, n = ST.now(), N2 = S.board.notes; S.lend = 0; S.parties.push({ id: 'u1', q: N2[0], heroes: [1, 2, 3], guest: null, t0: n - 2e6, t1: n + 4e6, res: 'ok', seed: 1 }, { id: 'u2', q: N2[1], heroes: [4, 5], guest: null, t0: n - 6e5, t1: n + 3e5, res: 'ok', seed: 1 }); S.heroes[5].hurt = n + 2e6; }], 900],
+  ['mer-hjaltar', [() => { const { S, ST, G } = window.__sh, n = ST.now(); S.parties.push({ id: 'u1', q: S.board.notes[0], heroes: [1, 2], guest: null, t0: n - 2e6, t1: n + 4e6, res: 'ok', seed: 1 }); S.heroes[4].hurt = n + 2e6; S.lend = 3; G.go('heroes'); }], 600],
+  ['mer-vanner', [async () => { const { G } = window.__sh, { vanner } = await import('/js/vanner.js'); vanner.lista = async () => ({ vanner: [{ kod: '111222', namn: 'Merry Otter', rang: 812, streak: 4, inne: true, lanad: { klass: 'smith', niva: 5, namn: 'Tuva' } }, { kod: '333444', namn: 'Bold Fox', rang: 77, inne: false }] }); G.go('friends'); }], 900],
+  ['mer-kod', ruta('kod', { siffror: '482' }), 500], ['mer-bordkop', ruta('busy'), 500], ['mer-erbjudande', ruta('offer'), 500], ['mer-hastar', ruta('horses'), 500], ['mer-notis', ruta('notis'), 500], ['mer-nytt', ruta('news'), 500],
+  ['mer-lana', ruta('lend'), 500], ['mer-saker', ruta('items', { id: 1, s: 'w' }), 500], ['mer-beloning', ruta('reward', { icon: 'map', title: 'Nytt område: Dimskogen!', body: 'Ryktet har nått 20.' }), 500], ['mer-flerspel', ruta('flerspel'), 900],
   ['ark-hjaltar', ark('hjaltar', 5), 300], ['ark-smafigurer', ark('mini', 8), 300], ['ark-monster', ark('monster', 5), 300], ['ark-monster-omraden', ark('monster2', 7), 300],
   ['ark-ikoner', ark('ikoner', 5), 300], ['ark-saker', ark('saker', 5), 300],
 ];
@@ -100,12 +106,12 @@ const ko = SCENER.filter(([n]) => !FILTER || FILTER.split(',').some((f) => n.sta
 const arbeta = async () => {
   for (let s; (s = ko.shift());) {
     const [namn, gor, vanta, dag = N] = s;
-    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), pg = await ctx.newPage();
+    const ctx = await br.newContext({ viewport: { width: VB, height: VH }, deviceScaleFactor: VD }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => fel.push(`${namn}: ${e.message} ${(e.stack || '').split('\n')[1] || ''}`));
     await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
     try {
-      await pg.addInitScript(() => localStorage.setItem('bramblegate.lang', 'sv'));
-      await pg.goto(`http://127.0.0.1:${PORT}/index.html?lang=sv&notch&testkop=1&dag=${dag}`);
+      await pg.addInitScript((l) => localStorage.setItem('bramblegate.lang', l), LANG);
+      await pg.goto(`http://127.0.0.1:${PORT}/index.html?lang=${LANG}${VH / VB > 2 ? '&notch' : ''}&testkop=1&dag=${dag}`);
       await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 15000 });
       await pg.evaluate(spelare); await pg.waitForTimeout(250);
       if (gor) await pg.evaluate(gor[0], gor[1]);

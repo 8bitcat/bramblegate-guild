@@ -55,7 +55,7 @@ function splash() {
   g.fillStyle = hex(PLUM[2]); g.fillRect(0, 0, N, N);
   // varmt sken bakom gänget
   const P = ARK.Pix(N, N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = Math.hypot(x - N / 2, (y - 100) * 1.3); if (d < 34) P.px(x, y, ARK.bayer(x, y) < 0.5 ? PLUM[0] : PLUM[1]); else if (d < 48) P.px(x, y, PLUM[1]); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = Math.hypot(x - N / 2, (y - 100) * 1.3); if (d < 34) P.px(x, y, (x + y) % 2 === 0 ? PLUM[0] : PLUM[1]); else if (d < 48) P.px(x, y, PLUM[1]); }
   g.drawImage(P.canvas(), 0, 0);
   const hs = [{ cls: 'witch', skin: 1, hair: 5 }, { cls: 'knight', skin: 0, hair: 0 }, { cls: 'thief', skin: 2, hair: 2 }];
   hs.forEach((h, i) => { const x = N / 2 - 30 + i * 21, y = 84 + (i === 1 ? -2 : 0); g.fillStyle = 'rgba(42,28,30,0.5)'; g.fillRect(x + 3, y + 27, 12, 2); { const im = A.hero(h, 0, false); g.drawImage(im, x - im.ox, y - im.oy); } });
