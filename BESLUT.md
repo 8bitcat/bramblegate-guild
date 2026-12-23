@@ -134,3 +134,6 @@
 - 2026-12-23 Sparfil från 1.3.0 provad med `tools/spar-prov.mjs`: 7 hjältar, 3 föremål, 6 köp och 2 berättelser är oförändrade efter laddning och omstart.
 - 2026-12-23 `bash tools/alla-prov.sh` kör alla 17 prov på ungefär en minut, även Safaris motor (`webkit-prov.mjs`). Alla är gröna.
 - 2026-12-23 Självuppdatering 1.3.1 «A brand new guild hall» är ute (288ece2, tagg v1.3.1). version.json och sha256 06e10002…5d96 stämmer på Pages, och paketet har 0 Sonniss-filer.
+- 2026-12-23 **1.3 (bygge 8) är inskickad till App Review 09:01**, inskick 231df82e-46bf-412b-8e0e-2fe3a0943fce, AFTER_APPROVAL, Kina av. Inga nya köp. Bygget är VALID, IN_BETA_TESTING och INSTALLED hos Carl. Rekommenderade val:
+  - Game Center-bilderna: sex av 16 prestationer har nya bilder på alla språk, och de andra tio byts efter godkännandet. Apples timkvot delas av alla spel och inskicken går först.
+  - Nyheterna fick en rad om den ombyggda gillesalen på alla 15 språk, och granskningsanteckningarna beskriver de nya knapparna.

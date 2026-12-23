@@ -5,7 +5,7 @@
 - **Likhetskollen:** 11 % mot Pixel Heroes (41 % före), 12 % mot pixel-heroes-forslag och högst 2 % mot övriga spel. Gränsen är 30 %.
   state.js och data.js är medvetet orörda (sparfil, priser, regler). Nästan alla rader som fortfarande är lika ligger där.
 - **App Store 1.3 (bygge 8):** VALID, IN_BETA_TESTING och INSTALLED hos Carl. Texter, 270 butiksbilder och granskningsanteckningar är nya.
-  INSKICKSRAD
+  **Inskickad 23 dec 09:01**, inskick 231df82e-46bf-412b-8e0e-2fe3a0943fce, WAITING_FOR_REVIEW, AFTER_APPROVAL, Kina av (174 länder på).
 - **Game Center-bilderna är bara delvis bytta.** Klara på alla 15 språk: first_quest, quests_25, quests_100, great_10, mistwood, saltcoast (de som står i
   `tools/out/gcbilder.log`). De andra tio har kvar sina gamla bilder. Ingen språkversion saknar bild (240 av 240 kollade 23 dec).
   **Efter godkännandet av 1.3:** kör `node asc/asc-gamecenter.mjs bilder --om`, bara en uppladdning åt gången, och vänta till nästa timme vid 429
