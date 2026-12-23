@@ -1,6 +1,22 @@
-# Överlämning – Bramblegate Guild / Hero Guild Manager (2026-12-18 eftermiddag: 1.2 ute, 1.2.1 släppt)
+# Överlämning – Hero Guild Manager (2026-12-23: omritningen ute som 1.3.0, App Store-versionen 1.3 väntar)
 
-## Läge nu
+## Omritningen (läs först)
+- **Självuppdatering 1.3.0** är ute med all ny grafik (master, tagg v1.3.0). Före och efter:
+  https://kingensdator.taildec823.ts.net/rapport/bramblegate-guild-omritning/
+- **App Store 1.3 är ett utkast och är inte inskickat.** Ikonen, App Store-bilderna och Game Center-bilderna i butiken är
+  alltså fortfarande de gamla. TestFlight-bygget står under Bygget nedan.
+- **Stoppet:** `likhetskoll.py` ger 41 % mot Pixel Heroes (gräns 30 %, APPLE-FEL 4.3(a)). Pixel Heroes 1.0 låg i granskning
+  när det mättes. Skicka inte in 1.3 förrän koden är under 30 % eller Carl har sagt ja trots siffran.
+- **När stoppet är löst:** `node asc/asc-gamecenter.mjs bilder --om`, `node asc/asc-gamecenter.mjs koppla 1.3`,
+  `node asc/asc-app.mjs bygge`, sedan `node asc/asc-app.mjs skicka`. PPO-test: inget pågår (kollat 23 dec).
+- Game Center-bilderna är ritade (`app/store/gamecenter/`) men inte uppladdade.
+- Verktyg: `node tools/omritning.mjs efter [filter]` (alla vyer på 20 s) och `python tools/omritning-sida.py "<läge>"` (tornsidan).
+
+## Bygget
+1.3 (7) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (23 dec, job-000472 klart). inskickskoll: 0 fel. Bygget är kopplat till utkastet 1.3.
+De nya butiksbilderna laddas upp med `node asc/asc-app.mjs bilder --om` (logg: tools/out/ascbilder.log). Bryts det: kör utan `--om`.
+
+## Läget 18 dec
 - **App Store:** 1.2 (bygge 6) «Hero Guild Manager: Idle RPG» är ute (inskick 73e3fb86, READY_FOR_DISTRIBUTION).
   - Undertiteln är «Cozy pixel fantasy quests». Namnet under ikonen är «Hero Guild». Bundle-id och SKU är oförändrade.
   - Alla tio köp är APPROVED, även de nya festpass (6848961778), hjalte3 (6848961828) och varpaket (6848962029).
@@ -13,7 +29,7 @@
 - Det finns ett tomt inskick i ASC (231df82e, READY_FOR_REVIEW) utan innehåll. Det är ofarligt, så rör det inte.
 
 ## Väntar
-1. **Inget hos Apple.** Tornet väcker sessionen om läget ändras.
+1. **1.3 väntar på likhetsstoppet,** se Omritningen ovan.
 2. **Grafikkortet:** gpu:45 (job-000119, AI-musiken) står som pausad. Starta inte om den själv.
 
 ## Nästa steg när jag väcks
