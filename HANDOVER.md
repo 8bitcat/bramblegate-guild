@@ -16,6 +16,13 @@
 1.3 (7) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (23 dec, job-000472 klart). inskickskoll: 0 fel. Bygget är kopplat till utkastet 1.3.
 De nya butiksbilderna ligger i utkastet 1.3 på alla 15 språk (`asc-app.mjs bilder --om`, klart 23 dec).
 
+## Senaste väckningen (23 dec, job-000472 klart)
+- Bygget var redan omhändertaget. Inget nytt är byggt, släppt eller inskickat. Inget jobb och ingen vakt körs.
+- Likhetskollen är omkörd: fortfarande 41 % mot Pixel Heroes. Stoppet gäller.
+- **Carl ska välja:** 1) vänta tills Pixel Heroes är godkänd och skriva om de likaste delarna till under 30 % (rekommenderat),
+  eller 2) skicka in 1.3 ändå. Frågan är ställd i chatten 23 dec och är obesvarad.
+- Apple svarade 429 (för många anrop) vid läsning. Läs tillbaka utkastet med `node asc/asc-app.mjs koll` före inskicket.
+
 ## Läget 18 dec
 - **App Store:** 1.2 (bygge 6) «Hero Guild Manager: Idle RPG» är ute (inskick 73e3fb86, READY_FOR_DISTRIBUTION).
   - Undertiteln är «Cozy pixel fantasy quests». Namnet under ikonen är «Hero Guild». Bundle-id och SKU är oförändrade.
@@ -57,7 +64,7 @@ De nya butiksbilderna ligger i utkastet 1.3 på alla 15 språk (`asc-app.mjs bil
 - **Rör inte** `app/ios/App/CapApp-SPM/Package.swift`. Bygget ändrar den, och den ska inte committas.
 
 ## Öppna frågor
-Inga.
+1.3: vänta och skilja spelen åt, eller skicka in nu? Se Senaste väckningen.
 
 ## Bevis
 - **BESLUT.md 18 dec:** sista raden om 1.2 ute och 1.2.1 (prov, sha256, 0 Sonniss).
