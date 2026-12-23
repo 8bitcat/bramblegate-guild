@@ -89,7 +89,7 @@ export function panel(c, x, y, w, h, kind = 'pap') {
   platta(c, x, y, w, h, K.edge, r); platta(c, x + 1, y + 1, w - 2, h - 2, K.lo, 1); platta(c, x + 1, y + 1, w - 2, h - 4, K.a, 1);
   rect(c, x + 2, y + 1, w - 4, 1, K.hi); rect(c, x + 1, y + 2, 1, h - 6, K.hi); rect(c, x + w - 2, y + 3, 1, h - 6, K.lo);
   if (kind === 'wood') { for (let py = y + 7; py < y + h - 4; py += 7) { rect(c, x + 2, py, w - 4, 1, K.b); rect(c, x + 2, py + 1, w - 4, 1, K.hi); } for (let i = 0; i < w * h / 160; i++) rect(c, x + 4 + rnd(i * 3 + w) * (w - 16), y + 3 + rnd(i * 5 + h) * (h - 8), 5, 1, K.b); }
-  if (K.orn && w > 30 && h > 24) for (const [ox, oy, dx, dy] of [[x + 3, y + 3, 1, 1], [x + w - 4, y + 3, -1, 1], [x + 3, y + h - 6, 1, -1], [x + w - 4, y + h - 6, -1, -1]]) {
+  if (K.orn && w > 60 && h > 34) for (const [ox, oy, dx, dy] of [[x + 3, y + 3, 1, 1], [x + w - 4, y + 3, -1, 1], [x + 3, y + h - 6, 1, -1], [x + w - 4, y + h - 6, -1, -1]]) {
     const n = big ? 5 : 3;   // hörnprydnad: en vinkel med en prick
     for (let i = 0; i < n; i++) { px(c, ox + dx * i, oy, K.orn); px(c, ox, oy + dy * i, K.orn); }
     if (big) px(c, ox + dx * 2, oy + dy * 2, K.orn);
@@ -150,10 +150,12 @@ export function tag(c, x, y, w, h, open = true) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w);
   rect(c, x + 1, y + h, w - 1, 1, PAL.skugga); platta(c, x, y, w, h, PAL.tra4, 1); rect(c, x + 1, y + 1, w - 2, h - 2, open ? PAL.pap0 : PAL.sten1); rect(c, x + 1, y + 1, w - 2, 1, open ? PAL.vit : PAL.sten0); rect(c, x + 1, y + h - 2, w - 2, 1, open ? PAL.pap2 : PAL.sten2);
 }
-// stjärna 6×6 (hjältens stjärnor och uppdragens svårighet)
-export function starS(c, x, y, on = true) {
-  const e = on ? PAL.gul3 : PAL.pap3, m = on ? PAL.gul1 : PAL.pap2;
-  rect(c, x + 2, y, 2, 6, e); rect(c, x, y + 1, 6, 3, e); rect(c, x + 1, y + 4, 4, 2, e); rect(c, x + 2, y + 1, 2, 3, m); rect(c, x + 1, y + 2, 4, 1, m); rect(c, x + 1, y + 4, 1, 1, m); rect(c, x + 4, y + 4, 1, 1, m); if (on) rect(c, x + 2, y + 1, 1, 2, PAL.gul0);
+// stjärna 6×5 (hjältens stjärnor i guld, uppdragens svårighet i glöd)
+export function starS(c, x, y, on = true, guld = false) {
+  const [h, m, l] = !on ? [PAL.pap3, PAL.pap3, PAL.pap3] : guld ? [PAL.gul1, PAL.gul2, PAL.gul3] : [PAL.glod0, PAL.glod1, PAL.glod2];
+  rect(c, x + 2, y, 2, 1, m); rect(c, x, y + 1, 6, 1, m); rect(c, x + 1, y + 2, 4, 1, m); rect(c, x + 1, y + 3, 4, 1, l); rect(c, x, y + 4, 2, 1, l); rect(c, x + 4, y + 4, 2, 1, l); rect(c, x + 2, y + 1, 1, 1, h);
 }
+// liten klocka 9×9 för listorna
+export function klocka(c, x, y) { platta(c, x, y, 9, 9, PAL.tra4); platta(c, x + 1, y + 1, 7, 7, PAL.vit, 1); rect(c, x + 7, y + 2, 1, 5, PAL.pap2); rect(c, x + 2, y + 7, 5, 1, PAL.pap2); rect(c, x + 4, y + 2, 1, 3, PAL.ink); rect(c, x + 4, y + 4, 2, 1, PAL.rod2); }
 
 export { text, textW };

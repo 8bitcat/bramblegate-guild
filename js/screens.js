@@ -1,6 +1,6 @@
 // Skärmarna i Bramblegate Guild: gillesalen med uppdragstavlan och grupperna ute, hjältarna, kartan, butiken och
 // vännerna – plus överraden (rykte, guld) och flikraden. Rutorna (uppdrag, hemkomst, hjälte …) ligger i modals.js.
-import { V, PAL, rect, panel, band, meter, shadow, blit, blitF, text, textW, wall, ceiling, platta, tag, starS } from './gfx.js';
+import { V, PAL, rect, panel, band, meter, shadow, blit, blitF, text, textW, wall, ceiling, platta, tag, starS, klocka } from './gfx.js';
 import { para, wrap, LINE } from './font.js';
 import { hit, button, iconButton, scroll, endScroll } from './ui.js';
 import { G, say1 } from './app.js';
@@ -39,9 +39,9 @@ export const specialNotes = () => [chainNote(), festNote(), expNote()].filter(Bo
 export function newBadge(c, x, y) { const lab = L(['NEW', 'NY']), tw = textW(lab) + 6; rect(c, x, y, tw, 10, PAL.kontur); rect(c, x + 1, y + 1, tw - 2, 8, PAL.rod1); text(c, lab, x + 3, y + 1, { color: PAL.vit }); return tw; }
 export const clsName = (c) => L(CLASSES[c].name);
 export const regName = (r) => L(REGIONS[r].name);
-export function stars(c, x, y, n, max = 5) { for (let i = 0; i < max; i++) starS(c, x + i * 6, y, i < n); }
+export function stars(c, x, y, n, max = 5) { for (let i = 0; i < max; i++) starS(c, x + i * 7, y, i < n); }
 // s2: hjältens stjärnor (1–3), små och guldgula
-export function heroStars(c, x, y, n) { for (let i = 0; i < (n || 1); i++) starS(c, x + i * 7, y); return (n || 1) * 7; }
+export function heroStars(c, x, y, n) { for (let i = 0; i < (n || 1); i++) starS(c, x + i * 7, y, true, true); return (n || 1) * 7; }
 export const traitName = (h) => L(TRAITS[h.trait]?.n || ['', '']);
 export function heroFrame(c, h, x, y, o = {}) {   // porträtt i en liten ram
   platta(c, x, y, 20, 20, o.dim ? PAL.sten3 : PAL.tra4, 1); rect(c, x + 1, y + 1, 18, 18, o.dim ? PAL.sten2 : PAL.pap2); if (!o.dim) { rect(c, x + 1, y + 1, 18, 1, PAL.pap3); rect(c, x + 1, y + 14, 18, 5, PAL.pap3); }
@@ -245,7 +245,7 @@ function drawBeastRow(c, x, y, w) {
   const b = beast();
   panel(c, x, y, w, 27, b.done ? 'teal' : 'dark');
   const sz = G.beastSize(b.type), sc = G.beastSpr(b.type, b.r);
-  c.save(); c.beginPath(); c.rect(x + 2, y + 2, 26, 23); c.clip(); blit(c, sc, x + 15 - sz.w / 2, y + 25 - sz.h); c.restore();
+  c.save(); c.beginPath(); c.rect(x + 2, y + 2, 26, 23); c.clip(); blit(c, sc, x + 15 - sz.w / 2, sz.h > 23 ? y + 4 : y + 25 - sz.h); c.restore();
   text(c, fit(b.done ? L(['{0} is beaten!', '{0} är besegrad!'], L(b.n)) : L(['Beast of the week: {0}', 'Veckans odjur: {0}'], L(b.n)), w - 40), x + 32, y + 4, { color: b.done ? PAL.ink : PAL.gul0 });
   if (!b.done) { meter(c, x + 32, y + 16, w - 76, 6, 1 - b.dmg / b.hp, 'rod'); text(c, `${b.hp - b.dmg}`, x + w - 6, y + 15, { align: 'r', color: PAL.pap0 }); }
   else text(c, fit(L(['A new beast comes on Monday', 'Ett nytt odjur kommer på måndag']), w - 40), x + 32, y + 15, { color: PAL.ink2 });
@@ -265,7 +265,7 @@ function drawList(c, a, ly) {
   rows.push({ t: 'head', label: L(['Quest board', 'Uppdragstavlan']) });
   notes.forEach((q) => rows.push({ t: 'note', q }));
   if (S.board.refill.length) rows.push({ t: 'refill' });
-  const hOf = (r) => (r.t === 'head' ? 14 : r.t === 'empty' || r.t === 'refill' ? 16 : 30);
+  const hOf = (r) => (r.t === 'head' ? 14 : r.t === 'empty' || r.t === 'refill' ? 16 : r.t === 'note' ? 32 : 30);
   const total = rows.reduce((s, r) => s + hOf(r), 0) + 6;
   const off = scroll(c, 'guildlist', a.x, ly + 1, a.w, lh - 1, total);
   let y = ly + 4 - off;
@@ -307,23 +307,23 @@ function drawParty(c, p, x, y, w, first) {
   if (first) R('party0', x, y, w, 27);
 }
 function drawNote(c, q, x, y, w, first) {
-  panel(c, x, y, w, 27, q.chain || q.fest || q.exp ? 'gold' : 'note');
+  panel(c, x, y, w, 29, q.chain || q.fest || q.exp ? 'gold' : 'note');
   A.icon(c, q.fest ? festNow()?.icon || 'lantern' : q.exp ? 'moon' : 'note', x + 3, y + 5);
   const tx = x + 22;
   const title = q.chain ? L(['Week quest {0}/3', 'Veckouppdrag {0}/3'], q.chain.p + 1) + ': ' + qTitle(q) : qTitle(q);
   text(c, fit(title, w - 26 - 46), tx, y + 4, { color: PAL.ink });
-  stars(c, tx, y + 17, q.d);
-  A.icon(c, 'clock', tx + 32, y + 12);
-  text(c, fmtMin(travelMin(q)), tx + 49, y + 15, { color: PAL.ink2 });
+  stars(c, tx, y + 18, q.d);
+  klocka(c, tx + 38, y + 16);
+  text(c, fmtMin(travelMin(q)), tx + 49, y + 16, { color: PAL.ink2 });
   let nx = tx + 52 + textW(fmtMin(travelMin(q)));
-  q.need.forEach((cl) => { A.icon(c, A.CLS_ICON[cl], nx, y + 11); nx += 15; });
+  q.need.forEach((cl) => { A.icon(c, A.CLS_ICON[cl], nx, y + 12); nx += 16; });
   A.icon(c, 'coin', x + w - 40, y + 5);
   text(c, fmtN(q.gold * (goldKey() ? 2 : 1)), x + w - 4, y + 8, { align: 'r', color: PAL.tra3 });
   // området som en färgad flik i kanten (namnet står i lappen och på kartan)
   const rc = [PAL.gras2, PAL.kri2, PAL.vat2, PAL.glod2, PAL.bla0][q.r] || PAL.gras2;
-  rect(c, x + 1, y + 3, 2, 21, rc);
-  hit(x, y, w, 27, () => openQuest(q));
-  if (first) R('note0', x, y, w, 27);
+  rect(c, x + 1, y + 3, 2, 22, rc);
+  hit(x, y, w, 29, () => openQuest(q));
+  if (first) R('note0', x, y, w, 29);
 }
 export function openQuest(q) {
   play('note_tear', 0.7);
@@ -348,18 +348,18 @@ SCR.heroes = (c) => {
     if (yy < y - rowH || yy > a.y + a.h) return;
     panel(c, x, yy, w, rowH - 4, 'pap');
     heroFrame(c, h, x + 5, yy + 6, { dim: st !== 'home' });
-    text(c, fit(h.name, w - 120), x + 30, yy + 4, { color: PAL.ink });
+    text(c, fit(h.name, w - 120), x + 30, yy + 3, { color: PAL.ink });
     const cw2 = Math.min(56, textW(clsName(h.cls)));
-    text(c, fit(clsName(h.cls), 56), x + 30, yy + 14, { color: PAL.tra3 });
-    heroStars(c, x + 33 + cw2, yy + 15, h.stars);
-    text(c, L(['Lv {0}', 'Nv {0}'], h.lvl), x + 30, yy + 23, { color: PAL.ink2 });
-    meter(c, x + 52, yy + 24, 34, 5, h.xp / xpNeed(h.lvl), 'gul');
+    text(c, fit(clsName(h.cls), 56), x + 30, yy + 12, { color: PAL.tra3 });
+    heroStars(c, x + 33 + cw2, yy + 14, h.stars);
+    text(c, L(['Lv {0}', 'Nv {0}'], h.lvl), x + 30, yy + 21, { color: PAL.ink2 });
+    meter(c, x + 52, yy + 23, 34, 5, h.xp / xpNeed(h.lvl), 'gul');
     if (h.lvl > (h.seenLvl || 1)) A.icon(c, 'up', x + 86, yy + 17);
     const gx = x + w - 104;
     ['w', 'a', 't'].forEach((s, k) => { rect(c, gx + k * 18, yy + 4, 17, 17, PAL.pap2); if (h.gear[s]) A.icon(c, A.SLOT_ICON[s], gx + k * 18, yy + 4); else A.icon(c, A.SLOT_ICON[s], gx + k * 18, yy + 4, { alpha: 0.25 }); });
     A.icon(c, 'sword', x + w - 48, yy + 4); text(c, String(power(h)), x + w - 31, yy + 7, { color: PAL.ink });
     const stTxt = st === 'out' ? L(['On a quest', 'På uppdrag']) : st === 'hurt' ? L(['Resting {0}', 'Vilar {0}'], fmtTime(h.hurt - now())) : (S.lend === h.id ? L(['Lent to friends', 'Utlånad']) : L(['At home', 'Hemma']));
-    text(c, fit(stTxt, 100), x + w - 4, yy + 22, { align: 'r', color: st === 'hurt' ? PAL.rod2 : st === 'out' ? PAL.kri3 : PAL.gras4 });
+    text(c, fit(stTxt, 100), x + w - 5, yy + 21, { align: 'r', color: st === 'hurt' ? PAL.rod2 : st === 'out' ? PAL.kri3 : PAL.gras4 });
     hit(x, yy, w, rowH - 4, () => G.show('hero', { id: h.id }));
     R('hero' + i, x, yy, w, rowH - 4);
     if (S.stats.quests > 0 && canImprove(h)) { rect(c, x + w - 112, yy + 3, 6, 6, PAL.kontur); rect(c, x + w - 111, yy + 4, 4, 4, PAL.rod1); }

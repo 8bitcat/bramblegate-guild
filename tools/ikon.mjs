@@ -5,7 +5,8 @@ import { startServer } from './serve.mjs';
 import fs from 'fs';
 const PORT = 9500 + Math.floor(Math.random() * 300); const srv = await startServer(PORT);
 const b = await chromium.launch(); const pg = await b.newPage();
-await pg.goto(`http://127.0.0.1:${PORT}/tools/ikon.html`); await pg.waitForFunction(() => window.__ut);
+pg.on('pageerror', (e) => { console.log('FEL', e.message, e.stack.slice(0, 400)); process.exit(1); });
+await pg.goto(`http://127.0.0.1:${PORT}/tools/ikon.html`); await pg.waitForFunction(() => window.__ut, null, { timeout: 12000 });
 for (const [n, f] of [['appicon', 'ikon'], ['splash', 'splash']]) { const d = await pg.evaluate((f) => window.__ut[f](), f); fs.writeFileSync(`assets/ui/${n}.png`, Buffer.from(d.split(',')[1], 'base64')); console.log('✓ assets/ui/' + n + '.png'); }
 await b.close(); srv.close();
 // Apple vill ha ikonen utan alfakanal: spara om som RGB
