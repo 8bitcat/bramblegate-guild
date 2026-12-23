@@ -61,6 +61,7 @@ idle,rpg,gilde,ritter,hexe,dieb,fantasy,pixel,taverne,quest,manager,rekrutieren,
 **What's New** (erst ab dem ersten Update)
 ```
 EIN GANZ NEUER LOOK
+• Die Gildenhalle ist umgebaut: Auftragsbrett, Gruppen und Regale an einer langen Wand
 • Alle Helden, Monster und Gegenstände sind neu und detaillierter gezeichnet
 • Neue Landschaften in jeder Region, von den Feldern bis zum Nordlicht
 • Die Gildenhalle und beide Karten sind von Grund auf neu gemalt

@@ -61,6 +61,7 @@ idle,rpg,przygoda,rycerz,wiedźma,złodziej,łucznik,fantasy,pixel,gildia,karczm
 **What's New** (only used from the first update on)
 ```
 ZUPEŁNIE NOWY WYGLĄD
+• Sala gildii jest przebudowana: tablica zadań, drużyny i półki na jednej długiej ścianie
 • Wszyscy bohaterowie, potwory i przedmioty narysowane od nowa, z większą liczbą szczegółów
 • Nowe krajobrazy w każdej krainie, od pól po zorzę polarną
 • Sala gildii i obie mapy namalowane od zera

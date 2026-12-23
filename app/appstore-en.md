@@ -64,6 +64,7 @@ bramblegate,cozy,quest,adventure,party,knight,witch,thief,archer,fantasy,tavern,
 **What's New** (only used from the first update on)
 ```
 A WHOLE NEW LOOK
+• The guild hall is rebuilt: quest board, parties and shelves on one long wall
 • Every hero, monster and item is redrawn with more detail
 • New landscapes in every region, from the farm fields to the northern lights
 • The guild hall and both maps are painted from scratch
@@ -93,13 +94,15 @@ https://8bitcat.github.io/bramblegate-guild/
 
 3) Watching a quest: the eye button on each party (GUILD tab) or a tap on the party on the MAP opens a side view where the heroes walk out, an exclamation mark shows when monsters appear, and the fight plays out by itself with cartoon pixel creatures (wolves, slimes, ghosts, crabs). Tapping a hero cheers them on; nothing else is needed. Purpose and audience: a cozy hero-management game for a general audience, mild cartoon fantasy violence without blood. No chat, no user generated content, no gambling, no loot boxes or random hero draws, no ads.
 
-4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Swift Horses (consumable): every party that is out comes home now. Starter Guild (non-consumable): the Archer, an extra party slot and 500 gold. Third Table (non-consumable): one more party out at the same time, forever. Ashpeaks Map (non-consumable): opens the Ashpeaks region and the Ember Smith now instead of at reputation 220. Guild Golden Key (non-consumable): all regions and classes and double gold. New in 1.1: Frostfell Expedition (non-consumable) opens Frostfell and the Rune Skald now instead of at reputation 400; Lantern Pack (non-consumable) gives the Starry Night banner, the Snow Owl pet and 300 gold (the banner button in the bar under the guild hall shows them). Everything can also be unlocked by playing. "Restore purchases" is at the bottom of the SHOP tab and under More.
+4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Swift Horses (consumable): every party that is out comes home now. Starter Guild (non-consumable): the Archer, an extra party slot and 500 gold. Third Table (non-consumable): one more party out at the same time, forever. Ashpeaks Map (non-consumable): opens the Ashpeaks region and the Ember Smith now instead of at reputation 220. Guild Golden Key (non-consumable): all regions and classes and double gold. New in 1.1: Frostfell Expedition (non-consumable) opens Frostfell and the Rune Skald now instead of at reputation 400; Lantern Pack (non-consumable) gives the Starry Night banner, the Snow Owl pet and 300 gold ("Looks" on the shelf under the guild hall shows them). Everything can also be unlocked by playing. "Restore purchases" is at the bottom of the SHOP tab and under More.
 
 5) Friends (optional, FRIENDS tab): no accounts. Each install gets a random six-digit code; players cannot type names or messages. With a friend's code you can lend one hero to the friend's guild and both get a share of the loot. Data is stored on our own server bramblegate.8bitcat.io and contains no personal information.
 
-6) Notifications: the game asks with its own explanation first, then Apple's prompt, after the first party has come home. Local notifications say when a party is back home, never at night. If allowed, the push token, language and time zone are sent to bramblegate.8bitcat.io, which can say that a hero lent to a friend is back. Can be turned off in iOS Settings.
+6) Notifications: the game asks with its own explanation first, then Apple's prompt, after the first party has come home. Local notifications say when a party is back home, never at night. If allowed, the push token, language and time zone are sent to bramblegate.8bitcat.io, which can say that a hero lent to a friend is back.
 
 7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 
-8) New in 1.1: the bar under the guild hall has Daily tasks, the Curio Shelf, Guild looks (banners and pets) and Achievements. Achievements and three leaderboards are also reported to Game Center (button in the Achievements window and under More → Achievements); Game Center is optional and the game works without signing in. During the Frost Lantern Festival (Dec 20 – Jan 10) a lantern button and one festival note a day appear; outside those dates they are hidden.
+8) The shelf under the guild hall has Build, Daily tasks, the Curio Shelf, Guild looks (banners and pets) and Achievements. Achievements and three leaderboards are also reported to Game Center (button in the Achievements window and under More → Achievements); Game Center is optional and the game works without signing in. During the Frost Lantern Festival (Dec 20 – Jan 10) a lantern button and one festival note a day appear; outside those dates they are hidden.
+
+9) New in 1.3: all graphics, screens and the pixel typeface are newly made for this game. No new purchases or data.
 ```

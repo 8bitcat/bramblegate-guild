@@ -61,6 +61,7 @@ idle,rpg,ridder,heks,tyv,bueskytte,fantasy,pixel,kro,laug,opgave,mission,hold,hv
 **What's New**
 ```
 ET HELT NYT UDSEENDE
+• Laugssalen er bygget om: opgavetavlen, grupperne og hylderne hænger på én lang væg
 • Alle helte, monstre og ting er tegnet om med flere detaljer
 • Nye landskaber i hvert område, fra markerne til nordlyset
 • Laugssalen og begge kort er malet helt forfra

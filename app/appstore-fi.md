@@ -61,6 +61,7 @@ idle,rpg,seikkailu,ritari,noita,varas,jousimies,fantasia,pikseli,kilta,tehtävä
 **What's New** (only used from the first update on)
 ```
 AIVAN UUSI ULKOASU
+• Killan sali on rakennettu uudelleen: tehtävätaulu, ryhmät ja hyllyt yhdellä pitkällä seinällä
 • Kaikki sankarit, hirviöt ja esineet on piirretty uudelleen tarkemmin
 • Uudet maisemat joka alueella, pelloilta revontuliin
 • Killan sali ja molemmat kartat on maalattu alusta asti

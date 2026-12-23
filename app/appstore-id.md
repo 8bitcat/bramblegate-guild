@@ -61,6 +61,7 @@ idle,rpg,petualangan,ksatria,penyihir,pencuri,pemanah,fantasi,piksel,serikat,reg
 **What's New** (only used from the first update on)
 ```
 TAMPILAN SERBA BARU
+• Aula guild dibangun ulang: papan misi, kelompok, dan rak di satu dinding panjang
 • Semua pahlawan, monster, dan barang digambar ulang dengan lebih detail
 • Pemandangan baru di setiap wilayah, dari ladang hingga aurora
 • Aula guild dan kedua peta dilukis dari awal

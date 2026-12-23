@@ -61,6 +61,7 @@ idle,rpg,gremio,aventura,caballero,bruja,ladrón,arquera,fantasía,pixel,gestió
 **What's New** (solo a partir de la primera actualización)
 ```
 UN ASPECTO TOTALMENTE NUEVO
+• La sala del gremio es nueva: tablón, grupos y estantes en una sola pared larga
 • Todos los héroes, monstruos y objetos redibujados con más detalle
 • Paisajes nuevos en cada región, de los campos a la aurora boreal
 • La sala del gremio y los dos mapas, pintados desde cero

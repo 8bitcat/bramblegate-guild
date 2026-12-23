@@ -61,6 +61,7 @@ idle,rpg,ridder,heks,dief,boogschutter,fantasy,pixel,taverne,gilde,opdracht,miss
 **What's New**
 ```
 EEN HELEMAAL NIEUW UITERLIJK
+• De gildezaal is verbouwd: opdrachtenbord, groepen en planken aan één lange muur
 • Alle helden, monsters en voorwerpen opnieuw getekend met meer detail
 • Nieuwe landschappen in elk gebied, van de akkers tot het noorderlicht
 • De gildezaal en beide kaarten helemaal opnieuw geschilderd

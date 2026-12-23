@@ -61,6 +61,7 @@ idle,rpg,eventyr,ridder,heks,tyv,bueskytter,fantasy,pixel,vertshus,laug,gruppe,v
 **What's New**
 ```
 ET HELT NYTT UTSEENDE
+• Laugssalen er bygd om: oppdragstavlen, gruppene og hyllene henger på én lang vegg
 • Alle helter, monstre og ting er tegnet på nytt med flere detaljer
 • Nye landskap i hvert område, fra åkrene til nordlyset
 • Laugssalen og begge kartene er malt helt fra bunnen av

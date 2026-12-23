@@ -63,6 +63,7 @@ idle,rpg,äventyr,rollspel,riddare,häxa,tjuv,bågskytt,fantasy,pixel,gille,grup
 **What's New** (används först från första uppdateringen)
 ```
 HELT NYTT UTSEENDE
+• Gillesalen är ombyggd: uppdragstavlan, grupperna och hyllorna sitter på en lång vägg
 • Alla hjältar, monster och föremål är omritade med fler detaljer
 • Nya landskap i varje område, från åkrarna till norrskenet
 • Gillesalen och båda kartorna är målade från grunden

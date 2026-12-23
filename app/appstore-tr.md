@@ -61,6 +61,7 @@ idle,rpg,şövalye,cadı,hırsız,okçu,fantastik,piksel,lonca,görev,ekip,strat
 **What's New** (only used from the first update on)
 ```
 YEPYENİ BİR GÖRÜNÜM
+• Lonca salonu yenilendi: görev panosu, ekipler ve raflar tek bir uzun duvarda
 • Tüm kahramanlar, canavarlar ve eşyalar daha ayrıntılı olarak yeniden çizildi
 • Tarlalardan kuzey ışıklarına, her bölgede yeni manzaralar
 • Lonca salonu ve iki harita baştan boyandı

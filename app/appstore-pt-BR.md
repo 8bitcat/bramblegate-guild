@@ -61,6 +61,7 @@ idle,rpg,aventura,grupo,cavaleiro,bruxa,ladrão,arqueiro,fantasia,pixel,taverna,
 **What's New**
 ```
 UM VISUAL TOTALMENTE NOVO
+• O salão da guilda foi refeito: mural, grupos e prateleiras em uma única parede longa
 • Todos os heróis, monstros e itens redesenhados com mais detalhes
 • Novas paisagens em cada região, dos campos à aurora boreal
 • O salão da guilda e os dois mapas pintados do zero

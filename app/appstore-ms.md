@@ -61,6 +61,7 @@ idle,rpg,pengembaraan,kesatria,sihir,pencuri,pemanah,fantasi,piksel,persatuan,pa
 **What's New** (only used from the first update on)
 ```
 RUPA SERBA BAHARU
+• Dewan persatuan dibina semula: papan misi, kumpulan dan rak pada satu dinding panjang
 • Semua wira, raksasa dan barang dilukis semula dengan lebih terperinci
 • Landskap baharu di setiap wilayah, dari ladang hingga aurora
 • Dewan persatuan dan kedua-dua peta dilukis dari awal

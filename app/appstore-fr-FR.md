@@ -61,6 +61,7 @@ idle,rpg,guilde,aventure,chevalier,sorcière,voleur,archer,fantasy,pixel,taverne
 **What's New** (seulement à partir de la première mise à jour)
 ```
 UN TOUT NOUVEAU LOOK
+• La salle de guilde est réaménagée : tableau, groupes et étagères sur un seul grand mur
 • Tous les héros, monstres et objets redessinés avec plus de détails
 • De nouveaux paysages dans chaque région, des champs aux aurores boréales
 • La salle de la guilde et les deux cartes repeintes de zéro

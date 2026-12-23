@@ -61,6 +61,7 @@ idle,rpg,gilda,avventura,cavaliere,strega,ladro,arciera,fantasy,pixel,taverna,ge
 **What's New** (solo dal primo aggiornamento)
 ```
 UN ASPETTO TUTTO NUOVO
+• La sala della gilda è rinnovata: bacheca, gruppi e scaffali su un’unica lunga parete
 • Tutti gli eroi, i mostri e gli oggetti ridisegnati con più dettagli
 • Nuovi paesaggi in ogni regione, dai campi all'aurora boreale
 • La sala della gilda e le due mappe dipinte da zero
