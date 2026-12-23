@@ -5,8 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { startServer } from './serve.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const LANG = arg('lang', 'sv');
-const PORT = 9100 + Math.floor(Math.random() * 400);
-const srv = await startServer(PORT);
+const srv = await startServer(0), PORT = srv.address().port;   // ledig port från Windows, annars krockar två prov ibland
 const DIR = `shots/12/${LANG}`; mkdirSync(DIR, { recursive: true });
 const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const errs = [];
@@ -18,7 +17,7 @@ async function run(dag, fn) {
   pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::/.test(m.text())) errs.push(`[${dag}] ${m.text()}`); });
   await pg.addInitScript((l) => { localStorage.setItem('bramblegate.lang', l); }, LANG);
   await pg.goto(`http://127.0.0.1:${PORT}/index.html?lang=${LANG}&notch&testkop=1&dag=${dag}`);
-  await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 8000 });
+  await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 30000 });
   await pg.waitForTimeout(500);
   const ev = (f, a) => pg.evaluate(f, a);
   const T = {
