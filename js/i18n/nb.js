@@ -397,6 +397,7 @@ export default {
   "Potion ({0})": "Eliksir ({0})",
   "{0} feels much better!": "{0} føler seg mye bedre!",
   "Not enough gold.": "Ikke nok gull.",
+  "Next level: after a quest, or in {0}": "Neste nivå: etter et oppdrag eller om {0}",
   "On a quest: {0} · home in {1}": "På oppdrag: {0} · hjemme om {1}",
   "On a quest right now.": "På oppdrag akkurat nå.",
   "Lent to friends": "Utlånt",

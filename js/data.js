@@ -205,11 +205,11 @@ export const GIFTS = [
 
 // ---------- gillets uppgraderingar: nivåer med pris ----------
 export const UPGRADES = {
-  board: { name: ['Bigger Board', 'Större tavla'], desc: ['One more note on the quest board.', 'En lapp till på uppdragstavlan.'], cost: [300, 1200, 2000, 2800, 3600, 4400], icon: 'note' },
-  stable: { name: ['Stable', 'Stall'], desc: ['Parties travel 10% faster per level.', 'Grupperna reser 10 % snabbare per nivå.'], cost: [250, 900, 2600, 3400, 4200, 5000], icon: 'horse' },
-  yard: { name: ['Training Yard', 'Övningsgård'], desc: ['+25% experience per level.', '+25 % erfarenhet per nivå.'], cost: [200, 800, 2400, 2600, 2800, 3000, 3200, 3500, 3800, 4100], icon: 'sword' },
-  infirmary: { name: ['Infirmary', 'Sjukstuga'], desc: ['Wounds heal twice as fast per level.', 'Sår läker dubbelt så fort per nivå.'], cost: [150, 700, 1500, 2200, 3000], icon: 'potion' },
-  barracks: { name: ['Bunk Beds', 'Våningssängar'], desc: ['Room for two more heroes.', 'Plats för två hjältar till.'], cost: [200, 900, 2800, 3800], icon: 'bed' },
+  board: { name: ['Bigger Board', 'Större tavla'], desc: ['One more note on the quest board.', 'En lapp till på uppdragstavlan.'], cost: [300, 1200, 1800, 2100, 2400, 2700], icon: 'note' },
+  stable: { name: ['Stable', 'Stall'], desc: ['Parties travel 10% faster per level.', 'Grupperna reser 10 % snabbare per nivå.'], cost: [250, 900, 2600, 2600, 2700, 2800], icon: 'horse' },
+  yard: { name: ['Training Yard', 'Övningsgård'], desc: ['+25% experience per level.', '+25 % erfarenhet per nivå.'], cost: [200, 800, 2400, 2400, 2500, 2500, 2600, 2600, 2700, 2700], icon: 'sword' },
+  infirmary: { name: ['Infirmary', 'Sjukstuga'], desc: ['Wounds heal twice as fast per level.', 'Sår läker dubbelt så fort per nivå.'], cost: [150, 700, 1300, 1700, 2100], icon: 'potion' },
+  barracks: { name: ['Bunk Beds', 'Våningssängar'], desc: ['Room for two more heroes.', 'Plats för två hjältar till.'], cost: [200, 900, 2800, 2800], icon: 'bed' },
 };
 export const UP_ORDER = ['board', 'stable', 'yard', 'barracks', 'infirmary'];
 

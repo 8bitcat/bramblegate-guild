@@ -203,7 +203,7 @@ rum('guild', (c, a, dt) => {
     ute.forEach((p, i) => { remsa(c, p, x, y, b, i === 0); y += REMSA; });
     // tavlan: en ram av trä med kork i
     y += 4; tavlansLage = y - topp;
-    const lappar = [...sarskilda(), ...S.board.notes], fyll = S.board.refill.length > 0, kb = Math.floor((b - 14) / 2), odjur = beastOn();
+    const lappar = [...sarskilda(), ...S.board.notes], fyll = nextRefill() > 0, kb = Math.floor((b - 14) / 2), odjur = beastOn();
     const rader = Math.ceil((lappar.length + (fyll ? 1 : 0)) / 2), h = 24 + (odjur ? 56 : 0) + rader * LAPP + 6, botten = Math.max(y + h, a.y + a.h);
     kork(c, 0, y, V.W, botten - y); bjalke(c, 0, y, V.W, 7); ruta(c, 0, y + 7, V.W, 3, PAL.skugga);
     skylt(c, L(['Quest board', 'Uppdragstavlan']), V.W / 2, y + 3, { mitt: true, ton: 'guld' });

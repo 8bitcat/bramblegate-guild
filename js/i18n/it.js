@@ -397,6 +397,7 @@ export default {
   "Potion ({0})": "Pozione ({0})",
   "{0} feels much better!": "{0} sta molto meglio!",
   "Not enough gold.": "Oro insufficiente.",
+  "Next level: after a quest, or in {0}": "Prossimo livello: dopo una missione o tra {0}",
   "On a quest: {0} · home in {1}": "In missione: {0} · torna tra {1}",
   "On a quest right now.": "In missione adesso.",
   "Lent to friends": "Prestato",

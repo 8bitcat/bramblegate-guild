@@ -397,6 +397,7 @@ export default {
   "Potion ({0})": "Juoma ({0})",
   "{0} feels much better!": "{0} voi paljon paremmin!",
   "Not enough gold.": "Ei tarpeeksi kultaa.",
+  "Next level: after a quest, or in {0}": "Seuraava taso: tehtävän jälkeen tai kun on kulunut {0}",
   "On a quest: {0} · home in {1}": "Tehtävällä: {0} · kotiin {1}",
   "On a quest right now.": "Tehtävällä juuri nyt.",
   "Lent to friends": "Lainassa",

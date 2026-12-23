@@ -397,6 +397,7 @@ export default {
   "Potion ({0})": "Drankje ({0})",
   "{0} feels much better!": "{0} voelt zich veel beter!",
   "Not enough gold.": "Niet genoeg goud.",
+  "Next level: after a quest, or in {0}": "Volgend niveau: na een opdracht of over {0}",
   "On a quest: {0} · home in {1}": "Op pad: {0} · thuis over {1}",
   "On a quest right now.": "Nu op pad voor een opdracht.",
   "Lent to friends": "Uitgeleend",

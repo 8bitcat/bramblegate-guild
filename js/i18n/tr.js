@@ -397,6 +397,7 @@ export default {
   "Potion ({0})": "İksir ({0})",
   "{0} feels much better!": "{0} çok daha iyi!",
   "Not enough gold.": "Yeterli altın yok.",
+  "Next level: after a quest, or in {0}": "Sonraki seviye: bir görevden ya da {0} sonra",
   "On a quest: {0} · home in {1}": "Görevde: {0} · {1} sonra evde",
   "On a quest right now.": "Şu an görevde.",
   "Lent to friends": "Ödünçte",

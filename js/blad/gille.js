@@ -8,7 +8,7 @@ import { icon } from '../ikoner.js';
 import { drawLand } from '../landskap.js';
 import { MON, monSpr } from '../monster.js';
 import { UPGRADES, UP_ORDER, REGIONS, CLASSES, CLS_ORDER, FROST, ITEM } from '../data.js';
-import { S, now, upCost, upgrade, uppByggt, beast, weekDaysLeft, regionOpen } from '../state.js';
+import { S, now, upCost, upNeed, upgrade, uppByggt, beast, weekDaysLeft, regionOpen } from '../state.js';
 import { hasProduct } from '../shop.js';
 import { saga, sagotitel, tal, omrade, klass } from '../ord.js';
 import { G, say1 } from '../gillet.js';
@@ -23,13 +23,13 @@ blad('upgrades', {
     const c = sp.c, nej = () => (window.balans8?.valutaSlut(), say1(L(['Not enough gold.', 'Inte tillräckligt med guld.']), 'fel'));
     sp.luft(3);
     for (const k of UP_ORDER) {
-      const { name, desc, cost, icon: ikon } = UPGRADES[k], har = S.up[k], pris = upCost(k), rader = bryt(L(desc), sp.b - 88), H = Math.max(42, 19 + rader.length * RAD + 6);
+      const { name, desc, cost, icon: ikon } = UPGRADES[k], har = S.up[k], pris = upCost(k), rykte = upNeed(k), rader = bryt(L(desc), sp.b - 88), H = Math.max(42, 19 + rader.length * RAD + 6);
       sp.yta(H + 4, (x, y, b) => {
         papper(c, x, y, b, H, pris == null ? 'guld' : 'papper'); icon(c, ikon, x + 4, y + 2); skriv(c, kort(L(name), b - 30 - cost.length * 9), x + 23, y + 5);
         cost.forEach((_, i) => { const px = x + b - 5 - (cost.length - i) * 9; kloss(c, px, y + 4, 8, 9, PAL.tra4); ruta(c, px + 1, y + 5, 6, 7, i < har ? PAL.gul1 : PAL.pap3); if (i < har) ruta(c, px + 1, y + 5, 6, 1, PAL.gul0); });
         rader.forEach((r, i) => skriv(c, r, x + 6, y + 19 + i * RAD, { farg: PAL.ink2 }));
         if (pris == null) return skriv(c, `✓ ${L(['Done', 'Klar'])}`, x + b - 8, y + 23, { hoger: true, farg: PAL.gras4 });
-        knapp(c, x + b - 76, y + H - 26, 71, 22, tal(pris), () => { if (!upgrade(k)) return; if (uppByggt()) window.balans8?.ingetAttKopa(); play('levelup'); G.st8('uppgradering'); say1(L(['{0} upgraded!', '{0} uppgraderad!'], L(name))); }, { ton: 'guld', ikon: 'coin', stangd: S.gold < pris, vidStangd: nej });
+        knapp(c, x + b - 76, y + H - 26, 71, 22, tal(rykte || pris), () => { if (!upgrade(k)) return; if (uppByggt()) window.balans8?.ingetAttKopa(); play('levelup'); G.st8('uppgradering'); say1(L(['{0} upgraded!', '{0} uppgraderad!'], L(name))); }, { ton: 'guld', ikon: rykte ? 'rep' : 'coin', stangd: rykte > 0 || S.gold < pris, vidStangd: rykte ? () => say1(L(['Opens when the guild has {0} reputation (now {1}).', 'Öppnas när gillet har {0} i rykte (nu {1}).'], rykte, S.rep), 'fel') : nej });
       });
     }
   },

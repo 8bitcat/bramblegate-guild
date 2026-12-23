@@ -397,6 +397,7 @@ export default {
   "Potion ({0})": "Ramuan ({0})",
   "{0} feels much better!": "{0} rasa jauh lebih baik!",
   "Not enough gold.": "Emas tidak cukup.",
+  "Next level: after a quest, or in {0}": "Tahap seterusnya: selepas satu misi atau dalam {0}",
   "On a quest: {0} · home in {1}": "Dalam misi: {0} · pulang dalam {1}",
   "On a quest right now.": "Sedang menjalankan misi.",
   "Lent to friends": "Dipinjamkan",

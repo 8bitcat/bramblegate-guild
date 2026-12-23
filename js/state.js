@@ -145,9 +145,15 @@ export function equip(h, itemId) {
   h.gear[it.s] = itemId; bumpDaily('equip1'); persist(); return true;
 }
 export function unequip(h, slot) { if (!h.gear[slot]) return; S.inv.push(h.gear[slot]); h.gear[slot] = ''; persist(); }
-// nivåer för guld (1.3.2): guldet har alltid något att gå till, även när gillet är färdigbyggt
-export const MAXLVL = 30, trainCost = (h) => (h.lvl < MAXLVL ? 20 + 4 * h.lvl * h.lvl : null);
-export function train(h) { const c = trainCost(h); if (c == null || S.gold < c) return false; S.gold -= c; h.lvl++; persist(); return true; }
+// nivåer för guld (1.3.2): guldet har alltid något att gå till, även när gillet är färdigbyggt. Man betalar bara för den
+// erfarenhet som saknas, så varje äventyr gör nästa nivå billigare. Efter en
+// lektion måste hjälten ut på ett äventyr eller vila två timmar innan nästa går att köpa (mustQuest). Guldet ersätter aldrig äventyren.
+const TRAIN_PAY = 0.4;
+export const MAXLVL = 30, trainCost = (h) => (h.lvl < MAXLVL ? 10 + Math.ceil(Math.max(0, xpNeed(h.lvl) - h.xp) * TRAIN_PAY) : null);
+const LESSON_REST = 120;
+export const lessonWait = (h) => Math.max(0, (h.taught || 0) + LESSON_REST * MIN - now());
+export const mustQuest = (h) => !(h.xp > 0) && lessonWait(h) > 0;
+export function train(h) { const c = trainCost(h); if (c == null || mustQuest(h) || S.gold < c) return false; S.gold -= c; h.lvl++; h.xp = 0; h.taught = now(); persist(); return true; }
 export const healCost = (h) => 8 + h.lvl * 6;
 export function heal(h) {
   if (h.hurt <= now()) return false;
@@ -161,10 +167,14 @@ export function dismiss(h) {
 }
 
 // ---------- uppdragen ----------
-const DUR = { 1: [2, 3, 4], 2: [6, 10, 15], 3: [20, 30, 45], 4: [60, 90, 120], 5: [180, 240, 360] };
+const DUR = { 1: [1, 2, 3], 2: [6, 10, 15], 3: [20, 30, 45], 4: [60, 90, 120], 5: [180, 240, 360] };
+// korta ärenden (1–3 min, 1.3.2; lönen räknas som förut på en minut till, så ingen lapp betalar sämre) betalar bättre ju längre bort de är, så att de är värda att ta medan man sitter med spelet
+const SHORT_PAY = 0.9;
+// ett taget ärende ersätts av ett nytt redan efter ett par minuter, så att det alltid finns något som hinner hem medan man spelar
+const SHORT_BACK = 2;
 export const needPower = (q) => Math.round((5 + q.d * 7) * (1 + q.r * 0.85));
 function makeQuest(seed, r, d, qi, extra = {}) {
-  const rr = rng(seed), base = QUESTS[qi], min = extra.min || pick(rr, DUR[d]);
+  const rr = rng(seed), base = QUESTS[qi], min = extra.min || pick(rr, DUR[d]), pm = d === 1 ? min + 1 : min;
   const kind = extra.kind || base[1];
   const fits = CLS_ORDER.filter((c) => CLASSES[c].kinds.includes(kind) && classOpen(c));
   const nNeed = d <= 1 ? 0 : d === 2 ? (rr() < 0.5 ? 1 : 0) : d === 3 ? 1 : d === 4 ? (rr() < 0.5 ? 2 : 1) : 2;
@@ -172,14 +182,14 @@ function makeQuest(seed, r, d, qi, extra = {}) {
   for (let i = 0; i < nNeed && fits.length; i++) { const c = fits.splice(Math.floor(rr() * fits.length), 1)[0]; need.push(c); }
   return {
     id: `${seed}`, qi, r, d, kind, min, need, client: base[2],
-    gold: Math.round((8 + min * 1.2) * (1 + r * 0.9) * (0.85 + d * 0.1)),
-    xp: Math.round(6 * d * (1 + r * 0.5) + min * 0.3), rep: d + r + 1, ...extra,   // m8 (1.1.2): +1 rykte per uppdrag
+    gold: Math.round((8 + pm * 1.2) * (1 + r * 0.9) * (0.85 + d * 0.1) * (d === 1 ? 1 + r * SHORT_PAY : 1)),
+    xp: Math.round(6 * d * (1 + r * 0.5) + pm * 0.3), rep: d + r + 1, ...extra,   // m8 (1.1.2): +1 rykte per uppdrag
   };
 }
-function randomQuest(seed) {
+function randomQuest(seed, short = false) {
   const rr = rng(seed), open = openRegions(), top = Math.max(...open);
   const r = open.length === 1 ? 0 : rr() < (S.rep >= REGIONS[top].rep ? 0.5 : 0.3) ? top : pick(rr, open);   // köpt område: färre svåra lappar
-  const d = Math.min(5, 1 + Math.floor(rr() * rr() * 5.2));
+  const d = short ? 1 : Math.min(5, 1 + Math.floor(rr() * rr() * 5.2));
   // samma uppdrag står inte två gånger på tavlan (eller ute samtidigt)
   const taken = new Set([...(S.board.notes || []), ...S.parties.map((p) => p.q)].map((q) => q.qi));
   const all = QUESTS.map((q, i) => [q, i]).filter(([q]) => q[3] === r), free = all.filter(([, i]) => !taken.has(i));
@@ -191,7 +201,7 @@ export const boardSize = () => 6 + S.up.board;
 export function refreshBoard() {
   const t = today(), b = S.board;
   if (b.day !== t) {
-    b.day = t; b.refill = [];
+    b.day = t; b.refill = []; b.quick = [];
     const base = dayNum(t) * 1013 + S.qn;
     if (!S.stats.quests && !S.parties.length) {   // första tavlan: korta, lätta uppdrag först
       b.notes = [makeQuest(base + 1, 0, 1, 0, { min: 1 }), makeQuest(base + 2, 0, 1, 4, { min: 3 }), makeQuest(base + 3, 0, 2, 2, { min: 6 }), makeQuest(base + 4, 0, 1, 1, { min: 4 }), makeQuest(base + 5, 0, 2, 3, { min: 10 }), makeQuest(base + 6, 0, 3, 5, { min: 20 })];
@@ -203,10 +213,11 @@ export function refreshBoard() {
   const n = now();
   let ch = false;
   b.refill = b.refill.filter((at) => { if (at <= n && b.notes.length < boardSize()) { S.qn++; b.notes.push(randomQuest(dayNum(t) * 1013 + S.qn * 101 + 7)); ch = true; return false; } return at > n; });
-  while (b.notes.length + b.refill.length < boardSize()) { b.refill.push(n + 15 * MIN); ch = true; }
+  b.quick = (b.quick || []).filter((at) => { if (at <= n && b.notes.length < boardSize()) { S.qn++; b.notes.push(randomQuest(dayNum(t) * 1013 + S.qn * 101 + 7, true)); ch = true; return false; } return at > n; });
+  while (b.notes.length + b.refill.length + b.quick.length < boardSize()) { b.refill.push(n + 15 * MIN); ch = true; }
   if (ch) persist();
 }
-export const nextRefill = () => (S.board.refill.length ? Math.max(0, Math.min(...S.board.refill) - now()) : 0);
+export const nextRefill = () => { const a = [...S.board.refill, ...(S.board.quick || [])]; return a.length ? Math.max(0, Math.min(...a) - now()) : 0; };
 // veckouppdraget (tre delar)
 export function chainNote() {
   const w = weekOf(today());
@@ -252,7 +263,7 @@ export function send(q, ids, guest) {
   bumpDaily('send3');
   if (q.exp) { S.exp.day = today(); }
   if (q.chain || q.fest || q.exp) { /* veckouppdraget, festlappen och expeditionen ligger inte på tavlan */ }
-  else { const i = S.board.notes.findIndex((n) => n.id === q.id); if (i >= 0) { S.board.notes.splice(i, 1); S.board.refill.push(now() + 15 * MIN); } }
+  else { const i = S.board.notes.findIndex((n) => n.id === q.id); if (i >= 0) { S.board.notes.splice(i, 1); if (q.d === 1) { S.board.quick = [...(S.board.quick || []), now() + SHORT_BACK * MIN]; } else S.board.refill.push(now() + 15 * MIN); } }
   if (guest) { if (S.guests.day !== today()) S.guests = { day: today(), used: [] }; S.guests.used.push(guest.kod); }
   persist();
   return p;
@@ -363,8 +374,11 @@ export function sellItem(id) { const i = S.inv.indexOf(id); if (i < 0) return fa
 
 // ---------- uppgraderingar ----------
 export const upCost = (k) => UPGRADES[k].cost[S.up[k]] ?? null;
+// sista nivån på varje byggnad (alla nya i 1.3.2) kräver rykte: gillet blir mästerligt av äventyr, inte bara av guld
+const MASTER_REP = 1500;
+export const upNeed = (k) => (S.up[k] === UPGRADES[k].cost.length - 1 && S.rep < MASTER_REP ? MASTER_REP : 0);
 export const uppByggt = () => Object.keys(UPGRADES).every((k) => upCost(k) == null);
-export function upgrade(k) { const c = upCost(k); if (c == null || S.gold < c) return false; S.gold -= c; S.up[k]++; persist(); if (k === 'board') refreshBoard(); return true; }
+export function upgrade(k) { const c = upCost(k); if (c == null || upNeed(k) || S.gold < c) return false; S.gold -= c; S.up[k]++; persist(); if (k === 'board') refreshBoard(); return true; }
 
 // ---------- sviten (dagar i rad med minst en hemkomst). Förlåtande: ett frysskydd i veckan ----------
 export function streakNow() {
@@ -423,7 +437,8 @@ export function dailyList() {
   return S.daily.list;
 }
 // guldet växer med området man har kommit till, så att dagens uppgifter är värda besväret hela vägen
-export const dailyGold = () => DAILY_GOLD * (1 + topRegion()), dailyBonus = () => DAILY_BONUS * (1 + topRegion());
+const DAILY_GROW = 0.25;
+export const dailyGold = () => Math.round(DAILY_GOLD * (1 + topRegion() * DAILY_GROW)), dailyBonus = () => Math.round(DAILY_BONUS * (1 + topRegion() * DAILY_GROW));
 export function bumpDaily(k, n = 1) {
   dailyList();
   const d = S.daily;

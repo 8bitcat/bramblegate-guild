@@ -7,7 +7,7 @@ import { hero } from '../figurer.js';
 import { icon, SLOT_ICON } from '../ikoner.js';
 import { CLASSES, TRAITS, SLOTS, ITEM } from '../data.js';
 import {
-  S, now, persist, heroById, heroState, power, xpNeed, equip, unequip, equipBest, bestFor, canImprove, heal, healCost, trainCost, train, dismiss, partyOfHero,
+  S, now, persist, heroById, heroState, power, xpNeed, equip, unequip, equipBest, bestFor, canImprove, heal, healCost, trainCost, train, mustQuest, lessonWait, dismiss, partyOfHero,
   sellItem, sellPrice, forgeGroups, forgeResult, forge, recruits, recruitCost, maxHeroes, hire,
 } from '../state.js';
 import { klass, niva, egenskap, omrade, uppdrag, klockslag, snart, tal } from '../ord.js';
@@ -63,7 +63,8 @@ blad('hero', {
     });
     else if (lage === 'out') { const p = partyOfHero(h); sp.stycke(p ? L(['On a quest: {0} · home in {1}', 'På uppdrag: {0} · hemma om {1}'], uppdrag(p.q), snart(p.t1 - now())) : L(['On a quest right now.', 'På uppdrag just nu.']), { farg: PAL.kri3 }); }
     const lar = guidar() ? null : trainCost(h);
-    if (lar != null) sp.knapp(`${L(['Level {0}', 'Nivå {0}'], h.lvl + 1)} · ${tal(lar)}`, () => { if (!starkare(h, () => train(h))) return fattig(); play('levelup'); G.st8('trana'); say1(L(['{0} is stronger now: {1}', '{0} är starkare nu: {1}'], h.name, power(h))); }, { ton: 'guld', ikon: 'coin', stangd: S.gold < lar, vidStangd: fattig });
+    if (lar != null && mustQuest(h)) sp.stycke(L(['Next level: after a quest, or in {0}', 'Nästa nivå: efter ett uppdrag, eller om {0}'], snart(lessonWait(h))), { mitt: true, farg: PAL.kri3 });
+    else if (lar != null) sp.knapp(`${L(['Level {0}', 'Nivå {0}'], h.lvl + 1)} · ${tal(lar)}`, () => { if (!starkare(h, () => train(h))) return fattig(); play('levelup'); G.st8('trana'); say1(L(['{0} is stronger now: {1}', '{0} är starkare nu: {1}'], h.name, power(h))); }, { ton: 'guld', ikon: 'coin', stangd: S.gold < lar, vidStangd: fattig });
     const lanad = S.lend === h.id, far = S.heroes.length > 3 && lage !== 'out';
     sp.fot([lanad ? L(['Lent to friends', 'Utlånad till vänner']) : L(['Lend to friends', 'Låna ut till vänner']), () => G.setLend(lanad ? 0 : h.id), { ton: lanad ? 'tyg' : 'papper', vikt: 2.1 }],
       [d.sure ? L(['Sure?', 'Säker?']) : L(['Retire', 'Avsked']), () => { if (!d.sure) { d.sure = true; return; } if (dismiss(h)) { G.close(); say1(L(['{0} retired to a cosy cottage.', '{0} flyttade till en mysig stuga.'], h.name)); } }, { ton: d.sure ? 'lack' : 'tra', stangd: !far, vidStangd: () => say1(L(['The guild needs at least three heroes.', 'Gillet behöver minst tre hjältar.']), 'fel') }]);
