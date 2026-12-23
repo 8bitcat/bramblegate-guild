@@ -17,7 +17,7 @@ const klar = () => pg.waitForFunction(() => window.__sh?.ready, null, { timeout:
 // allt som spelaren äger och allt som räknas fram ur det
 const matt = () => pg.evaluate(() => {
   const { S, ST } = window.__sh, k = JSON.parse(JSON.stringify(S));
-  delete k.lastSeen; delete k.recruits; delete k.market;   // rekryterna och marknaden skapas när de efterfrågas: de jämförs i raknat
+  delete k.lastSeen; delete k.bal; delete k.recruits; delete k.market;   // rekryterna och marknaden skapas när de efterfrågas: de jämförs i raknat
   return { S: k, kop: JSON.parse(JSON.stringify(ST.kop)), raknat: {
     styrka: S.heroes.map(ST.power), bord: ST.tables(), hjaltar: ST.maxHeroes(), omraden: ST.openRegions(), nasta: ST.nextUnlock(), svit: ST.streakNow(),
     kistan: S.inv.length, smedja: ST.forgeGroups(), fana: ST.banner(), djur: ST.pet(), utseende: ST.cosCount(), kuriosa: ST.curioCount(), fest: ST.passPts(), odjur: ST.beast(),

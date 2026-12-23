@@ -3,9 +3,9 @@ import { L } from '../i18n.js';
 import { PAL } from '../yta.js';
 import { skiva } from '../mobler.js';
 import { icon } from '../ikoner.js';
-import { PRODUCTS, owns, offerLeft, tables, partiesOut, now } from '../state.js';
+import { PRODUCTS, owns, tables, partiesOut, now } from '../state.js';
 import { buy, priceText } from '../shop.js';
-import { kopnamn, klockslag } from '../ord.js';
+import { kopnamn, kopText, klockslag } from '../ord.js';
 import { G, say1 } from '../gillet.js';
 import { play } from '../sound.js';
 import { blad } from '../blad.js';
@@ -27,7 +27,7 @@ const erbjudande = (namn, k, titel, text) => blad(namn, {
     sp.stycke(text(), { mitt: true, farg: PAL.ink }).fot(kopfot(k)).fot([L(['Not now', 'Inte nu']), () => G.close()]);
   },
 });
-erbjudande('offer', 'startgille', () => L(['Starter Guild', 'Startgille']), () => L(['A great start! Get an archer, one more party slot forever and 500 gold. Only for the next {0}.', 'En fin start! Få en bågskytt, en gruppplats till för alltid och 500 guld. Bara de närmaste {0}.'], klockslag(offerLeft())));
+erbjudande('offer', 'startgille', () => L(['Starter Guild', 'Startgille']), () => kopText('startgille'));
 erbjudande('horses', 'hastar', () => kopnamn('hastar'), () => L(['Every party that is out comes home right now, with all their loot.', 'Alla grupper som är ute kommer hem direkt, med allt sitt byte.']));
 
 blad('busy', {

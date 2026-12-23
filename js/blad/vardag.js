@@ -5,8 +5,8 @@ import { papper, ror, kloss } from '../mobler.js';
 import { skriv, kort, bryt } from '../font.js';
 import { icon } from '../ikoner.js';
 import { curioSpr, bannerIcon, petSpr } from '../saker.js';
-import { GIFTS, ITEM, DAILY, DAILY_GOLD, DAILY_BONUS, CURIOS, CURIO_REWARD, BANNERS, PETS, HOW, ACHS, FROST } from '../data.js';
-import { S, persist, streakNow, giftReady, takeGift, dailyList, curioCount, bannerOwned, petOwned, banner, pet, setBanner, setPet, festNow, owns, productOn, PRODUCTS } from '../state.js';
+import { GIFTS, ITEM, DAILY, CURIOS, CURIO_REWARD, BANNERS, PETS, HOW, ACHS, FROST } from '../data.js';
+import { S, persist, streakNow, giftReady, takeGift, dailyList, dailyGold, dailyBonus, curioCount, bannerOwned, petOwned, banner, pet, setBanner, setPet, festNow, owns, productOn, PRODUCTS } from '../state.js';
 import { hasProduct } from '../shop.js';
 import { achDone, achCount, seeAch } from '../mal.js';
 import { gcAvailable, gcShow } from '../gamecenter.js';
@@ -44,13 +44,13 @@ blad('daily', {
   titel: () => L(['Daily tasks', 'Dagens uppgifter']),
   rita(sp) {
     const c = sp.c, uppgifter = dailyList(), { done, prog, bonus } = S.daily;
-    sp.stycke(L(['Three new tasks every day. {0} gold each, and {1} gold and a potion for all three.', 'Tre nya uppgifter varje dag. {0} guld var, och {1} guld och en dryck för alla tre.'], DAILY_GOLD, DAILY_BONUS)).streck();
+    sp.stycke(L(['Three new tasks every day. {0} gold each, and {1} gold and a potion for all three.', 'Tre nya uppgifter varje dag. {0} guld var, och {1} guld och en dryck för alla tre.'], dailyGold(), dailyBonus())).streck();
     for (const k of uppgifter) {
       const { n, t } = DAILY[k], gjort = Math.min(n, prog[k] | 0), ok = done.includes(k), rader = bryt(L(t), sp.b - 66);
       sp.yta(rader.length * 11 + 18, (x, y, b) => {
         kloss(c, x + 1, y + 2, 15, 15, PAL.tra3); ruta(c, x + 2, y + 3, 13, 13, PAL.vit); if (ok) icon(c, 'check', x + 1, y + 1);
         rader.forEach((r, i) => skriv(c, r, x + 22, y + 1 + i * 11, { farg: ok ? PAL.ink2 : PAL.ink })); ror(c, x + 22, y + rader.length * 11 + 4, b - 92, 6, gjort / n, ok ? 'kraft' : 'guld'); skriv(c, `${gjort}/${n}`, x + b - 64, y + rader.length * 11 + 2, { farg: PAL.ink2 });
-        icon(c, 'coin', x + b - 38, y + 1); skriv(c, DAILY_GOLD, x + b, y + 5, { hoger: true, farg: PAL.gul3 });
+        icon(c, 'coin', x + b - 38, y + 1); skriv(c, dailyGold(), x + b, y + 5, { hoger: true, farg: PAL.gul3 });
       }).streck();
     }
     sp.stycke(bonus ? L(['All three done today. See you tomorrow!', 'Alla tre klara i dag. Vi ses i morgon!']) : L(['New tasks at midnight.', 'Nya uppgifter vid midnatt.']), { mitt: true, farg: bonus ? PAL.gras4 : PAL.ink2 }).fot(klar);

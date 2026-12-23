@@ -1,6 +1,6 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server bramblegate.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: «gruppen är hemma» när varje grupp kommer tillbaka, nya lappar på
-//   tavlan nästa dag vid den tid man brukar spela (texterna roterar), en räddning för sviten på kvällen och en sista
+//   tavlan nästa dag vid den tid man brukar spela (texterna roterar) och en sista
 //   efter 3 och 7 dagar. Högst 2 per dag utöver hemkomsterna, aldrig 21–08, och ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter första uppdraget: först spelets egen ruta (js/blad/mer.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar tack när en kompis lånat din hjälte.
@@ -16,7 +16,7 @@ const TESTN = (() => { try { return new URLSearchParams(location.search).has('te
 const LN = () => plugins().LocalNotifications || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plugins().PushNotifications || null;
 const DAY = 864e5;
-const IDS = { knock: 401, streak: 402, back3: 403, back7: 404, home: 410 };
+const IDS = { knock: 401, streak: 402 /* skickas inte längre, avbokas bara */, back3: 403, back7: 404, home: 410 };
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 function read() { try { return { asked: false, token: '', hour: 18, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { asked: false, token: '', hour: 18 }; } }
 const N = read();
@@ -38,12 +38,11 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 // alla notiser som borde ligga i kö just nu: [{ id, prio, t, body }]
 const qName = (q) => (q.chain ? L(CHAINS[q.chain.c].parts[q.chain.p]) : L(QUESTS[q.qi][0]));
 export function plan(t = Date.now()) {
-  const out = [], solved = S.streak.last === today(), sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
+  const out = [], h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(t / DAY);
   // varje grupp som är ute: en notis när den är hemma (de räknas inte mot taket på två per dag)
   const home = S.parties.filter((p) => p.t1 > t + 30e3).sort((a, b) => a.t1 - b.t1).slice(0, 4);
   home.forEach((p, i) => out.push({ id: IDS.home + i, prio: -1, free: true, t: p.t1, body: L(['Your party is home from «{0}». Open the chest!', 'Gruppen är hemma från «{0}». Öppna kistan!'], qName(p.q)) }));
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['Your guild has sent out a party {0} days in a row. Send one tonight to keep your streak.', 'Gillet har skickat ut en grupp {0} dagar i rad. Skicka en i kväll så håller sviten.'], sn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
   const nu = nextUnlock();
   // 1.1 (E6): den som inte sett den nya världen får höra om den

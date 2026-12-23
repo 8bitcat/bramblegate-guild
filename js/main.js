@@ -68,7 +68,7 @@ function oppnaGillet() {
 const IBLAND = [[5, () => ST.refreshBoard(), 0], [1, () => lyssnaPaRummet(), 0]];
 let forra = performance.now();
 requestAnimationFrame(function bildruta(nu) {
-  const dt = Math.min(0.1, (nu - forra) / 1000) * (window.__fart || FART); forra = nu; G.t += dt; G.dt = dt;
+  const dt = Math.min(0.1, (nu - forra) / 1000) * (window.__fart || FART); forra = nu; G.t += dt; G.dt = dt; window.balans8?.tick(dt);
   for (const i of IBLAND) if (G.t - i[2] > i[0]) { i[2] = G.t; i[1](); }
   ctx.imageSmoothingEnabled = false;
   borja(); berattaNytt();

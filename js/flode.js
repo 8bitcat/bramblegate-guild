@@ -63,6 +63,7 @@ G.openHome = (p = partiesHome()[0]) => {
 
 // ---------- efter berättelsen ----------
 function firaOmrade(r) {
+  window.balans8?.niva(r);
   const kl = Object.keys(CLASSES).find((k) => CLASSES[k].reg === r), krav = REGIONS[r].rep; play('levelup'); G.st8('omrade_' + r);
   G.show('reward', { icon: 'map', title: L(['New region: {0}!', 'Nytt område: {0}!'], omrade(r)), body: kl ? L(['Your reputation has reached {0}. New quests wait on the map, and the {1} can join the guild.', 'Ryktet har nått {0}. Nya uppdrag väntar på kartan, och {1} kan gå med i gillet.'], krav, klass(kl)) : L(['Your reputation has reached {0}. New quests wait on the map.', 'Ryktet har nått {0}. Nya uppdrag väntar på kartan.'], krav) });
 }

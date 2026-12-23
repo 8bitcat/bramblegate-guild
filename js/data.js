@@ -16,13 +16,14 @@ export const CLASSES = {
 export const CLS_ORDER = ['knight', 'witch', 'thief', 'archer', 'priest', 'smith', 'skald'];
 
 // ---------- områden (öppnas av gillets rykte) ----------
+// rep gäller nya gillen, repForr gillen som började före balansen (1.3.2): de har kvar sina lägre krav (state.js)
 export const REGIONS = [
   { id: 'vale', name: ['Bramble Vale', 'Björnbärsdalen'], rep: 0, music: 'vale' },
-  { id: 'mist', name: ['Mistwood', 'Dimskogen'], rep: 20, music: 'mistwood' },
-  { id: 'salt', name: ['Saltcoast', 'Saltkusten'], rep: 80, music: 'saltcoast' },
-  { id: 'ash', name: ['Ashpeaks', 'Askbergen'], rep: 220, music: 'ashpeaks' },
+  { id: 'mist', name: ['Mistwood', 'Dimskogen'], rep: 20, repForr: 20, music: 'mistwood' },
+  { id: 'salt', name: ['Saltcoast', 'Saltkusten'], rep: 160, repForr: 80, music: 'saltcoast' },
+  { id: 'ash', name: ['Ashpeaks', 'Askbergen'], rep: 400, repForr: 220, music: 'ashpeaks' },
   // 1.1: den nya världen bortom norra passet (egen kartsida)
-  { id: 'frost', name: ['Frostfell', 'Frostfjällen'], rep: 400, music: 'frostfell' },
+  { id: 'frost', name: ['Frostfell', 'Frostfjällen'], rep: 780, repForr: 400, music: 'frostfell' },
 ];
 export const FROST = 4;
 
@@ -204,11 +205,11 @@ export const GIFTS = [
 
 // ---------- gillets uppgraderingar: nivåer med pris ----------
 export const UPGRADES = {
-  board: { name: ['Bigger Board', 'Större tavla'], desc: ['One more note on the quest board.', 'En lapp till på uppdragstavlan.'], cost: [300, 1200], icon: 'note' },
-  stable: { name: ['Stable', 'Stall'], desc: ['Parties travel 10% faster per level.', 'Grupperna reser 10 % snabbare per nivå.'], cost: [250, 900, 2600], icon: 'horse' },
-  yard: { name: ['Training Yard', 'Övningsgård'], desc: ['+25% experience per level.', '+25 % erfarenhet per nivå.'], cost: [200, 800, 2400], icon: 'sword' },
-  infirmary: { name: ['Infirmary', 'Sjukstuga'], desc: ['Wounds heal twice as fast per level.', 'Sår läker dubbelt så fort per nivå.'], cost: [150, 700], icon: 'potion' },
-  barracks: { name: ['Bunk Beds', 'Våningssängar'], desc: ['Room for two more heroes.', 'Plats för två hjältar till.'], cost: [200, 900, 2800], icon: 'bed' },
+  board: { name: ['Bigger Board', 'Större tavla'], desc: ['One more note on the quest board.', 'En lapp till på uppdragstavlan.'], cost: [300, 1200, 2000, 2800, 3600, 4400], icon: 'note' },
+  stable: { name: ['Stable', 'Stall'], desc: ['Parties travel 10% faster per level.', 'Grupperna reser 10 % snabbare per nivå.'], cost: [250, 900, 2600, 3400, 4200, 5000], icon: 'horse' },
+  yard: { name: ['Training Yard', 'Övningsgård'], desc: ['+25% experience per level.', '+25 % erfarenhet per nivå.'], cost: [200, 800, 2400, 2600, 2800, 3000, 3200, 3500, 3800, 4100], icon: 'sword' },
+  infirmary: { name: ['Infirmary', 'Sjukstuga'], desc: ['Wounds heal twice as fast per level.', 'Sår läker dubbelt så fort per nivå.'], cost: [150, 700, 1500, 2200, 3000], icon: 'potion' },
+  barracks: { name: ['Bunk Beds', 'Våningssängar'], desc: ['Room for two more heroes.', 'Plats för två hjältar till.'], cost: [200, 900, 2800, 3800], icon: 'bed' },
 };
 export const UP_ORDER = ['board', 'stable', 'yard', 'barracks', 'infirmary'];
 

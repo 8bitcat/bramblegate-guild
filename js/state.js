@@ -6,7 +6,7 @@ import { CLASSES, CLS_ORDER, REGIONS, QUESTS, CHAINS, ITEMS, ITEM, STORIES, NAME
 const KEY = 'bramblegate.save', KOP_KEY = 'bramblegate.kop';
 const MIN = 60e3, H = 60 * MIN, DAY = 24 * H;
 const fresh = () => ({
-  v: 1, gold: 60, rep: 0, potions: 1, horses: 0, heroes: [], nextId: 1, inv: [], board: { day: '', notes: [], refill: [] },
+  v: 1, gold: 60, rep: 0, potions: 1, horses: 1, heroes: [], nextId: 1, inv: [], board: { day: '', notes: [], refill: [] },
   parties: [], log: [], trophies: [], up: { board: 0, stable: 0, yard: 0, infirmary: 0, barracks: 0 },
   recruits: { day: '', list: [] }, market: { day: '', list: [] }, chain: { week: '', part: 0 },
   gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0, lastSeen: 0,
@@ -18,12 +18,15 @@ const fresh = () => ({
   exp: { day: '' }, beast: { week: '', dmg: 0, done: false },
   // 1.2
   festDone: {}, passBank: 0,
+  // 1.3.2: gillen som började efter balansen (gamla sparfiler saknar fältet och behåller sina lägre ryktesgränser)
+  bal: 2,
 });
 function read() {
-  try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.up = { ...fresh().up, ...s.up }; s.stats = { ...fresh().stats, ...s.stats }; return s; }
+  try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.up = { ...fresh().up, ...s.up }; s.stats = { ...fresh().stats, ...s.stats }; const g = localStorage.getItem(KEY); if (g && !JSON.parse(g).bal) s.bal = 1; return s; }
   catch { return fresh(); }
 }
 export const S = read();
+if (S.bal < 2) for (const r of REGIONS) r.rep = r.repForr ?? r.rep;
 export const isNew = !localStorage.getItem(KEY);
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ingen lagring */ } }
 
@@ -142,6 +145,9 @@ export function equip(h, itemId) {
   h.gear[it.s] = itemId; bumpDaily('equip1'); persist(); return true;
 }
 export function unequip(h, slot) { if (!h.gear[slot]) return; S.inv.push(h.gear[slot]); h.gear[slot] = ''; persist(); }
+// nivåer för guld (1.3.2): guldet har alltid något att gå till, även när gillet är färdigbyggt
+export const MAXLVL = 30, trainCost = (h) => (h.lvl < MAXLVL ? 20 + 4 * h.lvl * h.lvl : null);
+export function train(h) { const c = trainCost(h); if (c == null || S.gold < c) return false; S.gold -= c; h.lvl++; persist(); return true; }
 export const healCost = (h) => 8 + h.lvl * 6;
 export function heal(h) {
   if (h.hurt <= now()) return false;
@@ -188,7 +194,7 @@ export function refreshBoard() {
     b.day = t; b.refill = [];
     const base = dayNum(t) * 1013 + S.qn;
     if (!S.stats.quests && !S.parties.length) {   // första tavlan: korta, lätta uppdrag först
-      b.notes = [makeQuest(base + 1, 0, 1, 0, { min: 2 }), makeQuest(base + 2, 0, 1, 4, { min: 3 }), makeQuest(base + 3, 0, 2, 2, { min: 6 }), makeQuest(base + 4, 0, 1, 1, { min: 4 }), makeQuest(base + 5, 0, 2, 3, { min: 10 }), makeQuest(base + 6, 0, 3, 5, { min: 20 })];
+      b.notes = [makeQuest(base + 1, 0, 1, 0, { min: 1 }), makeQuest(base + 2, 0, 1, 4, { min: 3 }), makeQuest(base + 3, 0, 2, 2, { min: 6 }), makeQuest(base + 4, 0, 1, 1, { min: 4 }), makeQuest(base + 5, 0, 2, 3, { min: 10 }), makeQuest(base + 6, 0, 3, 5, { min: 20 })];
       b.notes.forEach((n) => { n.need = []; });
     } else { b.notes = []; for (let i = 0; i < boardSize(); i++) b.notes.push(randomQuest(base + i * 37)); }
     persist();
@@ -270,7 +276,7 @@ export function collect(p) {
   const ups = [];
   for (const h of hs) {
     h.xp += h.trait === 'clumsy' ? Math.round(xp * 1.25) : xp; h.done++;
-    while (h.lvl < 30 && h.xp >= xpNeed(h.lvl)) { h.xp -= xpNeed(h.lvl); h.lvl++; ups.push(h.id); }
+    while (h.lvl < MAXLVL && h.xp >= xpNeed(h.lvl)) { h.xp -= xpNeed(h.lvl); h.lvl++; ups.push(h.id); }
     if (!ok && r() < 0.5) h.hurt = now() + q.d * 8 * MIN / Math.pow(2, S.up.infirmary) / (h.trait === 'tough' ? 2 : 1);
   }
   // byte: utrustning från uppdragets område
@@ -349,12 +355,15 @@ export function market() {
   if (S.market.day !== t) { const r = rng(dayNum(t) * 53 + 1), top = topRegion(); const pool = ITEMS.filter((x) => x.t <= top && x.t >= top - 1); S.market = { day: t, list: [pick(r, pool.filter((x) => x.s === 'w')).id, pick(r, pool.filter((x) => x.s === 'a')).id, pick(r, pool.filter((x) => x.s === 't')).id] }; persist(); }
   return S.market.list;
 }
-export function buyItem(id) { const i = S.market.list.indexOf(id); if (i < 0 || S.gold < itemPrice(id)) return false; S.gold -= itemPrice(id); S.market.list.splice(i, 1); S.inv.push(id); bumpDaily('market1'); persist(); return true; }
+// den sålda varan ersätts direkt av en annan till samma plats, så att guldet alltid har något att gå till
+function newWare(id) { const top = topRegion(), pool = ITEMS.filter((x) => x.s === ITEM[id].s && x.id !== id && x.t <= top && x.t >= top - 1); return pool[Math.floor(Math.random() * pool.length)].id; }
+export function buyItem(id) { const i = S.market.list.indexOf(id); if (i < 0 || S.gold < itemPrice(id)) return false; S.gold -= itemPrice(id); S.market.list.splice(i, 1, newWare(id)); S.inv.push(id); bumpDaily('market1'); persist(); return true; }
 export const sellPrice = (id) => Math.round(itemPrice(id) * 0.3);
 export function sellItem(id) { const i = S.inv.indexOf(id); if (i < 0) return false; S.inv.splice(i, 1); S.gold += sellPrice(id); persist(); return true; }
 
 // ---------- uppgraderingar ----------
 export const upCost = (k) => UPGRADES[k].cost[S.up[k]] ?? null;
+export const uppByggt = () => Object.keys(UPGRADES).every((k) => upCost(k) == null);
 export function upgrade(k) { const c = upCost(k); if (c == null || S.gold < c) return false; S.gold -= c; S.up[k]++; persist(); if (k === 'board') refreshBoard(); return true; }
 
 // ---------- sviten (dagar i rad med minst en hemkomst). Förlåtande: ett frysskydd i veckan ----------
@@ -380,7 +389,8 @@ export const giftReady = () => S.gift.last !== today();
 export function takeGift() {
   if (!giftReady()) return null;
   const g = GIFTS[S.gift.i % 7], day = (S.gift.i % 7) + 1;
-  const bonus = streakNow() >= 3 && g.gold ? Math.round(g.gold * 0.2) : 0;
+  // bonusen är kvar för den som en gång spelat tre dagar i rad: en missad dag kostar inget
+  const bonus = Math.max(S.streak.best | 0, streakNow()) >= 3 && g.gold ? Math.round(g.gold * 0.2) : 0;
   // p6: på guldkorten (dag 1, 3, 5) ger var fjärde gåva också ett par snabba hästar, så att man får känna på dem gratis
   const extraHorse = g.gold && !g.chest && (S.gift.i * 7 + 3) % 4 === 0 ? 2 : 0;
   S.gold += (g.gold || 0) + bonus; S.potions += g.potion || 0; S.horses += (g.horse || 0) + extraHorse;
@@ -405,21 +415,24 @@ export function dailyList() {
   const t = today(), d = S.daily;
   if (d.day !== t) {
     const r = rng(dayNum(t) * 71 + 5), pool = Object.keys(DAILY).filter((k) => !DAILY[k].frost || regionOpen(FROST));
-    const list = [];
+    // första dagen: det guiden ändå ber om, så att det första guldet kommer när man tittar på gruppen
+    const list = S.stats.quests || S.parties.length ? [] : ['watch1', 'chest2', 'send3'];
     while (list.length < 3 && pool.length) list.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
     S.daily = { day: t, list, prog: {}, done: [], bonus: false }; persist();
   }
   return S.daily.list;
 }
+// guldet växer med området man har kommit till, så att dagens uppgifter är värda besväret hela vägen
+export const dailyGold = () => DAILY_GOLD * (1 + topRegion()), dailyBonus = () => DAILY_BONUS * (1 + topRegion());
 export function bumpDaily(k, n = 1) {
   dailyList();
   const d = S.daily;
   if (!d.list.includes(k) || d.done.includes(k)) return;
   d.prog[k] = (d.prog[k] || 0) + n;
   if (d.prog[k] >= DAILY[k].n) {
-    d.done.push(k); S.gold += DAILY_GOLD;
-    pending.push({ t: 'daily', k, gold: DAILY_GOLD });
-    if (d.done.length >= d.list.length && !d.bonus) { d.bonus = true; S.gold += DAILY_BONUS; S.potions++; S.stats.dailyAll = (S.stats.dailyAll | 0) + 1; pending.push({ t: 'dailyAll', gold: DAILY_BONUS }); }
+    const g = dailyGold(); d.done.push(k); S.gold += g;
+    pending.push({ t: 'daily', k, gold: g });
+    if (d.done.length >= d.list.length && !d.bonus) { const b = dailyBonus(); d.bonus = true; S.gold += b; S.potions++; S.stats.dailyAll = (S.stats.dailyAll | 0) + 1; pending.push({ t: 'dailyAll', gold: b }); }
   }
   persist();
 }
