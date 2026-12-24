@@ -105,10 +105,10 @@ export const spelaVisan = () => music(MUSIK[G.screen]?.() || 'hall');
 
 // ---------- när spelaren går någonstans ----------
 const IN = {
-  shop: () => G.st8('butik_oppnad'), friends: () => G.st8('vanner_oppnad'), heroes: () => steg(5),
+  shop: (fran) => { try { window.stats8?.butik(fran || 'start'); } catch { /* utan statistik */ } }, friends: () => G.st8('vanner_oppnad'), heroes: () => steg(5),
   map: () => { steg(9); G.st8('karta_oppnad'); spara('mapTab'); },
 };
-nar('rum', (rum, fran) => { spelaVisan(); lyssnaPaRummet(); if (fran === 'shop' && rum !== 'shop') { spara('shop11'); spara('shop12'); } IN[rum]?.(); });
+nar('rum', (rum, fran) => { spelaVisan(); lyssnaPaRummet(); if (fran === 'shop' && rum !== 'shop') { spara('shop11'); spara('shop12'); } IN[rum]?.(fran); });
 nar('kartblad', () => { spara('frost'); G.st8('frost_kartsida'); music(VISA[FROST]); });
 const RUTSTEG = { quest: 1, hero: 6, items: 7 }, RAKNAS = new Set(['daily', 'curios', 'decor', 'ach', 'fest', 'news']);
 nar('ruta', (namn) => { if (RUTSTEG[namn]) steg(RUTSTEG[namn]); if (namn === 'more') loadMore(); if (RAKNAS.has(namn)) G.st8('ruta_' + namn); });
