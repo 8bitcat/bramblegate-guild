@@ -1,15 +1,15 @@
-# Överlämning – Hero Guild Manager (2026-12-23: eget skal ute som 1.3.1)
+# Överlämning – Hero Guild Manager (2026-12-24: 1.3 ute i App Store, 1.3.2 ute som självuppdatering)
 
 ## Läget (läs först)
-- **Självuppdatering 1.3.1** är ute (master, tagg v1.3.1): gillets eget skal med ny gillesal, nya blad, ny meny, eget typsnitt och ny guide.
+- **App Store 1.3 (bygge 8) är godkänd och ute** (tornet 24 dec 10:32, inskick 231df82e).
+- **Självuppdatering 1.3.2** är ute (26c0cca, tagg v1.3.2, sha256 8d689fa4…cf9f stämmer på Pages, 0 Sonniss-filer). Den släpptes av «balans fixaren»:
+  ny balans, köpskyddet, stats8 version 2 och mätning av butiken. Gamla gillen behåller sina lägre ryktesgränser (S.bal). Nya gillen: Saltkusten 160,
+  Askbergen 400, Frostfjällen 780.
+- **Köpen:** `kolla-kop.mjs` svarar KÖPSKYDDET ÄR MED, MÄTNINGEN ÄR MED, och `kop-prov` är grönt. Inget riktigt köp i TestFlight är gjort eller bekräftat.
 - **Likhetskollen:** 11 % mot Pixel Heroes (41 % före), 12 % mot pixel-heroes-forslag och högst 2 % mot övriga spel. Gränsen är 30 %.
   state.js och data.js är medvetet orörda (sparfil, priser, regler). Nästan alla rader som fortfarande är lika ligger där.
-- **App Store 1.3 (bygge 8):** VALID, IN_BETA_TESTING och INSTALLED hos Carl. Texter, 270 butiksbilder och granskningsanteckningar är nya.
-  **Inskickad 23 dec 09:01**, inskick 231df82e-46bf-412b-8e0e-2fe3a0943fce, WAITING_FOR_REVIEW, AFTER_APPROVAL, Kina av (174 länder på).
-- **Game Center-bilderna är bara delvis bytta.** Klara på alla 15 språk: first_quest, quests_25, quests_100, great_10, mistwood, saltcoast (de som står i
-  `tools/out/gcbilder.log`). **Återstår (gamla bilder):** ashpeaks, curios_all, daily_all, festival, frost_10, frostfell, full_guild, hero_lv10, streak_7, week_quest. Ingen språkversion saknar bild (240 av 240 kollade 23 dec).
-  **Efter godkännandet av 1.3:** kör `node asc/asc-gamecenter.mjs bilder --om`, bara en uppladdning åt gången, och vänta till nästa timme vid 429
-  (OMRITNING.md punkt 6: Apples timkvot delas av alla spel, inskicken går först).
+- **Game Center-bilderna är klara:** alla 16 prestationer har de nya bilderna på 15 språk (de sista tio 24 dec, 150 av 150 COMPLETE). Alla 16 är live och
+  inget utkast väntar, så inget eget inskick behövdes.
 - **Koden:** rummen ligger i `js/rum/`, bladen i `js/blad/`, ritkoden i font, kit, yta, mobler, tryck och ikoner. Flödet ligger i gillet, flode, guide, grupp och main.
 - **Alla prov:** `bash tools/alla-prov.sh` (17 prov, cirka en minut). Vyer: `node tools/omritning.mjs efter [filter] [--lang xx] [--vp BxHxD]`.
 - **Före inskick:** `node asc/forkoll.mjs <version> <bygge>` (få anrop: Kina, bygge, Game Center, bilagor), sedan `node asc/asc-app.mjs skicka`.
@@ -24,11 +24,9 @@
   - Spelets texter (dela, betygsätt, versionsraden, notisens rubrik) säger nu samma namn som butiken.
 - **Apprapporten** är 40/40 klar. p8 Apple Ads hoppades över, eftersom Apple Ads aldrig görs.
 - Inget jobb, ingen vakt och ingen loop körs. Byggkön har inget jobb från Bramblegate.
-- Det finns ett tomt inskick i ASC (231df82e, READY_FOR_REVIEW) utan innehåll. Det är ofarligt, så rör det inte.
 
 ## Väntar
-1. **Game Center-bilderna** byts efter godkännandet av 1.3, se Läget ovan.
-2. **Grafikkortet:** gpu:45 (job-000119, AI-musiken) står som pausad. Starta inte om den själv.
+1. **Grafikkortet:** gpu:45 (job-000119, AI-musiken) står som pausad. Starta inte om den själv.
 
 ## Nästa steg när jag väcks
 - **Telefonkoll (Carl eller nästa TestFlight-prov):** kolla att landsbygden och branden låter som Sonniss-slingorna efter

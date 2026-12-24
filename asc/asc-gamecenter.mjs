@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Game Center för Bramblegate Guild (1.1) via App Store Connect API – kopierad från Hollowmere
 // (hollowmere-motel-night-desk/app/tools/asc-gamecenter.mjs, bafb476 + 1eb6201) 2026-12-15 och anpassad.
 // Nyckeln (94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.
@@ -244,7 +245,7 @@ async function detalj() {
 }
 
 const OM = process.argv.includes('--om');
-const [, , cmd, a1] = process.argv.filter((x) => x !== '--om');
+const [, , cmd, a1] = process.argv.filter((x) => x !== '--om' && !x.startsWith('--bara='));
 
 if (cmd === 'forutsattning') {
   const bid = (await get(`/v1/bundleIds?filter[identifier]=${BUNDLE}&limit=5`)).data.find((b) => b.attributes.identifier === BUNDLE);
@@ -338,7 +339,8 @@ if (cmd === 'bilder') {
   if (!d) throw new Error('Game Center är inte påslaget – kör skapa först');
   const harA = await alla(`/v1/gameCenterDetails/${d.id}/gameCenterAchievements?limit=200`);
   let klara = 0, nya = 0;
-  for (const p of PRESTATIONER) {
+  const bara = process.argv.find((x) => x.startsWith('--bara='))?.slice(7).split(',');   // --bara=ashpeaks,festival: bara de prestationerna
+  for (const p of PRESTATIONER.filter((x) => !bara || bara.includes(x.id.split('.').pop()))) {
     const a = harA.find((x) => x.attributes.vendorIdentifier === p.id);
     const fil = path.join(mapp, p.id.split('.').pop() + '.png');
     if (!a || !fs.existsSync(fil)) { console.log(`✗ ${p.id}: ${a ? 'bild saknas ' + fil : 'prestationen finns inte'}`); process.exitCode = 1; continue; }

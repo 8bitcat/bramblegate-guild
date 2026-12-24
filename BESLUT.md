@@ -137,3 +137,8 @@
 - 2026-12-23 **1.3 (bygge 8) är inskickad till App Review 09:01**, inskick 231df82e-46bf-412b-8e0e-2fe3a0943fce, AFTER_APPROVAL, Kina av. Inga nya köp. Bygget är VALID, IN_BETA_TESTING och INSTALLED hos Carl. Rekommenderade val:
   - Game Center-bilderna: sex av 16 prestationer har nya bilder på alla språk, och de andra tio byts efter godkännandet. Apples timkvot delas av alla spel och inskicken går först.
   - Nyheterna fick en rad om den ombyggda gillesalen på alla 15 språk, och granskningsanteckningarna beskriver de nya knapparna.
+
+## 24 dec – 1.3 godkänd
+- 2026-12-24 App Store 1.3 (bygge 8) är ute. Självuppdatering 1.3.2 (balans, köpskydd, mätning) släpptes av «balans fixaren» (26c0cca). Jag kontrollerade sha256, köpkollen och proven efteråt.
+- 2026-12-24 De tio Game Center-bilderna som väntade byts nu. Rekommenderat val: bara de tio, med nya flaggan `--bara=`, för att spara Apples timkvot.
+- 2026-12-24 Game Center: alla 240 bilder är bytta. Apple visar prestationerna som LIVE utan utkast, så inget eget inskick skickades.
