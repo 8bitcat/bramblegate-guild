@@ -39,6 +39,7 @@ const STEG = [
 function rad(c, text, mx, y, under, rad2) {
   const rader = bryt(text, Math.min(190, V.cw - 34)), b = Math.max(...rader.map((r) => textW(r)), rad2 ? textW(rad2) + 10 : 0) + 16, h = rader.length * RAD + (rad2 ? 22 : 8);
   const x = Math.round(Math.max(V.cx + 4, Math.min(V.cx + V.cw - b - 4, mx - b / 2))), ty = Math.round(under ? y : y - h);
+  G.lapp = { y: ty, h };                              // skyltarna i gillet.js hänger sig under lappen
   papper(c, x, ty, b, h, 'guld'); rader.forEach((r, i) => skriv(c, r, x + 8, ty + 4 + i * RAD, { farg: PAL.ink }));
   if (rad2) { skriv(c, rad2, x + b - 7, ty + h - 15, { hoger: true, farg: PAL.gul3 }); ruta(c, x + b - 7 - textW(rad2), ty + h - 5, textW(rad2), 1, PAL.gul2); }
   return { x, y: ty, b, h };
@@ -51,7 +52,7 @@ function letaFram(m) {
   rullaTill(g.id, g.lage + (Math.abs(fel) < 3 ? fel : fel * 0.25)); return Math.abs(fel) < m.h;
 }
 export function malaGuide(c) {
-  G.guidar = false;
+  G.guidar = false; G.lapp = null;
   if (!guidar()) return void hyllanTips(c);
   if (nu() > 4 && nu() < 8 && !G.modal && !S.heroes.some(canImprove)) return void steg(8);       // inget att ta på
   const [har, vart, text] = STEG[nu()]; if (!har()) return;

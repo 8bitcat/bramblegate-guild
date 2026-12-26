@@ -51,8 +51,11 @@ export function malaMeddelande(c, dt) {
   if (!hanger && !upptaget) hanger = VANTAR.shift() || null;
   if (!hanger || window.__utanToast) return;         // butiksbilderna tas utan skyltar
   const rader = bryt(hanger.text, V.cw - 44), b = Math.max(...rader.map((r) => textW(r))) + 20, h = rader.length * RAD + 8;
-  const ner = Math.min(1, hanger.t * 7), x = Math.round((V.W - b) / 2), hem = G.toastY ?? V.top + 40, y = Math.round(hem - (1 - ner) * (1 - ner) * 26);
-  for (const kx of [x + 8, x + b - 10]) for (let ky = Math.max(V.top, hem - 14); ky < y; ky += 3) { ruta(c, kx, ky, 2, 2, PAL.gul3); ruta(c, kx, ky, 1, 1, PAL.gul1); }
+  const ner = Math.min(1, hanger.t * 7), x = Math.round((V.W - b) / 2), hem0 = G.toastY ?? V.top + 40;
+  // står guidens lapp där skylten ska hänga hänger den under lappen i stället, så att båda går att läsa
+  const l = G.lapp, tak = l && hem0 < l.y + l.h && hem0 + h > l.y ? l.y + l.h + 3 : V.top, hem = tak > V.top ? tak + 3 : hem0;
+  const y = Math.max(tak > V.top ? tak : -99, Math.round(hem - (1 - ner) * (1 - ner) * 26));
+  for (const kx of [x + 8, x + b - 10]) for (let ky = Math.max(tak, hem - 14); ky < y; ky += 3) { ruta(c, kx, ky, 2, 2, PAL.gul3); ruta(c, kx, ky, 1, 1, PAL.gul1); }
   papper(c, x, y, b, h, hanger.slag === 'fel' ? 'natt' : hanger.slag === 'nytt' ? 'guld' : 'papper');
   rader.forEach((r, i) => skriv(c, r, V.W / 2, y + 4 + i * RAD, { mitt: true, farg: hanger.slag === 'fel' ? PAL.rod0 : PAL.ink }));
 }
